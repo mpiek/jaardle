@@ -1994,6 +1994,61 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.006); e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(e); e.connect(bus); o.start(t); o.stop(t + dur + 0.02);
   }
+  // 🐣🤖🧠 Het kreetje van elke bot (29/11, zijn idee "elke bot een eigen sound, zoals een pokemon bij een gevecht"; zijn keuze op de
+  // luisterpagina: Pip Kuikentje, Robo Opstarten, Prof Hmm?, +3 dB, K.O. ja, verslagen "Zakt weg"). Synth, geen bestand. Eén keer als
+  // de bot binnenkomt: ⚡ in het 3-2-1-scherm (ko.js), ⚔️ in de opening van ronde 1 (introStart). Verslagen (K.O.-scherm als jij wint,
+  // ko.js) = dezelfde kreet ×0,6 lager en ×1,8 trager, die naar het eind nog 70 % wegzakt, ook binnen een noot. g/gf = het volume,
+  // gelijkgetrokken met de 3-2-1-piep (luidste 100 ms door een laptopfilter, +3 dB = ×1,41); de bot staat rechts. Een bot zonder
+  // kreetje (een nieuwe, tijdelijke) blijft stil. cry() geeft terug hoe lang het duurt (s), 0 = stil.
+  const CRY_PW = new WeakMap();
+  function cryTone(b, K, o) {   // f/g = [[t, waarde(, "x" = exponentieel)], …] in s vanaf o.at; vib/am = [Hz, diepte]; bp = [[Hz, Q, volume], …]
+    const x = b.context, t0 = x.currentTime + K.at + o.at * K.s, T = (t) => t0 + t * K.s, gl = o.g[o.g.length - 1], end = T(gl[0]);
+    const dr = (t) => (K.faint ? 1 - 0.7 * Math.min(1, (o.at + t) / K.len) : 1), osc = x.createOscillator();
+    if (o.ty === 0.5 && x.createPeriodicWave) {   // blokgolf als PeriodicWave (zoals op de luisterpagina: zelfde volume)
+      let w = CRY_PW.get(x);
+      if (!w) { const N = 64, re = new Float32Array(N), im = new Float32Array(N); for (let n = 1; n < N; n++) im[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * 0.5) ** 2; CRY_PW.set(x, (w = x.createPeriodicWave(re, im))); }
+      osc.setPeriodicWave(w);
+    } else osc.type = o.ty === 0.5 ? "square" : o.ty;
+    const fp = K.faint && gl[0] > o.f[o.f.length - 1][0] ? [...o.f, [gl[0], o.f[o.f.length - 1][1]]] : o.f;
+    fp.forEach(([t, f], i) => { const v = f * K.p * dr(t); if (i) osc.frequency.exponentialRampToValueAtTime(v, T(t)); else osc.frequency.setValueAtTime(v, T(t)); });
+    const e = x.createGain();
+    e.gain.value = 0;
+    o.g.forEach(([t, v, k], i) => { if (!i) e.gain.setValueAtTime(v, T(t)); else if (k) e.gain.exponentialRampToValueAtTime(Math.max(v, 1e-4), T(t)); else e.gain.linearRampToValueAtTime(v, T(t)); });
+    if (gl[2]) e.gain.linearRampToValueAtTime(0, end + 0.01);
+    let src = osc;
+    if (o.bp) { const sum = x.createGain(); for (const [f, q, g] of o.bp) { const bf = x.createBiquadFilter(), bg = x.createGain(); bf.type = "bandpass"; bf.frequency.value = f; bf.Q.value = q; bg.gain.value = g; src.connect(bf); bf.connect(bg); bg.connect(sum); } src = sum; }
+    if (o.am) { const a = x.createGain(), l = x.createOscillator(), lg = x.createGain(); a.gain.value = 1 - o.am[1] / 2; l.frequency.value = o.am[0]; lg.gain.value = o.am[1] / 2; l.connect(lg); lg.connect(a.gain); l.start(t0); l.stop(end + 0.03); src.connect(a); src = a; }
+    src.connect(e);
+    if (o.vib) { const l = x.createOscillator(), lg = x.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg); lg.connect(osc.detune); l.start(t0); l.stop(end + 0.03); }
+    let out = e;
+    if (x.createStereoPanner) { const p = x.createStereoPanner(); p.pan.value = 0.3; e.connect(p); out = p; }
+    out.connect(b); osc.start(t0); osc.stop(end + 0.03);
+  }
+  const CRY = {
+    pip: { len: 0.35, fl: 0.62, g: 0.132, gf: 0.11, play: (b, K) => {   // Kuikentje: drie echte kuikenpiepjes (sinus, op-en-neer)
+      for (const [a, k] of [[0, 1], [0.13, 1.04], [0.26, 1.1]]) cryTone(b, K, { at: a, ty: "sine", f: [[0, 3000 * k], [0.02, 4300 * k], [0.085, 2800 * k]], g: [[0, 0], [0.006, 0.5], [0.05, 0.425], [0.09, 0]] });
+    } },
+    robo: { len: 0.6, fl: 0.76, g: 0.242, gf: 0.28, play: (b, K) => {   // Opstarten: een trapje van negen blokgolfjes omhoog (220 → 1760 Hz) en een ding
+      for (let i = 0; i < 9; i++) cryTone(b, K, { at: i * 0.024, ty: 0.5, f: [[0, 220 * 2 ** ((i * 3) / 8)]], g: [[0, 0], [0.002, 0.2], [0.02, 0.17], [0.023, 0]] });
+      for (const [f, a] of [[1760, 1], [2637, 0.4], [3520, 0.2]]) cryTone(b, K, { at: 0.23, ty: "triangle", f: [[0, f]], g: [[0, 0], [0.004, 0.42 * a], [0.4, 0, "x"]] });
+    } },
+    prof: { len: 0.42, fl: 0.74, g: 0.3, gf: 0.46, play: (b, K) => {   // Hmm?: een neuzige brom die vragend omhoog gaat (zaagtand door neus-formanten, knorrige trilling)
+      cryTone(b, K, { at: 0, ty: "sawtooth", f: [[0, 165], [0.18, 150], [0.4, 215]], g: [[0, 0], [0.03, 0.75], [0.3, 0.7], [0.42, 0]],
+        bp: [[320, 3, 1], [1050, 4, 0.8], [2400, 6, 0.18]], am: [24, 0.3], vib: [6, 20] });
+    } },
+  };
+  function cry(bus, key, at = 0, faint = false) {
+    const c = CRY[key];
+    if (!c || !bus || !AU.x) return 0;
+    try {
+      const g = AU.x.createGain();
+      g.gain.value = (faint ? c.gf : c.g) * 1.41;
+      g.connect(bus);
+      c.play(g, faint ? { at, s: 1.8, p: 0.6, faint: true, len: c.len } : { at, s: 1, p: 1, faint: false, len: c.len });
+    } catch (e) { return 0; }
+    auNap(15000);
+    return faint ? c.fl : c.len;
+  }
   // De geluiden, op de tijden van INTRO_MS (die staat hieronder; deze worden pas bij een opening aangeroepen).
   const SFX = {
     // de volle opening: de helften schuiven van links en rechts naar de naad en botsen op de ⚔️; daarna schuiven ze weer weg
@@ -2113,6 +2168,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     if (still) sfx(bus, "still");
     else if (short) sfx(bus, "bandIn");
     else { sfx(bus, "in"); sfx(bus, "hit", HIT / 1000); }
+    if (d.bot && !d.ko && r === 0 && !short) cry(bus, d.bot, still ? 0.3 : HIT / 1000 + 0.4);   // 🐣 ⚔️ de bot is binnengebotst: zijn kreetje (⚡ heeft het in het 3-2-1-scherm)
     const t0 = performance.now();
     let ready = false, gone = false;
     function off() { window.removeEventListener("keydown", onKey, true); window.removeEventListener("pointerdown", skip, true); if (introNow === api) introNow = null; }
@@ -3800,7 +3856,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
            openList: (h, o) => openList(h, o), setHost: (h) => { H = h; },
            bots: () => listBots, botOptHtml: (T, b, i, o) => botOptHtml(T, b, i, o),   // 🤖 db/218: het K.O.-eindscherm (de volgende bot)
            intro: (h, d, o) => { H = h; return introStart(d, 0, false, o); },   // de opening van een ronde (⚡: bij de start van ronde 1)
-           au: { bus: sfxBus, play: sfx, nap: auNap, swish, ring, tick, thud, smp, music },
+           au: { bus: sfxBus, play: sfx, nap: auNap, swish, ring, tick, thud, smp, music, cry },
            drLine: (h, el, code) => { H = h; ensureCss(); return drEndLine(el, code); } },   // ⚔️ db/225: de duelrating op het K.O.-eindscherm
     css: CSS, copy: (l) => tx(l), langs: () => Object.keys(TXT),
     _: { outcome, stand, boardHtml, bandHtml, leftText, groupsOf, popBody, LINK, withInvite, INVITE_KEY, h2hOf, listBody, pickHtml, recOf, applyList, bellHtml, avHtml, showEndPop,

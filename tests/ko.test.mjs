@@ -203,11 +203,11 @@ function loadAudio(on, withAudio = true) {
 }
 const FW_SHELLS = [{ launch: 0, burst: 0.8, kind: "bright", fx: 0.3 }, { launch: 0.2, burst: 1.0, kind: "bright", fx: 0.7 }, { launch: 0.4, burst: 1.25, kind: "dark", fx: 0.5 },
   { launch: 2.1, burst: 2.9, kind: "bright", final: true, fx: 0.2 }, { launch: 2.2, burst: 3.0, kind: "dark", final: true, fx: 0.8 }];
-const ARGS = { tick: [3], hit: [26, true], ko: [true], want: [0], power: [3], fw: [0.016, FW_SHELLS] };
+const ARGS = { tick: [3], hit: [26, true], ko: [true], want: [0], power: [3], fw: [0.016, FW_SHELLS], cry: ["pip"] };
 
-test("ko.js — knock-out-geluid: vijftien klanken (21/11: + de zap bij ⚡ en de power-up van de verdubbelaar; 25/11: + 🎆 het vuurwerk van een 100), stil en zonder fout zonder vinkje of zonder Web Audio, elk moment één keer", () => {
+test("ko.js — knock-out-geluid: zestien klanken (21/11: + de zap bij ⚡ en de power-up van de verdubbelaar; 25/11: + 🎆 het vuurwerk van een 100; 29/11: + 🐣 het kreetje van een bot), stil en zonder fout zonder vinkje of zonder Web Audio, elk moment één keer", () => {
   const { KO: K1, log } = loadAudio(true);
-  assert.deepEqual([...Object.keys(K1._.SFX)].sort(), ["bam", "clash", "clock", "count", "draw", "fw", "go", "hit", "invite", "ko", "power", "rx", "tick", "want", "zap"]);
+  assert.deepEqual([...Object.keys(K1._.SFX)].sort(), ["bam", "clash", "clock", "count", "cry", "draw", "fw", "go", "hit", "invite", "ko", "power", "rx", "tick", "want", "zap"]);
   for (const k of Object.keys(K1._.SFX)) {
     const n = log.src.length;
     assert.equal(K1._.sfx(`t:${k}`, k, ...(ARGS[k] || [])), true);
@@ -241,6 +241,30 @@ test("ko.js — knock-out-geluid: vijftien klanken (21/11: + de zap bij ⚡ en d
   }
   // de kale window van de andere tests (geen localStorage, geen AudioContext): ook geen fout
   for (const k of Object.keys(KO._.SFX)) assert.doesNotThrow(() => KO._.sfx(`b:${k}`, k, ...(ARGS[k] || [])));
+});
+
+test("🐣 bot-kreetjes (29/11): elke bot zijn eigen kreet, op tijd en zonder fout; onbekende bot stil; verslagen = lager en trager, en de K.O.-noten wachten erop", () => {
+  const { KO: K, log } = loadAudio(true);
+  for (const key of ["pip", "robo", "prof"]) {
+    const n = log.src.length;
+    assert.equal(K._.sfx(`c:${key}`, "cry", key), true);
+    const src = log.src.slice(n);
+    assert.ok(src.length >= 1, `${key} klinkt`);
+    for (const r of src) assert.ok(r.t >= 10.3 - 1e-9 && r.end <= 11, `${key}: tussen de piep van 3 (0 s) en van 2 (1 s): ${r.t}–${r.end}`);
+  }
+  assert.deepEqual(log.errs, [], "geen ramp naar 0, geen tijd terug, geen NaN");
+  const n0 = log.src.length;
+  K._.sfx("c:onbekend", "cry", "kerstman");
+  assert.equal(log.src.length, n0, "een bot zonder kreetje (bijv. een nieuwe, tijdelijke) blijft stil");
+  // verslagen: de K.O. tegen een bot = klap, kreet (laag, wegzakkend), dán de noten; zonder bot meteen de noten
+  const lastStart = (args) => { const n = log.src.length; K._.sfx(`ko:${args.join()}`, "ko", ...args); return Math.max(...log.src.slice(n).map((r) => r.t)); };
+  const plain = lastStart([true]), vsBot = lastStart([true, "robo"]);
+  assert.ok(Math.abs(plain - 10.35) < 1e-6, `zonder bot: het akkoord op 0,35 s (${plain})`);
+  assert.ok(Math.abs(vsBot - plain - 0.82) < 1e-6, `tegen Robo wachten de noten op zijn kreet van 0,76 s (${vsBot})`);
+  assert.deepEqual(log.errs, []);
+  assert.match(KOSRC, /if \(g\.bot\) sfx\(`cry:\$\{g\.code\}`, "cry", g\.bot\);/, "het 3-2-1-scherm van een bot-spel: één keer per spel");
+  assert.match(KOSRC, /sfx\(`ko:\$\{g\.code\}`, g\.winner \? "ko" : "draw", won, g\.bot\)/, "het K.O.-scherm geeft de bot mee");
+  assert.match(DUEL, /if \(d\.bot && !d\.ko && r === 0 && !short\) cry\(bus, d\.bot, still \? 0\.3 : HIT \/ 1000 \+ 0\.4\);/, "⚔️ Best of 5: in de opening van ronde 1, na de botsing (⚡ niet: die heeft het 3-2-1-scherm)");
 });
 
 test("ko.js — knock-out-geluid in het spel: uitnodiging, aftellen, K.O. en 'wil ook' één keer, ook als apply() vaker loopt", () => {
@@ -286,7 +310,7 @@ test("ko.js — knock-out-geluid in het spel: uitnodiging, aftellen, K.O. en 'wi
   assert.match(KOSRC, /if \(end - now\(\) > 1000\) sfx\(`dl:\$\{rk\}`, "clock"\);/);
   assert.match(KOSRC, /if \(s > 0 && s <= 5\) sfx\(`t:\$\{rk\}:\$\{s\}`, "tick", s\);/);
   assert.match(KOSRC, /if \(q\.who\) sfx\(`res:\$\{g\.code\}:\$\{r\}`, "hit", q\.x, q\.who === "me", q\.who === "me" \? drain\.me : drain\.op, hpMax\(g\)\);/, "met de levens van vóór de klap: de dalende noot");
-  assert.match(DUEL, /au: \{ bus: sfxBus, play: sfx, nap: auNap, swish, ring, tick, thud, smp, music \}/, "de motor blijft in duel.js (21/11: + opnames en muziek)");
+  assert.match(DUEL, /au: \{ bus: sfxBus, play: sfx, nap: auNap, swish, ring, tick, thud, smp, music, cry \}/, "de motor blijft in duel.js (21/11: + opnames en muziek)");
 });
 
 test("ko.js — de laatste ronde speelt eerst af: een tweede 'klaar' (seintje + antwoord) springt niet meteen naar de K.O. (feedback 20/11)", () => {

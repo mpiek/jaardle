@@ -589,13 +589,15 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
     },
     // K.O. (21/11, zijn keuze "ko gewonnen muzikaal" op de luisterpagina): winst = klap, dan D – F♯ – A omhoog als glinsternoten (de klank
     // van de achtergrondmuziek) en een open D-akkoord dat uitklinkt; ×1,96 = even hard als de gong van hiervoor. Verlies blijft de klap + gong (zijn keuze), met langere galm.
-    ko: (b, won) => {
+    // 🐣 29/11 (zijn keuze "K.O. ja, verslagen Zakt weg"): won je van een bot, dan na de klap eerst zijn kreetje, laag en wegzakkend (een
+    // Pokémon die flauwvalt), en pas daarna de noten omhoog; zonder kreetje (geen bot, onbekende bot) zoals altijd
+    ko: (b, won, bot) => {
       if (won) {
-        const g = sub(b, 1.96);
+        const g = sub(b, 1.96), w = bot ? A.cry?.(b, bot, 0.06, true) || 0 : 0, m = w ? w + 0.06 : 0;
         A.thud(g, 0, 140, 36, 0.8, 0.5); A.tick(g, 0, 2400, 0.25, 0.08);
-        [587.33, 739.99, 880].forEach((f, i) => pluck(g, 0.08 + i * 0.09, f, 0.1, 0.7));
-        [1174.66, 880, 739.99, 587.33].forEach((f) => pluck(g, 0.35, f, 0.06, 2.2));
-        A.ring(g, 0.35, 1760, 0.1);
+        [587.33, 739.99, 880].forEach((f, i) => pluck(g, m + 0.08 + i * 0.09, f, 0.1, 0.7));
+        [1174.66, 880, 739.99, 587.33].forEach((f) => pluck(g, m + 0.35, f, 0.06, 2.2));
+        A.ring(g, m + 0.35, 1760, 0.1);
         return;
       }
       A.thud(b, 0, 140, 36, 0.95, 0.6); A.tick(b, 0, 2400, 0.3, 0.09); gong(b, 0, 175, 0.42, 4.5);   // verlies: de gong, sinds 21/11 met langere galm (4,5 s i.p.v. 2,6; zijn "galm wat langer door")
@@ -616,6 +618,7 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
     fw: (b, at, shells) => fireworks(b, at, shells),   // een 100: knallen bij het vuurwerk van game.js
     want: (b, at = 0) => { A.ring(b, at, 2349, 0.09); A.ring(b, at + 0.09, 2794, 0.08); },   // de ander wil revanche: belletje
     rx: (b) => A.ring(b, 0, 1568, 0.06),   // een reactie van de ander: een zacht tikje
+    cry: (b, bot) => A.cry?.(b, bot, 0.3),   // 🐣 29/11: de bot zegt hallo (3-2-1-scherm): zijn kreetje als de bubbel staat, tussen de piep van 3 en van 2
   };
   function sfx(key, kind, ...a) {   // true = dit moment is nieuw (ook met het geluid uit; dan blijft het gewoon stil)
     if (heard.has(key)) return false;
@@ -736,6 +739,7 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
     const hi = g.bot ? botHi(g) : "";   // 🤖 db/226: de bot zegt hallo, vast onder de band
     const top = hi ? `<div class="ko-bandw" style="--h:${hue(g)}">${band(g, rev ? T.revH : T.tag)}<span class="ko-bub say stay op" aria-hidden="true">${esc(hi)}</span></div>` : band(g, rev ? T.revH : T.tag);
     const el = pop(top + `<h2>${esc(rev ? T.revH : T.startH)}</h2><p class="ko-count">3</p><p>${esc(T.startP)}</p>`, () => {});
+    if (g.bot) sfx(`cry:${g.code}`, "cry", g.bot);   // 🐣 eén keer per spel (ook een revanche is een nieuw spel)
     countdown(el.querySelector(".ko-count"), at(g.round_at), (s) => { sfx(`c:${g.code}:${s}`, s > 0 ? "count" : "zap"); return s > 0 ? String(s) : "⚡"; });   // 21/11: de ⚡ bij 0 met een eigen zap
   }
   async function openRound(g) {
@@ -1301,7 +1305,7 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
     const nextBot = nb && K.botOptHtml ? `<div class="bot-next">${K.botOptHtml(K.tx(H.lang), nb, bi + 1, { next: true, attrs: 'data-ko="bot"' })}</div>` : "";
     const fresh = at(g.finished_at) > now() - 120000;
     A.music?.(false);   // 🎵 de muziek weg zodra het K.O.-scherm er is (samen met de gong)
-    const big = fresh && sfx(`ko:${g.code}`, g.winner ? "ko" : "draw", won);   // één keer per spel, niet bij een oude K.O.
+    const big = fresh && sfx(`ko:${g.code}`, g.winner ? "ko" : "draw", won, g.bot);   // één keer per spel, niet bij een oude K.O.
     if (fresh && g.re_opp && !g.re_me && !g.next) sfx(`want:${g.code}`, "want", big ? 1.2 : 0);   // samen met de gong: na de gong
     const last = g.bot ? botLast(g) : "", first = g.bot ? botFirst(g) : false;   // 🤖 db/226
     const pe = pop(`<div class="ko-bandw" style="--h:${hue(g)}">${band(g, "K.O.", ` ko-end${won ? "" : " lost"}`)}` +
