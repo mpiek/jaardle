@@ -64,6 +64,7 @@ src += `
   getAchvPage: () => achvPage, setAchvPage: (p) => { achvPage = p; },
   recapAccountHtml, recapCarouselHtml, recapEventPaneSpec, recapEvent, RECAP_EV_KEY, teamNudgeStage, teamTeaserHtml, TEAM_NUDGE_KEY, TEAM_NUDGE_FULL, TEAM_NUDGE_SLIM, todayKey,
   botsOn, paceMerge, botRowHtml, botDayRowsHtml, botWeekRows, botBoardHtml, recapBetter, dailyTableHtml, lbNameCell, playCardsHtml, recapPlayHtml, recapBotReady,
+  isBotFace, botFaceSvg, loadBotPack,
   setDailyBots: (v) => { dailyBots = v; },
   setPlayer: (n, f, ti) => { myUsername = n; myFlair = f; myTitle = ti; }, renderMenuAccount,
   setState: (s) => { state = s; },
@@ -6054,6 +6055,35 @@ test("playCardsHtml — ⚡ of ⚔️ achter de naam volgt de onthouden vorm uit
     const odd = T.playCardsHtml({ key: "x<y", name: "<b>", flair: "🤖" }, false);
     assert.ok(!odd.includes("<b><") && odd.includes("&lt;b&gt;") && odd.includes('data-bot="x&lt;y"'));
   } finally { localStorage.removeItem("jaardle:bot-mode"); }
+});
+
+// ── 🎅 db/244 Tijdelijke bots: het gezichtje "b:<key>" (een tekening uit /bot-<key>.js) en de promotie op de eindschermen ───────────────
+test("🎅 een bot-gezichtje b:<key>: de tekening uit zijn pakket (stil, bewegend als flairs bewegen), zolang hij er niet is een leeg rondje; als tekst 🤖", () => {
+  const P0 = globalThis.BotPacks;
+  try {
+    delete globalThis.BotPacks;
+    assert.equal(T.isBotFace("b:sint"), true); assert.equal(T.isBotFace("🐣"), false); assert.equal(T.isBotFace("v:ring"), false);
+    assert.equal(T.flairTextGlyph("b:sint"), "🤖");
+    assert.equal(T.flairGlyphHtml("b:sint"), '<span class="emoji-anim vf-ph" data-bf="sint" data-still="1" aria-hidden="true"></span>', "pakket nog niet binnen: een rondje dat zich vult");
+    globalThis.BotPacks = { sint: { face: '<svg class="emoji-anim sn" viewBox="0 0 128 128" aria-hidden="true"><g class="sn-n"></g></svg>' } };
+    assert.equal(T.flairGlyphHtml("b:sint"), '<svg class="emoji-anim sn sn-still bf-still" viewBox="0 0 128 128" aria-hidden="true"><g class="sn-n"></g></svg>', "stil");
+    assert.equal(T.flairPreviewHtml("b:sint"), globalThis.BotPacks.sint.face, "bewegend (rang 1, de begroeting)");
+    assert.match(T.flairStaticHtml("b:sint"), /sn-still/, "duel.js en ko.js tekenen het via flairHtml: stil");
+    assert.match(T.lbNameCell({ display_name: "Sint", flair: "b:sint", title: null, is_me: false }, 4), /class="emoji-anim sn sn-still bf-still"/, "ook op de borden (daily, Timeline)");
+    // de bot-kaart op het eindscherm van Jaardle en van de Timeline-daily: zijn gezichtje (geen "b:sint" als tekst), zijn tint
+    const sint = { key: "sint", name: "Sint", flair: "b:sint", elo: 1400, guest: true, ends: "2026-12-06", pz: { rx: 7, of: 5 }, w: 0, l: 0, bw: 0, bl: 0 };
+    const html = T.playCardsHtml(sint, true);
+    assert.match(html, /^<div class="ew" style="--h:190">/, "Sint is turkoois");
+    assert.match(html, /<button type="button" class="ew-bot" data-bot="sint" aria-label="Sint daagt je uit"><span class="ew-av" aria-hidden="true"><svg class="emoji-anim sn sn-still bf-still"/);
+    assert.ok(!html.includes("b:sint"));
+    assert.match(T.playCardsHtml(sint, false, false, true), /data-bot="sint"[^]*class="ew-jl"/, "Timeline-daily: Sint | Jaardle");
+    // de promotie: zolang Sint er is, kiest duel.js hem (Duel.daily.ready, zie tests/bots.test.mjs); game.js toont wie dat zegt
+    const D0 = globalThis.Duel;
+    try {
+      globalThis.Duel = { daily: { ready: (h, bots) => bots.find((b) => b.guest) || bots[0] } };
+      assert.equal(T.recapBotReady({ date: "2026-12-02", days: {}, bots: [...BOTS_META, sint], duels: 0 })?.key, "sint");
+    } finally { globalThis.Duel = D0; }
+  } finally { if (P0 === undefined) delete globalThis.BotPacks; else globalThis.BotPacks = P0; }
 });
 
 test("recapPlayHtml — Timeline blijft staan, ook na je Timeline-daily van vandaag (27/11)", () => {

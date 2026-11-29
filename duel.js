@@ -704,6 +704,19 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
 .bot-opt .bo-rec.down { color: var(--duel-loss); }
 .bot-opt:has(.bo-rec)::after { margin-left: 0; padding-left: 0.6rem; }   /* de stand rechts, dan de › */
 .bot-note { margin: -0.1rem 0 0; font-size: 0.76rem; color: var(--muted); }
+/* 🎅 db/244 (mockup "Sinterklaas in Duels" v2): een gast staat los onder de ladder, in een eigen kaartje; rechts, waar bij de ladder je stand
+   staat, je voortgang naar zijn prijs: de reactie + een bolletje per gewonnen partij (vol = groen, zoals de rand van een bot die je versloeg) */
+.bot-guest { align-self: stretch; margin-top: -0.15rem; }
+.bot-guest .dl-opt { background: var(--card-soft); border: 1px solid var(--border); border-radius: 10px; }
+.bot-opt .bo-rec.sx-rec { flex: none; }
+.sx-prog { display: inline-flex; align-items: center; gap: 0.3rem; vertical-align: middle; line-height: 1; }
+.sx-prog > .emoji-anim, .sx-acct > .emoji-anim { flex: none; width: 1.6em; height: 1.6em; }
+.sx-pips { display: inline-flex; gap: 3px; }
+.sx-pips i { width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--muted) 35%, transparent); }
+.sx-pips i.on { background: var(--green); }
+.dl-card-f > small > .sx-prog { margin-top: 0.25rem; }
+.sx-acct { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.25rem; }
+.sx-acct > span { text-wrap: balance; }
 /* ⚔️ db/227 (22/11): ⚡ Knock-out | ⚔️ Best of 5. Breed in de pop-up met bots (zijn keuze "Schakelaar bovenin"), klein op de kaart van de
    bot die klaarstaat (alleen de twee iconen als knopjes, de gekozen vorm erachter; zijn "kiezen tussen die twee icons"). */
 .bm-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--card-soft); box-shadow: inset 0 0 0 1px var(--border); }
@@ -851,6 +864,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       // db/189: teamgenoten direct uitdagen, seintjes, stand per tegenstander
       botsFace: "Bots", botsH: "Knock-out tegen een bot", botLvl: "Makkelijk|Gemiddeld|Sterk", botsNote: "Begint meteen · telt niet voor je rating", botsAny: "Speel tegen een bot", botsNoteB: "In je eigen tempo · telt niet voor je rating", errBotCool: "Even pauze: je speelde al veel tegen bots. Probeer het zo weer.", botYou: "≈ jij", botNext: "Volgende",
       botQ: (s) => `„${s}”`, saypip: "Ik ben net uit het ei. Ik lees alles twee keer.", sayrobo: "Elke gok in precies 10 seconden. Biep.", sayprof: "Vraag me alles over de Romeinen. Popmuziek? Nooit van gehoord.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
+      botUntil: (d) => `t/m ${d}`, pzAcct: "Met een account tellen je zeges mee", pzProg: (r, n, of) => `${r}: ${n} van ${of} partijen gewonnen`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
       pickH: "Daag iemand uit", faceNew: "nieuw", faceRun: "loopt", vsLine: (n) => `Jij tegen ${n}:`, linkInstead: "Liever een link sturen",
       challenged: (n) => `${n} is uitgedaagd`, pushYes: (n) => `${n} krijgt meteen een seintje. Nog 24 uur om aan te nemen.`, pushNo: (n) => `${n} ziet hem bij het openen van Jaardle. Nog 24 uur om aan te nemen.`,
       alsoLink: "Stuur ook een link", sendLinkShort: "Stuur link", acceptShort: "Neem aan", errRunning: (n) => `Je hebt al 3 duels met ${n} lopen.`,
@@ -914,6 +928,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       // db/189: challenge teammates directly, notifications, head-to-head
       botsFace: "Bots", botsH: "Knockout against a bot", botLvl: "Easy|Medium|Hard", botsNote: "Starts right away · doesn't count toward your rating", botsAny: "Play a bot", botsNoteB: "At your own pace · doesn't count toward your rating", errBotCool: "Take a short break: you've played a lot against bots. Try again soon.", botYou: "≈ you", botNext: "Next",
       botQ: (s) => `“${s}”`, saypip: "I just hatched. I read everything twice.", sayrobo: "Every guess in exactly 10 seconds. Beep.", sayprof: "Ask me anything about the Romans. Pop music? Never heard of it.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
+      botUntil: (d) => `until ${d}`, pzAcct: "With an account, your wins count", pzProg: (r, n, of) => `${r}: ${n} of ${of} games won`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
       pickH: "Challenge someone", faceNew: "new", faceRun: "running", vsLine: (n) => `You vs ${n}:`, linkInstead: "Send a link instead",
       challenged: (n) => `You challenged ${n}`, pushYes: (n) => `${n} gets a notification right away. 24 hours to accept.`, pushNo: (n) => `${n} will see it when opening Jaardle. 24 hours to accept.`,
       alsoLink: "Also send a link", sendLinkShort: "Send link", acceptShort: "Accept", errRunning: (n) => `You already have 3 duels going with ${n}.`,
@@ -976,6 +991,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       // db/189: Teammitglieder direkt herausfordern, Benachrichtigungen, Stand pro Gegner
       botsFace: "Bots", botsH: "Knock-out gegen einen Bot", botLvl: "Leicht|Mittel|Schwer", botsNote: "Startet sofort · zählt nicht für dein Rating", botsAny: "Spiel gegen einen Bot", botsNoteB: "In deinem Tempo · zählt nicht für dein Rating", errBotCool: "Kurze Pause: Du hast viel gegen Bots gespielt. Versuch es gleich noch mal.", botYou: "≈ du", botNext: "Nächster",
       botQ: (s) => `„${s}“`, saypip: "Ich bin gerade geschlüpft. Ich lese alles zweimal.", sayrobo: "Jeder Tipp in genau 10 Sekunden. Piep.", sayprof: "Frag mich alles über die Römer. Popmusik? Nie gehört.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
+      botUntil: (d) => `bis ${d}`, pzAcct: "Mit einem Konto zählen deine Siege", pzProg: (r, n, of) => `${r}: ${n} von ${of} Partien gewonnen`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
       pickH: "Fordere jemanden heraus", faceNew: "neu", faceRun: "läuft", vsLine: (n) => `Du gegen ${n}:`, linkInstead: "Lieber einen Link schicken",
       challenged: (n) => `${n} ist herausgefordert`, pushYes: (n) => `${n} bekommt sofort eine Benachrichtigung. 24 Stunden zum Annehmen.`, pushNo: (n) => `${n} sieht sie beim Öffnen von Jaardle. 24 Stunden zum Annehmen.`,
       alsoLink: "Auch einen Link schicken", sendLinkShort: "Link schicken", acceptShort: "Annehmen", errRunning: (n) => `Du hast schon 3 laufende Duelle mit ${n}.`,
@@ -1037,6 +1053,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       // db/189: retar directamente a compañeros, avisos, marcador por rival
       botsFace: "Bots", botsH: "K.O. contra un bot", botLvl: "Fácil|Medio|Difícil", botsNote: "Empieza al instante · no cuenta para tu rating", botsAny: "Juega contra un bot", botsNoteB: "A tu ritmo · no cuenta para tu rating", errBotCool: "Haz una pausa: has jugado mucho contra bots. Vuelve a intentarlo en un rato.", botYou: "≈ tú", botNext: "Siguiente",
       botQ: (s) => `«${s}»`, saypip: "Acabo de salir del cascarón. Lo leo todo dos veces.", sayrobo: "Cada respuesta en exactamente 10 segundos. Bip.", sayprof: "Pregúntame lo que quieras sobre los romanos. ¿Música pop? Ni idea.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
+      botUntil: (d) => `hasta el ${d}`, pzAcct: "Con una cuenta, tus victorias cuentan", pzProg: (r, n, of) => `${r}: ${n} de ${of} partidas ganadas`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
       pickH: "Reta a alguien", faceNew: "nuevo", faceRun: "en curso", vsLine: (n) => `Tú contra ${n}:`, linkInstead: "Mejor enviar un enlace",
       challenged: (n) => `Has retado a ${n}`, pushYes: (n) => `${n} recibe un aviso ahora mismo. 24 horas para aceptar.`, pushNo: (n) => `${n} lo verá al abrir Jaardle. 24 horas para aceptar.`,
       alsoLink: "Enviar también un enlace", sendLinkShort: "Enviar enlace", acceptShort: "Aceptar", errRunning: (n) => `Ya tienes 3 duelos en curso con ${n}.`,
@@ -1098,6 +1115,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       // db/189: desafiar colegas de equipe diretamente, avisos, placar por adversário
       botsFace: "Bots", botsH: "Nocaute contra um bot", botLvl: "Fácil|Médio|Difícil", botsNote: "Começa na hora · não conta para o seu rating", botsAny: "Jogue contra um bot", botsNoteB: "No seu ritmo · não conta para o seu rating", errBotCool: "Faça uma pausa: você jogou muito contra bots. Tente de novo daqui a pouco.", botYou: "≈ você", botNext: "Próximo",
       botQ: (s) => `“${s}”`, saypip: "Acabei de sair do ovo. Leio tudo duas vezes.", sayrobo: "Cada palpite em exatamente 10 segundos. Bip.", sayprof: "Me pergunte qualquer coisa sobre os romanos. Música pop? Nunca ouvi falar.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
+      botUntil: (d) => `até ${d}`, pzAcct: "Com uma conta, suas vitórias contam", pzProg: (r, n, of) => `${r}: ${n} de ${of} partidas vencidas`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
       pickH: "Desafie alguém", faceNew: "novo", faceRun: "em curso", vsLine: (n) => `Você contra ${n}:`, linkInstead: "Prefiro enviar um link",
       challenged: (n) => `Você desafiou ${n}`, pushYes: (n) => `${n} recebe um aviso agora mesmo. 24 horas para aceitar.`, pushNo: (n) => `${n} verá ao abrir o Jaardle. 24 horas para aceitar.`,
       alsoLink: "Enviar também um link", sendLinkShort: "Enviar link", acceptShort: "Aceitar", errRunning: (n) => `Você já tem 3 duelos em andamento com ${n}.`,
@@ -1202,6 +1220,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   let endNext = null, endShare = null;   // wat de knoppen op het eindscherm (en in de eindstand-pop-up) doen
   let listItems = null, listTop = "", openGrp = null, showAll = false;
   let listBots = [];   // 🤖 db/218: de bots uit duel_list (key, k, name, flair, elo, w, l), ook zonder account
+  let goneBots = [];   // 🤖 db/244: verdwenen bots waartegen je speelde (ended): hun spellen blijven bot (stand, label), spelen kan niet meer
   let listTargets = [], listH2h = {}, listKo = [];   // listKo (db/215): je afgelopen ⚡ knock-outs (laatste 30 van 90 dagen)   // db/189: wie je direct kunt uitdagen, je stand per tegenstander (alle duels)
   const selInGrp = {}, openWait = new Set();
   // Jouw stand per vorm (22/11/2026): "b" = Best of 5 (om de beurt, ook 1900+), "k" = knock-out. Een tik op een kaart onthoudt de keuze
@@ -1481,8 +1500,8 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   // Een flair = een emoji of een vondst-tekening ("v:<id>"), eventueel met een effect erachter ("~sparkle").
   const FX_IDS = ["sparkle", "ember", "glow", "vizier", "sweat", "ripple", "lotus", "timer", "pendulum", "eclipse", "shard", "aura", "web", "lights", "snow", "lives"];   // = de .fx-<id> in flair-fx.css (een test bewaakt dat)
   function flairParts(f) {
-    const [g, fx] = String(f || "").split("~"), vf = !!g && g.startsWith("v:");
-    return { em: g && !vf ? g : null, vf: vf ? g : null, fx: FX_IDS.includes(fx) ? fx : null };
+    const [g, fx] = String(f || "").split("~"), vf = !!g && g.startsWith("v:"), bf = !!g && g.startsWith("b:");   // db/244: b:<key> = het gezichtje van een bot
+    return { em: g && !vf && !bf ? g : null, vf: vf ? g : null, fx: FX_IDS.includes(fx) ? fx : null };
   }
   const flairEmoji = (f) => flairParts(f).em;
   // De tekening van een vondst-flair als plaatje (game.js, stil); null als dat niet lukt of de browser het canvas er niet meer van
@@ -2037,8 +2056,34 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
         bp: [[320, 3, 1], [1050, 4, 0.8], [2400, 6, 0.18]], am: [24, 0.3], vib: [6, 20] });
     } },
   };
+  // 🎅 db/244: een ruisklik door een filter (hoef, tik): 1 s witte ruis met een vast zaadje, dus elke keer dezelfde klank (zoals hiss() op de
+  // luisterpagina). o = { at, dur, f, q, g, type, off }; verslagen zakt de filterfrequentie mee, net als de toonhoogte.
+  const CRY_NB = new WeakMap();
+  function cryNoise(x) {
+    let b = CRY_NB.get(x);
+    if (b) return b;
+    const n = x.sampleRate; b = x.createBuffer(1, n, x.sampleRate); const d = b.getChannelData(0);
+    let r = 12345; for (let i = 0; i < n; i++) { r = (r * 16807) % 2147483647; d[i] = r / 1073741823.5 - 1; }
+    CRY_NB.set(x, b); return b;
+  }
+  function cryHiss(b, K, o) {
+    const x = b.context, t = x.currentTime + K.at + o.at * K.s, D = o.dur * K.s, s = x.createBufferSource(), f = x.createBiquadFilter(), e = x.createGain();
+    s.buffer = cryNoise(x); f.type = o.type || "bandpass"; f.frequency.value = o.f * K.p * (K.faint ? 1 - 0.7 * Math.min(1, o.at / K.len) : 1); f.Q.value = o.q || 1;
+    e.gain.value = 0; e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(o.g, t + 0.002); e.gain.exponentialRampToValueAtTime(1e-4, t + D); e.gain.linearRampToValueAtTime(0, t + D + 0.01);
+    s.connect(f); f.connect(e);
+    let out = e;
+    if (x.createStereoPanner) { const p = x.createStereoPanner(); p.pan.value = 0.3; e.connect(p); out = p; }
+    out.connect(b); s.start(t, o.off || 0); s.stop(t + D + 0.03);
+  }
+  // de kreet van een bot: de vaste (CRY), of die uit zijn pakket als data ({ len, fl, g, gf, parts: [cryTone-objecten | { ty: "noise", … }] })
+  function cryOf(key) {
+    if (Object.prototype.hasOwnProperty.call(CRY, key)) return CRY[key];
+    const c = packOf(key)?.cry;
+    if (!c || !Array.isArray(c.parts) || !(c.len > 0)) return null;
+    return { len: c.len, fl: c.fl, g: c.g, gf: c.gf, play: (b, K) => c.parts.forEach((p) => (p.ty === "noise" ? cryHiss(b, K, p) : cryTone(b, K, p))) };
+  }
   function cry(bus, key, at = 0, faint = false) {
-    const c = CRY[key];
+    const c = cryOf(key);
     if (!c || !bus || !AU.x) return 0;
     try {
       const g = AU.x.createGain();
@@ -2535,7 +2580,8 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
         (H.loggedIn && !again && d.rated !== false ? `<p class="fact-stats rating-line rating-line-link dr-endline" role="button" tabindex="0" hidden></p>` : "") +   // ⚔️ db/225
         (H.loggedIn && H.duelAchv && !again && !d.bot ? `<div class="ep-achv"></div>` : "") +   // ⚔️ db/224: kaartje voor Duellist/Remontada/Ongeschonden/David (niet bij terugkijken; db/227: niet tegen een bot)
         (d.bot && !again && o.res !== "d" ? botSayHtml(d, botLine(d, o.res === "w" ? "win" : "lose", d.code), ` last${af}`) : "") +   // ⚔️ db/227: zijn laatste woord
-        `<div class="ep-btns${af}"><button type="button" class="duel-btn" data-act="rematch" data-code="${d.code}">${icoHtml()} ${esc(T.revenge)}</button>` +
+        (d.bot && !again && o.res === "w" && d.pz ? `<div class="ep-pz${af}"></div>` : "") +   // 🎁 db/244: +1 · k/5, of bij de laatste het prijsmoment (ko.js tekent het)
+        `<div class="ep-btns${af}">` + (d.bot && d.bot_on === false ? "" : `<button type="button" class="duel-btn" data-act="rematch" data-code="${d.code}">${icoHtml()} ${esc(T.revenge)}</button>`) +   // db/244: een verdwenen bot wil niet meer
         `<button type="button" class="duel-btn ep-ghost" data-act="share-result">${esc(T.shareRes)}</button></div>` +
         botNextHtml(T, d, o, af);
     } else {
@@ -2577,6 +2623,8 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       if (act === "login") { gc("duel-login-end", "Duel: create account from result"); parkLogin(d.code); close(); return H.openLogin?.(); }
     });
     H.openModal("modal-duel-end", { over: true });   // boven het Duels-scherm (als dat open is): wegklikken = terug in de lijst
+    const pzBox = el.querySelector(".ep-pz");   // 🎁 db/244: het chipje of het prijsmoment komt uit ko.js (de reacties staan daar)
+    if (pzBox) (window.KO ? Promise.resolve(window.KO) : H.ko ? H.ko() : Promise.reject()).then((K) => { if (pzBox.isConnected) pzBox.outerHTML = K.pzEnd?.(H, d.pz, true) || ""; }, () => pzBox.remove());
     if (flip) gc("duel-reveal", "Duel: result revealed (first finisher)");
     // je stand tegen deze tegenstander, als de lijst er al is
     const [ha, hb] = h2hOf((listItems || []).filter((x) => x.code !== d.code).concat(done ? [{ ...d, seen: true }] : []), d.opp || opp);   // dit duel telt al mee (je ziet het nu)
@@ -2597,7 +2645,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   // ⚔️ db/227: na een zege op een bot de volgende als één regel (zoals op het K.O.-eindscherm), ook in Best of 5
   function botNextHtml(T, d, o, af = "") {
     if (!d.bot || o.res !== "w") return "";
-    const i = listBots.findIndex((b) => b.key === d.bot), nb = i >= 0 ? listBots[i + 1] : null;
+    const lad = ladderOf(listBots), i = lad.findIndex((b) => b.key === d.bot), nb = i >= 0 ? lad[i + 1] : null;   // db/244: zonder gasten
     return nb ? `<div class="bot-next ep-botnext${af}">${botOptHtml(T, nb, i + 1, { next: true, attrs: 'data-act="botnext"', mode: "b" })}</div>` : "";
   }
 
@@ -2761,7 +2809,10 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     listItems = all.filter((d) => d.status !== "withdrawn");   // een link die je zelf introk hoeft niet in de lijst (ook niet als "Ingetrokken" onder Stand per tegenstander)
     listTargets = Array.isArray(v?.targets) ? v.targets : [];
     listH2h = v?.h2h && typeof v.h2h === "object" && !Array.isArray(v.h2h) ? v.h2h : {};
-    listBots = (Array.isArray(v?.bots) ? v.bots : []).filter((b) => b && typeof b.key === "string" && typeof b.name === "string");
+    const bots = (Array.isArray(v?.bots) ? v.bots : []).filter((b) => b && typeof b.key === "string" && typeof b.name === "string");
+    listBots = bots.filter((b) => !b.ended);
+    goneBots = bots.filter((b) => b.ended);
+    ensurePacks(listBots);
     // db/215: je afgelopen knock-outs (vorm van ko_get); in de lijst als een afgelopen, geziene uitslag
     listKo = (Array.isArray(v?.ko) ? v.ko : []).filter((g) => g && typeof g.code === "string" && g.state === "done" && g.finished_at)
       .map((g) => ({ ...g, ko: true, status: "done", seen: true, created_at: g.finished_at }));
@@ -2838,7 +2889,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   }
   // De stand op de kaarten: van de server (db/189, alle duels; knock-outs in kw/kl/kn), zonder bots; zonder die (oude server) uit de lijsten.
   function standTotals(items) {
-    const botK = new Set(listBots.map((b) => b.k)), t = { b: { w: 0, l: 0, n: 0 }, k: { w: 0, l: 0, n: 0 } };
+    const botK = new Set(allBots().map((b) => b.k)), t = { b: { w: 0, l: 0, n: 0 }, k: { w: 0, l: 0, n: 0 } };   // db/244: ook een verdwenen bot
     const hs = Object.entries(listH2h).filter(([k]) => !botK.has(k)).map(([, x]) => x);
     if (hs.length) {
       for (const x of hs) { t.b.w += x.w || 0; t.b.l += x.l || 0; t.b.n += x.n || 0; t.k.w += x.kw || 0; t.k.l += x.kl || 0; t.k.n += x.kn || 0; }
@@ -3222,7 +3273,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     if (!listBots.length) return "";
     const busy = !!koNow()?.bot;
     let w = 0, l = 0;
-    for (const b of listBots) { w += (b.w || 0) + (b.bw || 0); l += (b.l || 0) + (b.bl || 0); }   // db/227: knock-outs + Best of 5
+    for (const b of allBots()) { w += (b.w || 0) + (b.bw || 0); l += (b.l || 0) + (b.bl || 0); }   // db/227: knock-outs + Best of 5 (db/244: ook verdwenen bots)
     const lab = busy ? `<small class="run">${esc(T.faceRun)}</small>`
       : w || l ? `<small class="${w > l ? "up" : w < l ? "down" : ""}">${w}–${l}</small>` : `<small class="new">${esc(T.faceNew)}</small>`;
     return `<button type="button" class="dl-face bot${busy ? " busy" : ""}" data-act="${busy ? "kolive" : "bots"}"${busy ? "" : ' aria-haspopup="dialog"'}>` +
@@ -3240,8 +3291,12 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     return pickReady(listBots);
   }
   // 🤖 db/232: dezelfde keuze voor de bot-kaart op het eindscherm van de daily (de bots komen daar uit get_daily_bots, zelfde vorm)
+  // 🎅 db/244: een gast (een tijdelijke bot, zijn "tot deze bot er is deze promoten") staat klaar zolang hij er is: in Duels en op het
+  // eindscherm van Jaardle en de Timeline-daily. De ladder (Pip, Robo, Prof) kent geen gasten.
   function pickReady(list) {
-    const bots = list.filter((b) => Number.isFinite(Number(b.elo))).sort((a, b) => a.elo - b.elo);
+    const guest = list.find((b) => b && b.guest && !b.ended);
+    if (guest) return guest;
+    const bots = ladderOf(list).filter((b) => Number.isFinite(Number(b.elo))).sort((a, b) => a.elo - b.elo);
     if (!bots.length) return null;
     let top = -1;
     bots.forEach((b, i) => { if (botBeaten(b)) top = i; });   // db/227: ook een zege in Best of 5
@@ -3255,8 +3310,8 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   // 🤖 db/232 (zijn "had verwacht dat het meer zou lijken als de standaard uitnodiging ook zonder die header"): onder een botrij op het
   // eindscherm van de daily dezelfde kaart zonder band (band: false, de rij is de kop) en met zijn reactie op vandaag (say).
   function botCardHtml(T, b, { band = true, say: line = "" } = {}) {
-    const [w, l] = botRec(b), say = T["say" + b.key], k = esc(b.key);
-    const sub = line ? `<i>${esc(T.botQ(line))}</i>` : w || l ? esc(cap(T.h2h(w, l))) : say ? `<i>${esc(T.botQ(say))}</i>` : "";
+    const [w, l] = botRec(b), say = sayOf(T, b.key), k = esc(b.key), pz = !line && pzHtml(T, b);   // 🎁 db/244: de voortgang naar zijn prijs
+    const sub = line ? `<i>${esc(T.botQ(line))}</i>` : pz || (w || l ? esc(cap(T.h2h(w, l))) : say ? `<i>${esc(T.botQ(say))}</i>` : "");
     return `<div class="dl-card inc bot${band ? "" : " bc-in"}" data-act="botgo" data-bot="${k}">${band ? bandHtml(T, b.name, b.flair) : ""}` +
       `<div class="dl-card-f"><small><b>${esc(T.invTitle(b.name))}</b>${botModesHtml(T)}${sub ? "<br>" + sub : ""}</small>` +
       `<button type="button" class="dl-go" data-act="botgo" data-bot="${k}">${esc(T.play)}</button></div></div>`;
@@ -3275,6 +3330,40 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     return true;
   }
   const botRec = (b, m = botMode) => (m === "b" ? [b.bw || 0, b.bl || 0] : [b.w || 0, b.l || 0]);
+  // 🤖 db/244 Tijdelijke bots: een gast (guest) staat naast de ladder (geen niveau, geen ≈ jij, geen "volgende"), tot zijn laatste dag (ends);
+  // een verdwenen bot (ended) is er alleen nog voor je stand. Zijn zin en karakter komen uit zijn pakket /bot-<key>.js (game.js laadt het).
+  const ladderOf = (list) => (list || []).filter((b) => b && !b.guest && !b.ended);
+  const allBots = () => listBots.concat(goneBots);
+  const packOf = (key) => (window.BotPacks && Object.prototype.hasOwnProperty.call(window.BotPacks, key) ? window.BotPacks[key] : null);
+  const sayOf = (T, key) => T["say" + key] || (() => { const s = packOf(key)?.say; return (s && (s[H?.lang] || s.en)) || ""; })();
+  function ensurePacks(bots) {   // een bot die dit bestand zelf niet kent: zijn pakket laden (één keer), daarna opnieuw tekenen
+    for (const b of bots || []) {
+      if (!b || CRY[b.key] || packOf(b.key) || !H?.botPack) continue;
+      H.botPack(b.key).then(() => { refreshList(); const el = document.getElementById(BOTS_ID); if (el && !el.hidden) botsFill(el, tx(H.lang)); }, () => {});
+    }
+  }
+  const dayFmt = (iso) => {   // "6 dec" (de laatste dag van een gast, puzzeldatum)
+    try { return new Intl.DateTimeFormat(H?.intl || "en", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(iso + "T12:00:00Z")).replace(/\.$/, ""); } catch (e) { return iso; }
+  };
+  // 🎁 db/244 Verdiende reacties: de prijs van een tijdelijke bot (Sint: Pepernoten, voor 5 gewonnen partijen; mockup "Sinterklaas in Duels"
+  // v2, zijn keuze "pepernoten"). Nummer 7 en hoger (de gewone zeven zijn 0–6, RX in ko.js); de server laat ze alleen toe voor wie ze
+  // verdiende (ko_react) en oude clients tonen een onbekend nummer niet. Een eigen tekening in de Noto-stijl; de beweging staat in ko.js.
+  const RXE = {
+    7: { k: "pn", name: { nl: "Pepernoten", en: "Pepernoten", de: "Pfeffernüsse", es: "Pepernoten", pt: "Pepernoten" },
+      svg: `<svg class="emoji-anim rxp" viewBox="0 0 128 128" aria-hidden="true"><g class="rxp-l"><circle fill="#9e5a26" cx="38" cy="94" r="24"/><circle fill="#c27434" cx="35.5" cy="91" r="20.5"/><ellipse fill="#e09a56" cx="29" cy="82.5" rx="7" ry="4.6" transform="rotate(-32 29 82.5)"/><g fill="#7c441d"><circle cx="43" cy="96" r="2"/><circle cx="33" cy="101" r="1.7"/><circle cx="46" cy="86" r="1.5"/></g></g><g class="rxp-r"><circle fill="#9e5a26" cx="89" cy="96" r="24"/><circle fill="#c27434" cx="86.5" cy="93" r="20.5"/><ellipse fill="#e09a56" cx="80" cy="84.5" rx="7" ry="4.6" transform="rotate(-32 80 84.5)"/><g fill="#7c441d"><circle cx="94" cy="98" r="2"/><circle cx="84" cy="103" r="1.7"/><circle cx="97" cy="88" r="1.5"/></g></g><g class="rxp-t"><circle fill="#9e5a26" cx="62" cy="52" r="24"/><circle fill="#c27434" cx="59.5" cy="49" r="20.5"/><ellipse fill="#e09a56" cx="53" cy="40.5" rx="7" ry="4.6" transform="rotate(-32 53 40.5)"/><g fill="#7c441d"><circle cx="67" cy="54" r="2"/><circle cx="57" cy="59" r="1.7"/><circle cx="70" cy="44" r="1.5"/></g></g></svg>` },
+  };
+  const rxeName = (i) => { const r = RXE[i]; return (r && (r.name[H?.lang] || r.name.en)) || ""; };
+  const rxeIco = (i, still = true) => { const r = RXE[i]; return !r ? "" : still ? r.svg.replace('class="emoji-anim ', 'class="emoji-anim rx-still ') : r.svg; };
+  // de voortgang naar de prijs van een bot (pz = { rx, of } uit duel_list/get_daily_bots): de reactie + een bolletje per gewonnen partij
+  // (⚡ + ⚔️ samen, een 5–0 is er één); zonder account één regel. Leeg zonder prijs.
+  function pzHtml(T, b, acct = true) {
+    const pz = b && b.pz, rx = pz && Number(pz.rx);
+    if (!RXE[rx]) return "";
+    if (!H?.loggedIn) return acct ? `<span class="sx-acct">${rxeIco(rx)}<span>${esc(T.pzAcct)}</span></span>` : "";
+    const of = Math.max(1, Math.min(10, Number(pz.of) || 5)), n = Math.min(of, (b.w || 0) + (b.bw || 0));
+    return `<span class="sx-prog" role="img" aria-label="${esc(T.pzProg(rxeName(rx), n, of))}">${rxeIco(rx)}<span class="sx-pips">` +
+      Array.from({ length: of }, (_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join("") + `</span></span>`;
+  }
   const botBeaten = (b) => (b.w || 0) + (b.bw || 0) > 0;
   const botBehind = (b) => (b.w || 0) + (b.bw || 0) < (b.l || 0) + (b.bl || 0);   // de bot die klaarstaat: hier sta je achter
   // op de kaart van de bot die klaarstaat: alleen de twee iconen als knopjes, de naam van de gekozen vorm erachter (de pop-up heeft de
@@ -3331,8 +3420,9 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   // 🤖 db/226 (mockup "Bots met karakter" v3, zijn keuze 22/11): onder de naam de zin van de bot (zoals het ballonnetje op chess.com: hij
   // kondigt zijn trekje aan), en een groene rand om zijn gezichtje als je hem ooit versloeg (zijn "kroontje niet zo, gewoon een border").
   function botOptHtml(T, b, i, { you = false, next = false, attrs = "", mode = botMode } = {}) {
-    const lvl = (T.botLvl || "").split("|")[i] || "", [w, l] = botRec(b, mode), say = T["say" + b.key];
-    const rec = !next && (w || l) ? `<span class="bo-rec${w > l ? " up" : w < l ? " down" : ""}">${w}–${l}</span>` : "";
+    const g = !!b.guest, lvl = g ? (b.ends ? T.botUntil(dayFmt(b.ends)) : "") : (T.botLvl || "").split("|")[i] || "", [w, l] = botRec(b, mode), say = sayOf(T, b.key);
+    const pz = g && !next && pzHtml(T, b, false);   // 🎅 db/244: een gast heeft rechts zijn prijs-voortgang (met een account), anders de stand
+    const rec = pz ? `<span class="bo-rec sx-rec">${pz}</span>` : !next && (w || l) ? `<span class="bo-rec${w > l ? " up" : w < l ? " down" : ""}">${w}–${l}</span>` : "";
     return `<button type="button" class="dl-opt bot-opt" data-bot="${esc(b.key)}"${attrs ? " " + attrs : ""}>${avHtml(b.flair, b.name, botBeaten(b) ? " won" : "")}` +
       `<span class="bo-t"><b>${esc(b.name)}${you ? ` <span class="bo-you">${esc(T.botYou)}</span>` : ""}</b>` +
       `<small>${next ? esc(T.botNext) + ": " : ""}${esc([lvl, b.elo].filter((x) => x !== "" && x != null).join(" · "))}</small>` +
@@ -3365,12 +3455,14 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   }
   function botsFill(el, T) {
     const me = H.loggedIn ? H.myRating?.() : null;   // "≈ jij": de bot die het dichtst bij jouw rating zit
-    const near = me != null && listBots.length ? listBots.reduce((a, b) => (Math.abs(b.elo - me) < Math.abs(a.elo - me) ? b : a)) : null;
+    const lad = ladderOf(listBots), guests = listBots.filter((b) => b.guest);   // 🎅 db/244: een gast staat onder de ladder
+    const near = me != null && lad.length ? lad.reduce((a, b) => (Math.abs(b.elo - me) < Math.abs(a.elo - me) ? b : a)) : null;
     el.innerHTML = `<div class="modal-backdrop" data-close></div><div class="modal-card duel-pop bot-pop">` +
       `<button type="button" class="modal-close" data-close aria-label="${esc(T.close)}">✕</button>` +
       `<div class="duel-inv"><span class="duel-ico" aria-hidden="true">${botMode === "b" ? ICON : "⚡"}</span><h2 id="duel-bots-title">${esc(T.botsAny)}</h2>` +
       dkHtml(T) +   // db/239: dezelfde strook als bij een vriend, zonder Rated (een bot telt nooit)
-      `<div class="dl-menu bot-menu">${listBots.map((b, i) => botOptHtml(T, b, i, { you: b === near })).join("")}</div>` +
+      `<div class="dl-menu bot-menu">${lad.map((b, i) => botOptHtml(T, b, i, { you: b === near })).join("")}</div>` +
+      guests.map((b) => `<div class="bot-guest">${botOptHtml(T, b, -1)}</div>`).join("") +
       `<p class="bot-note">${esc(botMode === "b" ? T.botsNoteB : T.botsNote)}</p></div></div>`;
   }
   // het Duels-scherm opnieuw tekenen als het open is (de kaart van de bot die klaarstaat volgt de schakelaar)
@@ -3412,7 +3504,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     const sel = known.find((d) => d.code === selInGrp[g.k]) || known[0];
     const news = g.ds.some((d) => !d.seen);
     const sub = unrevealed(latest) ? T.revealTap : `${cap(whenText(T, latest.finished_at))}: ${latest.ko ? T.koRes(koRes(latest), koR(latest)) : resText(T, outcome(latest.mine, latest.theirs))}`;
-    const bot = listBots.some((x) => x.k === g.k);   // 🤖 knock-outs en (db/227) Best of 5 tegen een bot; telt niet mee op de kaart
+    const bot = allBots().some((x) => x.k === g.k) || g.ds.some((d) => d.bot);   // 🤖 knock-outs en (db/227) Best of 5 tegen een bot; telt niet mee op de kaart (db/244: ook een verdwenen bot)
     const rec = known.length ? `<span class="dl-rec"><span class="dl-form" aria-hidden="true">${form.map((r) => `<i class="${r}"></i>`).join("")}</span><b>${a}–${b}</b></span>` : "";
     const row = `<div class="dl-row${news ? " has-new" : ""}" data-grp="${esc(g.k)}" role="button" tabindex="0" aria-expanded="${isOpen}">` +
       `${avHtml(oppFlair(latest), n)}<span class="dl-main"><b>${esc(n)}${bot ? `<span class="ms-bot">${esc(T.botTag)}</span>` : ""}</b><small>${esc(sub)}</small></span>` +
@@ -3855,6 +3947,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     kit: { esc, tx, ensureCss, thHtml, themeOf, bandHtml, dbAv, meFlair, meNameOr, logoHtml, exitHtml, sndHtml, armSnd, flairEmoji, gc, create: (h, o) => create(h, o),
            openList: (h, o) => openList(h, o), setHost: (h) => { H = h; },
            bots: () => listBots, botOptHtml: (T, b, i, o) => botOptHtml(T, b, i, o),   // 🤖 db/218: het K.O.-eindscherm (de volgende bot)
+           ladder: () => ladderOf(listBots), rxe: RXE, rxeIco, rxeName,   // 🎁 db/244: de ladder zonder gasten, de verdiende reacties
            intro: (h, d, o) => { H = h; return introStart(d, 0, false, o); },   // de opening van een ronde (⚡: bij de start van ronde 1)
            au: { bus: sfxBus, play: sfx, nap: auNap, swish, ring, tick, thud, smp, music, cry },
            drLine: (h, el, code) => { H = h; ensureCss(); return drEndLine(el, code); } },   // ⚔️ db/225: de duelrating op het K.O.-eindscherm
@@ -3863,6 +3956,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
          spectateBody, duelSides, flairEmoji, SFX, INTRO_MS, flairParts, FX_IDS, HUES, drawShare, keepHtml, acctHtml, introLabel, canPeek, peekHtml, PEEK_ID, thHtml, THEMES, dkHtml, openPick, pickFill, setPickTheme, pickTheme: () => pickTheme, PICK_ID, setPickFor: (t) => { pickFor = t; }, onPickClick,
          setGrp: (k) => { openGrp = k; }, setStand: (m) => { standPick = m; standFocus = null; }, standMode, standCardsHtml, dmIco, setHost: (h) => { H = h; }, koCardHtml, fillKo, onListClick, listKo: () => listKo,
          botFaceHtml, botOptHtml, openBots, listBots: () => listBots, readyBot, botCardHtml, onFirst, sndState, toggleSfx, music,
+         goneBots: () => goneBots, pzHtml, cryOf, cry, RXE, dayFmt,   // 🎅 db/244
          botModesHtml, setBotMode, botMode: () => botMode, botNextHtml, botLine, standTotals, create, wouldEarn, host: () => H,   // ⚔️ db/227
          drStripHtml, drPopHtml, drSparkHtml, setDr: (v) => { listDr = v; }, ratedOn: () => ratedOn, setRated: (v) => { ratedOn = v; } },   // voor de tests
   };

@@ -27,6 +27,7 @@
       rematch: "⚡ Revanche", wantsToo: "wil ook", rematchWait: (n) => `Wacht op ${n}…`, rematchHint: "Druk je allebei, dan begint hij meteen", toDuels: "Naar Duels",
       isKo: (n) => `${n} is knock-out`, youKo: "Jij bent knock-out", gone: "Deze knock-out is gestopt.", err: "Dat lukte niet. Probeer het nog eens.", close: "Sluiten",
       oppGuessed: (n) => `${n} heeft gegokt ✓`,
+      pzNew: (r) => `Nieuwe reactie · ${r}`, pzSub: "Voor altijd in je knock-outs",   // 🎁 db/244: het prijsmoment op het K.O.-scherm
       back: "Terug", hpLine: (a, n, b) => `Levens: jij ${a}, ${n} ${b}` },
     en: { react: "React", rxL: "Laugh|Wow|Nice|Oof|Good game|Got to go|Cry", resultOf: (r) => `Round ${r} result`, replay: "Watch again", start: "Start", lifeAria: (n, m, a, b) => `Lives per round: you from ${m} to ${a}, ${n} from ${m} to ${b}`,
       live: "Live · knockout", liveSub: (n) => `Right now, 6000 lives · ${n} is online`, tag: "Knockout", noResp: "No answer",
@@ -44,6 +45,7 @@
       rematch: "⚡ Rematch", wantsToo: "wants one too", rematchWait: (n) => `Waiting for ${n}…`, rematchHint: "If you both tap, it starts right away", toDuels: "To Duels",
       isKo: (n) => `${n} is knocked out`, youKo: "You're knocked out", gone: "This knockout has stopped.", err: "That didn't work. Please try again.", close: "Close",
       oppGuessed: (n) => `${n} has guessed ✓`,
+      pzNew: (r) => `New reaction · ${r}`, pzSub: "Yours for good in your knockouts",   // 🎁 db/244: het prijsmoment op het K.O.-scherm
       back: "Rejoin", hpLine: (a, n, b) => `Lives: you ${a}, ${n} ${b}` },
     de: { react: "Reagieren", rxL: "Lachen|Wow|Stark|Autsch|Gut gespielt|Muss los|Weinen", resultOf: (r) => `Ergebnis Runde ${r}`, replay: "Noch mal ansehen", start: "Start", lifeAria: (n, m, a, b) => `Leben pro Runde: du von ${m} auf ${a}, ${n} von ${m} auf ${b}`,
       live: "Live · Knock-out", liveSub: (n) => `Jetzt gleichzeitig, 6000 Leben · ${n} ist online`, tag: "Knock-out", noResp: "Keine Antwort",
@@ -61,6 +63,7 @@
       rematch: "⚡ Revanche", wantsToo: "will auch", rematchWait: (n) => `Warte auf ${n}…`, rematchHint: "Tippt ihr beide, geht es sofort los", toDuels: "Zu den Duellen",
       isKo: (n) => `${n} ist knock-out`, youKo: "Du bist knock-out", gone: "Dieser Knock-out wurde beendet.", err: "Das hat nicht geklappt. Versuch es noch mal.", close: "Schließen",
       oppGuessed: (n) => `${n} hat getippt ✓`,
+      pzNew: (r) => `Neue Reaktion · ${r}`, pzSub: "Für immer in deinen Knock-outs",   // 🎁 db/244: het prijsmoment op het K.O.-scherm
       back: "Zurück", hpLine: (a, n, b) => `Leben: du ${a}, ${n} ${b}` },
     es: { react: "Reaccionar", rxL: "Risa|Guau|Genial|Uf|Buena partida|Me tengo que ir|Llorar", resultOf: (r) => `Resultado de la ronda ${r}`, replay: "Ver otra vez", start: "Inicio", lifeAria: (n, m, a, b) => `Vidas por ronda: tú de ${m} a ${a}, ${n} de ${m} a ${b}`,
       live: "En vivo · K.O.", liveSub: (n) => `Ahora a la vez, 6000 vidas · ${n} está en línea`, tag: "K.O.", noResp: "Sin respuesta",
@@ -78,6 +81,7 @@
       rematch: "⚡ Revancha", wantsToo: "también quiere", rematchWait: (n) => `Esperando a ${n}…`, rematchHint: "Si pulsáis los dos, empieza enseguida", toDuels: "A Duelos",
       isKo: (n) => `${n} está K.O.`, youKo: "Estás K.O.", gone: "Este K.O. se ha detenido.", err: "No ha funcionado. Inténtalo otra vez.", close: "Cerrar",
       oppGuessed: (n) => `${n} ya ha respondido ✓`,
+      pzNew: (r) => `Nueva reacción · ${r}`, pzSub: "Para siempre en tus K.O.",   // 🎁 db/244: het prijsmoment op het K.O.-scherm
       back: "Volver", hpLine: (a, n, b) => `Vidas: tú ${a}, ${n} ${b}` },
     pt: { react: "Reagir", rxL: "Risada|Uau|Boa|Ops|Bom jogo|Preciso ir|Chorar", resultOf: (r) => `Resultado da rodada ${r}`, replay: "Ver de novo", start: "Início", lifeAria: (n, m, a, b) => `Vidas por rodada: você de ${m} para ${a}, ${n} de ${m} para ${b}`,
       live: "Ao vivo · nocaute", liveSub: (n) => `Agora ao mesmo tempo, 6000 vidas · ${n} está online`, tag: "Nocaute", noResp: "Sem resposta",
@@ -95,6 +99,7 @@
       rematch: "⚡ Revanche", wantsToo: "também quer", rematchWait: (n) => `Esperando ${n}…`, rematchHint: "Se os dois tocarem, começa na hora", toDuels: "Para Duelos",
       isKo: (n) => `${n} levou nocaute`, youKo: "Você levou nocaute", gone: "Este nocaute parou.", err: "Não deu certo. Tente de novo.", close: "Fechar",
       oppGuessed: (n) => `${n} já chutou ✓`,
+      pzNew: (r) => `Nova reação · ${r}`, pzSub: "Para sempre nos seus nocautes",   // 🎁 db/244: het prijsmoment op het K.O.-scherm
       back: "Voltar", hpLine: (a, n, b) => `Vidas: você ${a}, ${n} ${b}` },
   };
 
@@ -174,6 +179,14 @@
         far: ["na1950|😬 Depois de 1950 eu me perco.", "voor1950|😬 Hm. Preciso pesquisar isso."], hit: ["😭 Isso não vai entrar nas minhas memórias."],
         win: ["Aprovado. Cum laude!"], lose: ["Não tem problema. Sempre há recuperação."] },
     },
+  };
+
+  // 🤖 db/244: een tijdelijke bot (een gast) heeft zijn zinnen in zijn pakket /bot-<key>.js (window.BotPacks[key].txt, zelfde momenten)
+  const packTx = (key, l) => { const P = window.BotPacks, t = P && Object.prototype.hasOwnProperty.call(P, key) && P[key] && P[key].txt; return (t && (t[l] || t.en)) || null; };
+  const botCopy = (l) => {
+    const out = { ...(BOT_TXT[l] || BOT_TXT.en) };
+    for (const k of Object.keys(window.BotPacks || {})) if (!out[k]) { const t = packTx(k, l); if (t) out[k] = t; }
+    return out;
   };
 
   const CSS = String.raw`/* ═══ ⚡ Knock-out (/ko.js, db/208) ═══ */
@@ -414,6 +427,52 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
 @keyframes ko-fly { 0% { opacity: 0; transform: translateY(6px) scale(0.8); } 15% { opacity: 1; transform: none; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px); } }
 @keyframes ko-pop { 0% { opacity: 0; transform: scale(0.5); } 60% { opacity: 1; transform: scale(1.25); } 100% { transform: none; } }
 @keyframes ko-drop { from { width: calc(var(--was) * 1%); } to { width: calc(var(--hp) * 1%); } }
+/* 🎁 db/244 Verdiende reacties (mockup "Sinterklaas in Duels" v2): een eigen regel onder de gewone zeven (die blijven precies zoals ze zijn), na
+   een dun lijntje, zonder label; dezelfde vakjes, zodat er later meer bij kunnen. Het plaatje is zo groot als de Noto-emoji erboven. */
+.ko-rx > .rx-sep { grid-column: 1 / -1; height: 1px; margin: 0.1rem 0.3rem; background: var(--border); }
+.ko-rx .emoji-anim { width: 1.35em; height: 1.35em; margin-block: -0.075em; }
+.ko-bub.rx-bub { padding: 0.25rem 0.5rem; }
+.ko-bub.rx-bub > .emoji-anim { width: 1.35em; height: 1.35em; }
+/* Pepernoten (.rxp): het bovenste nootje wipt op en landt, de twee eronder veren mee; in de rij stil (.rx-still) */
+.rxp .rxp-t, .rxp .rxp-l, .rxp .rxp-r { transform-box: fill-box; transform-origin: 50% 100%; }
+.rxp .rxp-t { animation: rxp-t 3s ease-in-out infinite; }
+.rxp .rxp-l, .rxp .rxp-r { animation: rxp-b 3s ease-in-out infinite; }
+.rxp.rx-still .rxp-t, .rxp.rx-still .rxp-l, .rxp.rx-still .rxp-r { animation: none; }
+@keyframes rxp-t { 0%, 8%, 40%, 100% { transform: none; } 18% { transform: translateY(-15px) rotate(-14deg); } 27% { transform: translateY(0) rotate(4deg) scale(1.06, 0.9); }
+  33% { transform: translateY(-2px) rotate(-1deg); } }
+@keyframes rxp-b { 0%, 25%, 38%, 100% { transform: none; } 29% { transform: scale(1.04, 0.95); } }
+/* uit de bubbel vliegt een handje over de strook van de ander (JS zet start, weg, boog, draai en vertraging); buiten de x, binnen de y */
+.rx-pn { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.rx-pn b { position: absolute; left: var(--x0); top: var(--y0); width: 0.6rem; height: 0.6rem; margin: -0.3rem 0 0 -0.3rem; animation: rx-pnx 3.2s linear var(--d, 0s) both; }
+.rx-pn i { display: block; width: 100%; height: 100%; border-radius: 50%; background: #c27434;
+  box-shadow: inset -0.1rem -0.11rem 0 #9e5a26, inset 0.08rem 0.07rem 0 #e09a56; animation: rx-pny 3.2s var(--d, 0s) both; }
+@keyframes rx-pnx { 0% { opacity: 0; transform: translateX(0) scale(0.5); } 3% { opacity: 1; } 8% { transform: translateX(calc(var(--dx) * 0.267)) scale(1); }
+  30%, 100% { transform: translateX(var(--dx)) scale(1); } 42% { opacity: 1; } 48%, 100% { opacity: 0; } }
+@keyframes rx-pny { 0% { transform: translateY(0) rotate(0deg); animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); }
+  13% { transform: translateY(calc(var(--hh) * -1)) rotate(calc(var(--rot) * 0.4)); animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.5); }
+  30% { transform: translateY(var(--dy)) rotate(var(--rot)); animation-timing-function: ease-out; }
+  34% { transform: translateY(calc(var(--dy) - 0.3rem)) rotate(calc(var(--rot) + 25deg)); animation-timing-function: ease-in; }
+  38%, 100% { transform: translateY(var(--dy)) rotate(calc(var(--rot) + 35deg)); } }
+/* na een zege op een bot met een prijs: het chipje "+1 · k/5" (onder de uitleg, waar anders "Eerste zege op …" staat), of zonder account één regel */
+p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0; }
+.sx-chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1rem 0.5rem 0.1rem 0.2rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; line-height: 1.25;
+  white-space: nowrap; color: var(--fg); background: color-mix(in srgb, var(--green) 16%, var(--card)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--green) 60%, transparent);
+  animation: ko-pop 0.34s ease-out 0.4s both; }
+.sx-chip > .emoji-anim { flex: none; width: 1.45em; height: 1.45em; }
+.sx-chip b { color: var(--green-text); }
+.sx-chip span { color: var(--muted); font-weight: 700; }
+/* het prijsmoment (de vijfde zege): de reactie met zijn naam, daaronder je reacties om te zien; hij springt erbij op de tweede regel */
+.ko-prize { align-self: stretch; display: flex; flex-direction: column; gap: 0.55rem; margin: 0; padding: 0.6rem 0.6rem 0.65rem; border-radius: 12px; background: var(--card-soft); text-align: left; }
+.ko-prize .ko-prize-h { display: flex; align-items: center; gap: 0.6rem; margin: 0; color: var(--fg); }
+.ko-prize-e { flex: none; width: 2.6rem; height: 2.6rem; animation: ko-pop 0.34s ease-out 0.3s both; }
+.ko-prize-e > .emoji-anim { display: block; width: 100%; height: 100%; }
+.ko-prize-h b { display: block; font-size: 0.92rem; line-height: 1.25; }
+.ko-prize-h small { display: block; font-size: 0.78rem; line-height: 1.3; color: var(--muted); }
+.ko-prize .ko-rx > span { height: 2.4rem; display: grid; place-items: center; border-radius: 10px; font-size: 1.25rem; line-height: 1; color: var(--fg); background: var(--card); }
+.ko-prize .ko-rx > span.w { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.02em; }
+.ko-rx .new { box-shadow: inset 0 0 0 2px var(--green); animation: ko-pop 0.34s ease-out 0.6s both; }
+.ko-who > .ko-n { flex: none; }   /* een lange naam wordt afgekapt, de levens nooit */
+@media (prefers-reduced-motion: reduce) { .ko-prize-e, .ko-rx .new, .sx-chip, .rxp .rxp-t, .rxp .rxp-l, .rxp .rxp-r { animation: none; } .rx-pn { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .ko-dots i, .ko-t.last, .ko-side.low .ko-fill, .ko-want, .ko-show, .ko-show.out, .ks-nb, .ks-pop, .ks-shake, .ks-bam { animation: none; }
   .ko-fly { display: none; }   /* zonder animatie bleef het getal onder de balk staan, over de status heen */
@@ -618,6 +677,7 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
     fw: (b, at, shells) => fireworks(b, at, shells),   // een 100: knallen bij het vuurwerk van game.js
     want: (b, at = 0) => { A.ring(b, at, 2349, 0.09); A.ring(b, at + 0.09, 2794, 0.08); },   // de ander wil revanche: belletje
     rx: (b) => A.ring(b, 0, 1568, 0.06),   // een reactie van de ander: een zacht tikje
+    pn: (b) => { A.ring(b, 0, 1568, 0.05); for (const [at, f, g] of [[0.22, 3200, 0.05], [0.28, 2600, 0.04], [0.35, 3600, 0.045], [0.42, 2900, 0.035], [0.52, 3300, 0.03]]) A.tick(b, at, f, g, 0.025); },   // 🎁 db/244: Pepernoten van de ander: het tikje, dan nootjes die op je balk vallen
     cry: (b, bot) => A.cry?.(b, bot, 0.3),   // 🐣 29/11: de bot zegt hallo (3-2-1-scherm): zijn kreetje als de bubbel staat, tussen de piep van 3 en van 2
   };
   function sfx(key, kind, ...a) {   // true = dit moment is nieuw (ook met het geluid uit; dan blijft het gewoon stil)
@@ -737,7 +797,8 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
     const T = tx();
     if (H.loggedIn) Promise.resolve(H.ensureIdentity?.()).catch(() => {});   // je naam en flair in de opening straks
     const hi = g.bot ? botHi(g) : "";   // 🤖 db/226: de bot zegt hallo, vast onder de band
-    const top = hi ? `<div class="ko-bandw" style="--h:${hue(g)}">${band(g, rev ? T.revH : T.tag)}<span class="ko-bub say stay op" aria-hidden="true">${esc(hi)}</span></div>` : band(g, rev ? T.revH : T.tag);
+    const top = (hi ? `<div class="ko-bandw" style="--h:${hue(g)}">${band(g, rev ? T.revH : T.tag)}<span class="ko-bub say stay op" aria-hidden="true">${esc(hi)}</span></div>` : band(g, rev ? T.revH : T.tag))
+      .replace(/ [a-z0-9]+-still bf-still/g, "");   // 🎅 db/244: het getekende gezichtje van een gast knikt bij zijn begroeting (elders stil)
     const el = pop(top + `<h2>${esc(rev ? T.revH : T.startH)}</h2><p class="ko-count">3</p><p>${esc(T.startP)}</p>`, () => {});
     if (g.bot) sfx(`cry:${g.code}`, "cry", g.bot);   // 🐣 eén keer per spel (ook een revanche is een nieuw spel)
     countdown(el.querySelector(".ko-count"), at(g.round_at), (s) => { sfx(`c:${g.code}:${s}`, s > 0 ? "count" : "zap"); return s > 0 ? String(s) : "⚡"; });   // 21/11: de ⚡ bij 0 met een eigen zap
@@ -770,12 +831,18 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
   const rxKeyOf = (g) => `${g.code}:${g.state === "live" ? g.round : 0}`;
   const rxOk = (g) => !!g && !g.bot && (g.state === "live" || (g.state === "done" && at(g.finished_at) > now() - 300000));   // tegen een bot (db/218) kijkt niemand
   const rxWait = (g) => Date.now() - rxAt < RXGAP || (rxKey === rxKeyOf(g) && rxN >= RXMAX);   // net gestuurd, of op (tot de volgende ronde)
-  const rxRow = (T, cls = "") => `<div class="ko-rx${cls}" role="group" aria-label="${esc(T.react)}">` +
-    RXO.map((i) => { const e = RX[i]; return `<button type="button"${isW(e) ? ' class="w"' : ""} data-ko="rx" data-rx="${i}" aria-label="${esc(T.rxL.split("|")[i])}" title="${esc(T.rxL.split("|")[i])}">${e}</button>`; }).join("") + `</div>`;
+  // 🎁 db/244 (mockup "Sinterklaas in Duels" v2, zijn keuze "pepernoten"; "die basic reacties blijven zelfde"): je verdiende reacties (de prijs
+  // van een tijdelijke bot, nummer 7+, K.rxe in duel.js) staan op een eigen regel onder de gewone zeven, na een dun lijntje, zonder label.
+  // De server zegt welke je hebt (g.rx, in een spel tegen een mens) en laat ze alleen voor jou toe (ko_react).
+  const rxMine = (g) => (Array.isArray(g?.rx) ? g.rx : []).filter((i) => Number.isInteger(i) && K.rxe?.[i]);
+  const rxKnown = (i) => Number.isInteger(i) && ((i >= 0 && i < RX.length) || !!K.rxe?.[i]);
+  const rxRow = (T, cls = "", g = cur) => { const mine = rxMine(g); return `<div class="ko-rx${cls}" role="group" aria-label="${esc(T.react)}">` +
+    RXO.map((i) => { const e = RX[i]; return `<button type="button"${isW(e) ? ' class="w"' : ""} data-ko="rx" data-rx="${i}" aria-label="${esc(T.rxL.split("|")[i])}" title="${esc(T.rxL.split("|")[i])}">${e}</button>`; }).join("") +
+    (mine.length ? `<i class="rx-sep" aria-hidden="true"></i>` + mine.map((i) => `<button type="button" class="rx-e" data-ko="rx" data-rx="${i}" aria-label="${esc(K.rxeName(i))}" title="${esc(K.rxeName(i))}">${K.rxeIco(i)}</button>`).join("") : "") + `</div>`; };
   // jij stuurt reactie i (vanaf het knopje in de strook, of de rij op het eindscherm: row)
   function react(i, row) {
     const g = cur;
-    if (!g || !rxOk(g) || !(i >= 0 && i < RX.length)) return;
+    if (!g || !rxOk(g) || !rxKnown(i) || (i >= RX.length && !rxMine(g).includes(i))) return;   // db/244: een verdiende reactie alleen als je hem hebt
     const key = rxKeyOf(g);
     if (rxKey !== key) { rxKey = key; rxN = 0; }
     if (rxWait(g)) return;
@@ -809,17 +876,39 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
     }
     old?.remove();
     const b = document.createElement("span");
-    b.className = `ko-bub${isW(RX[i]) ? " w" : ""}${end ? " " + who : ""}`; b.dataset.rx = i; b.dataset.n = 1; b.dataset.t = Date.now();
-    b.setAttribute("aria-hidden", "true"); b.textContent = RX[i];
+    const e = i >= RX.length ? K.rxe?.[i] : null;   // 🎁 db/244: een verdiende reactie = zijn tekening (bewegend), Pepernoten strooit erbij
+    b.className = `ko-bub${isW(RX[i] || "") ? " w" : ""}${e ? " rx-bub" : ""}${end ? " " + who : ""}`; b.dataset.rx = i; b.dataset.n = 1; b.dataset.t = Date.now();
+    b.setAttribute("aria-hidden", "true");
+    if (e) b.innerHTML = K.rxeIco(i, false); else b.textContent = RX[i];
     host.appendChild(b);
+    if (e && e.k === "pn" && !end) pnFx(who);
     setTimeout(() => { if (+b.dataset.t + RXLIFE <= Date.now() + 30) b.remove(); }, RXLIFE + 50);
+  }
+
+  // 🎁 db/244 Pepernoten bij de ander: uit de bubbel vliegt een handje (8) over de levensstrook van de ander, stuitert één keer en is na ±1,5 s
+  // weg (mockup scherm 6b). Per nootje de weg van het midden van de bubbel naar een plek op de balk van de ander; de CSS doet de boog.
+  const PN = { at: [0.1, 0.9, 0.34, 0.62, 0.2, 0.78, 0.48, 0.05], d: [0, 0.05, 0.1, 0.14, 0.18, 0.22, 0.26, 0.3], hh: [14, 20, 10, 18, 12, 22, 16, 11],
+    rot: [220, -260, 300, -200, 260, -320, 240, -280] };
+  function pnFx(who) {
+    const vs = document.querySelector("#duel-vs.ko"), bub = vs?.querySelector(`.ko-side.${who} .ko-bub`), bar = vs?.querySelector(`.ko-side.${who === "me" ? "op" : "me"} .ko-bar`);
+    if (!vs || !bub || !bar || reduced()) return;
+    vs.querySelector(".rx-pn")?.remove();
+    const o = vs.getBoundingClientRect(), b = bub.getBoundingClientRect(), t = bar.getBoundingClientRect();
+    const x0 = b.left + b.width / 2 - o.left, y0 = b.top + b.height / 2 - o.top, fx = document.createElement("div");
+    fx.className = "rx-pn"; fx.setAttribute("aria-hidden", "true");
+    fx.innerHTML = PN.at.map((a, k) => {
+      const x = t.left - o.left + 6 + a * (t.width - 12), y = t.top - o.top + 1;
+      return `<b style="--x0:${x0.toFixed(1)}px;--y0:${y0.toFixed(1)}px;--dx:${(x - x0).toFixed(1)}px;--dy:${(y - y0).toFixed(1)}px;--hh:${PN.hh[k]}px;--rot:${PN.rot[k]}deg;--d:${PN.d[k]}s"><i></i></b>`;
+    }).join("");
+    vs.appendChild(fx);
+    setTimeout(() => fx.remove(), 3400);
   }
 
   // ── 🤖 db/226: wat de bot zegt (de zinnen staan in BOT_TXT). Nooit iets over het jaar of het tijdvak vóór de uitslag; tijdens het
   // gokken alleen de statusregel. Na een ronde hooguit één bubbel, alleen bij iets bijzonders, nooit twee rondes achter elkaar en geen
   // zin twee keer per spel; na 10 spellen tegen dezelfde bot alleen nog de begroeting en het laatste woord (cues doven uit). De keuze
   // ligt vast per spel + ronde.
-  const botTx = (g) => { const L = BOT_TXT[H?.lang] || BOT_TXT.en; return (g?.bot && L[g.bot]) || null; };
+  const botTx = (g) => { const L = BOT_TXT[H?.lang] || BOT_TXT.en; return (g?.bot && (L[g.bot] || packTx(g.bot, H?.lang))) || null; };
   const botRow = (g) => (K.bots?.() || []).find((b) => b.key === g?.bot) || null;
   const pickOf = (arr, seed) => { if (!arr?.length) return ""; let h = 7; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return arr[h % arr.length]; };
   const fillIn = (t, v) => String(t).replace(/\{(\w)\}/g, (_, k) => (v[k] != null ? String(v[k]) : ""));
@@ -1301,24 +1390,26 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
     const p = gave ? (won ? T.gaveUp(n) : T.youGaveUp) : !g.winner ? "" : won ? T.koPWin(n, r, g.hp) : T.koPLoss(n, r, g.opp_hp);
     const want = g.re_opp ? `<span class="ko-want"><span aria-hidden="true">${K.flairEmoji?.(g.opp_flair) || "⚡"}</span> ${esc(T.wantsToo)}</span>` : "";
     // 🤖 (db/218): een bot wil altijd, dus geen "wil ook" en geen uitleg; na winst staat de volgende (sterkere) bot eronder
-    const bots = g.bot ? (K.bots?.() || []) : [], bi = bots.findIndex((b) => b.key === g.bot), nb = won && bi >= 0 ? bots[bi + 1] : null;
-    const nextBot = nb && K.botOptHtml ? `<div class="bot-next">${K.botOptHtml(K.tx(H.lang), nb, bi + 1, { next: true, attrs: 'data-ko="bot"' })}</div>` : "";
+    const bots = g.bot ? (K.ladder?.() || (K.bots?.() || []).filter((b) => !b.guest)) : [], bi = bots.findIndex((b) => b.key === g.bot), nb = won && bi >= 0 ? bots[bi + 1] : null;   // db/244: de ladder, zonder gasten
+    const gone = !!g.bot && g.bot_on === false;   // db/244: de bot is weg (zijn venster is voorbij): geen revanche en geen volgende
+    const nextBot = nb && !gone && K.botOptHtml ? `<div class="bot-next">${K.botOptHtml(K.tx(H.lang), nb, bi + 1, { next: true, attrs: 'data-ko="bot"' })}</div>` : "";
     const fresh = at(g.finished_at) > now() - 120000;
     A.music?.(false);   // 🎵 de muziek weg zodra het K.O.-scherm er is (samen met de gong)
     const big = fresh && sfx(`ko:${g.code}`, g.winner ? "ko" : "draw", won, g.bot);   // één keer per spel, niet bij een oude K.O.
     if (fresh && g.re_opp && !g.re_me && !g.next) sfx(`want:${g.code}`, "want", big ? 1.2 : 0);   // samen met de gong: na de gong
     const last = g.bot ? botLast(g) : "", first = g.bot ? botFirst(g) : false;   // 🤖 db/226
+    const pzH = fresh && g.bot ? pzEnd(g.pz, won) : "";   // 🎁 db/244: "+1 · k/5" of het prijsmoment (in plaats van "Eerste zege op …")
     const pe = pop(`<div class="ko-bandw" style="--h:${hue(g)}">${band(g, "K.O.", ` ko-end${won ? "" : " lost"}`)}` +
       (last ? `<span class="ko-bub say stay op" aria-hidden="true">${esc(last)}</span>` : "") + `</div>` +
       `<h2>${esc(!g.winner ? T.draw : won ? T.koWin : T.koLoss(n))}</h2><p>${esc(p)}</p>` +
-      (first ? `<p class="bot-first">${K.dbAv(g.opp_flair, n, "dl-av hue won").replace('class="dl-av hue won', `style="--h:${hue(g)}" class="dl-av hue won`)}${esc(T.firstWin(n))}</p>` : "") +
+      (pzH || (first ? `<p class="bot-first">${K.dbAv(g.opp_flair, n, "dl-av hue won").replace('class="dl-av hue won', `style="--h:${hue(g)}" class="dl-av hue won`)}${esc(T.firstWin(n))}</p>` : "")) +
       (Math.min(g.mine.length, g.theirs.length) ? lifeHtml(g) : "") +
       (fresh && !g.bot && H.loggedIn && g.rated !== false ? `<p class="fact-stats rating-line rating-line-link dr-endline" role="button" tabindex="0" hidden></p>` : "") +   // ⚔️ db/225
       (fresh && !g.bot && H.loggedIn && H.duelAchv ? `<div class="ko-achv"></div>` : "") +   // ⚔️ db/224: kaartje voor de duel-prestaties
-      (g.bot ? `<button type="button" class="duel-go ko-rev" data-ko="re">${esc(T.rematch)}</button>` + nextBot
+      (g.bot ? (gone ? "" : `<button type="button" class="duel-go ko-rev" data-ko="re">${esc(T.rematch)}</button>`) + nextBot
         : fresh && !g.next ? (g.re_me ? `<button type="button" class="duel-go" disabled>${esc(T.rematchWait(n))}</button>`
         : `<button type="button" class="duel-go ko-rev" data-ko="re">${esc(T.rematch)}${want}</button>`) + `<p class="ko-alt-sub">${esc(T.rematchHint)}</p>` : "") +
-      (rxOk(g) ? rxRow(T, rxKey === rxKeyOf(g) && rxN >= RXMAX ? " out" : "") : "") +
+      (rxOk(g) ? rxRow(T, rxKey === rxKeyOf(g) && rxN >= RXMAX ? " out" : "", g) : "") +
       `<button type="button" class="duel-no" data-ko="duels">${esc(T.toDuels)}</button>`,
       async (act, b) => {
         if (act === "rx") return react(+b.dataset.rx, b.closest(".ko-rx"));
@@ -1333,6 +1424,22 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
     if (box && typeof H.duelAchv === "function") H.duelAchv(box)?.catch?.(() => {});
     const dl = pe?.querySelector(".dr-endline");   // ⚔️ db/225: de duelrating telt op (duel.js), of de regel verdwijnt als dit spel niet telde
     if (dl) (K.drLine ? K.drLine(H, dl, g.code) : dl.remove());
+  }
+
+  // 🎁 db/244 Na een zege op een bot met een prijs (pz = { rx, of, n } van de server, net na de K.O. of de eindstand; n = je zeges tegen hem, deze
+  // erbij; ⚡ + ⚔️ samen, een 5–0 is er één): "+1 · k/5", bij de laatste het prijsmoment (mockup scherm 5: de reactie met zijn naam, daaronder je
+  // reacties met de nieuwe op de tweede regel); zonder account één regel. Heb je hem al (n > of): niets.
+  function pzEnd(pz, won) {
+    const rx = pz && Number(pz.rx);
+    if (!won || !K.rxe?.[rx]) return "";
+    if (pz.n == null) return H?.loggedIn ? "" : `<p class="sx-end"><span class="sx-acct">${K.rxeIco(rx)}<span>${esc(K.tx(H?.lang).pzAcct)}</span></span></p>`;
+    const of = Number(pz.of) || 5, n = Number(pz.n);
+    if (!(n <= of)) return "";
+    if (n < of) return `<p class="sx-end"><span class="sx-chip">${K.rxeIco(rx)}<b>+1</b><span>· ${n}/${of}</span></span></p>`;
+    const row = `<div class="ko-rx" aria-hidden="true">` + RXO.map((i) => `<span${isW(RX[i]) ? ' class="w"' : ""}>${RX[i]}</span>`).join("") +
+      `<i class="rx-sep"></i><span class="new">${K.rxeIco(rx)}</span></div>`;
+    return `<div class="ko-prize"><p class="ko-prize-h"><span class="ko-prize-e" aria-hidden="true">${K.rxeIco(rx, false)}</span>` +
+      `<span><b>${esc(tx().pzNew(K.rxeName(rx)))}</b><small>${esc(tx().pzSub)}</small></span></p>${row}</div>`;
   }
 
   // ── de stand van de server op het scherm ──
@@ -1435,7 +1542,7 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
       if (cur && cur.code !== p.code && cur.state === "live" && st?.duel?.ko && st.duel.code === cur.code) return;   // je speelt nu: niet storen
       if (p.replayed && p.k !== "invite" && !(cur && cur.code === p.code)) return;   // nageleverd over een ander (oud) spel: niets mee doen
       if (p.k === "rx") {   // een reactie van de ander (db/214): alleen een bubbel; nageleverd (replay) of over een ander spel: niets
-        if (!p.replayed && cur && cur.code === p.code && Number.isInteger(p.i) && p.i >= 0 && p.i < RX.length) { bubble("op", p.i); sfx(`rx:${p.code}:${Date.now()}`, "rx"); }
+        if (!p.replayed && cur && cur.code === p.code && rxKnown(p.i)) { bubble("op", p.i); sfx(`rx:${p.code}:${Date.now()}`, p.i >= RX.length ? "pn" : "rx"); }   // db/244: ook een verdiende reactie (een onbekend nummer: niets)
         return;
       }
       if (p.k === "g") {   // de ander gokte: alleen de stipjes
@@ -1494,9 +1601,12 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
     // vuurwerkgeluid: game.js (fireworksLayer, eerste beeld): het vuurwerk van een 100 in een ⚡-ronde begint; at = waar de animatie is (s), shells =
     // [{launch, burst, kind: "bright"|"dark", final, fx}]. Stil met het duelgeluid uit (A.bus() = null).
     fw: (at, shells) => sfx(`fw:${cur?.code || ""}:${Date.now()}`, "fw", at, shells),
-    css: CSS, copy: (l) => TXT[l], langs: () => Object.keys(TXT), botCopy: (l) => BOT_TXT[l],
+    css: CSS, copy: (l) => TXT[l], langs: () => Object.keys(TXT), botCopy,
+    // 🎁 db/244: het chipje of het prijsmoment na een zege op een bot met een prijs, ook voor de eindstand van een Best of 5 (duel.js)
+    pzEnd(host, pz, won) { H = host || H; ensureCss(); K.setHost(H); return pzEnd(pz, won); },
     _: { mult, dmgOf, SFX, sfx, roundOf, hpPath, apply: (h, g) => { H = h; apply(g); }, stripHtml: (h, g, o) => { H = h; return stripHtml(g, o); },
          showHtml: (h, g, r) => { H = h; return showHtml(g, roundOf(g, r)); },
+         rxRow: (h, g, cls = "") => { H = h; return rxRow(tx(), cls, g); }, react: (h, g, i) => { H = h; cur = g; react(i); }, rxKnown,   // 🎁 db/244
          botAfter: (h, g, r) => { H = h; return botAfter(g, roundOf(g, r)); }, botHi: (h, g) => { H = h; return botHi(g); }, botThink: (h, g) => { H = h; return botThink(g); }, lineHtml: (h, g, r) => { H = h; return lineHtml(g, roundOf(g, r)); }, lifeHtml: (h, g) => { H = h; return lifeHtml(g); } },
   };
 })();

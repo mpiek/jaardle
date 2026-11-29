@@ -5118,6 +5118,7 @@ function duelHost() {
     openModal, closeModal, renderMenuDot, isMobile: isMobileDevice, showConfetti, toEvent, t, els,
     duelsChanged: () => renderNx(),   // 19/11: /duel.js heeft een verse lijst → het duel-stuk van de verder-spelen-knop bijwerken
     flairHtml: flairStaticHtml, myFlair: () => myFlair, openLogin: () => openModal("modal-login"), gc: gcCount,
+    botPack: loadBotPack,   // 🤖 db/244: het pakket van een bot die duel.js niet kent (een tijdelijke gast)
     myRating: () => (auth.user && Number.isFinite(auth.rating) ? Math.round(auth.rating) : null),   // 🤖 db/218: "≈ jij" bij de bots
     state: () => state, score: computeScore,
     startRound: (rec) => {   // een duelronde is een vrij potje: het tabblad gaat mee (zoals bij een gedeelde link)
@@ -6522,8 +6523,37 @@ const vondstTier = (v) => (v && v.tier === 2 ? 2 : 3);
 // confetti als plaatje (vondstImgUrl/vondstImage). Alleen season-event.js (alleen tekst) toont nog een ✨.
 const isVondstFlair = (f) => typeof f === "string" && f.startsWith("v:");   // ook een onbekende (uit een nieuwere ronde)
 const isDrawnFlair = (f) => isVondstFlair(f) && !!VONDST_BY_FLAIR[f];
-const flairTextGlyph = (f) => (isVondstFlair(f) ? "✨" : f);
+const flairTextGlyph = (f) => (isVondstFlair(f) ? "✨" : isBotFace(f) ? "🤖" : f);
 const loadVondsten = fxLoader("/vondsten.js", "VondstFlairs");
+// 🤖 db/244 Tijdelijke bots: een bot die de app zelf niet kent (een gast, zoals Sint) heeft zijn karakter in /bot-<key>.js (zinnen in vijf talen,
+// zijn zin, zijn kreetje en zijn gezichtje); het meldt zich in window.BotPacks[key]. Het laadt pas als de server zo'n bot teruggeeft (zijn
+// gezichtje "b:<key>" komt in beeld, of duel.js kent hem niet): op een gewone dag 0 bytes. Mislukt het, dan speelt hij zonder zinnen en stil.
+const botPackLoads = {};
+let botPackFailAt = 0;
+function loadBotPack(key) {
+  if (window.BotPacks?.[key]) return Promise.resolve(window.BotPacks[key]);
+  if (!/^[a-z0-9]{1,24}$/.test(String(key))) return Promise.reject(new Error("bot"));
+  if (botPackLoads[key]) return botPackLoads[key];
+  return (botPackLoads[key] = new Promise((resolve, reject) => {
+    const sc = document.createElement("script");
+    sc.src = `/bot-${key}.js` + (GAME_V ? "?v=" + encodeURIComponent(GAME_V) : "");
+    sc.onload = () => { const p = window.BotPacks?.[key]; if (!p) return sc.onerror(); resolve(p); hydrateBotFaces(); };
+    sc.onerror = () => { delete botPackLoads[key]; botPackFailAt = Date.now(); sc.remove?.(); reject(new Error("bot")); };
+    document.head.appendChild(sc);
+  }));
+}
+// Het gezichtje van een bot zonder emoji (bots.flair = "b:<key>"; een speler kan het niet dragen: set_my_flair kent het niet). Stil, behalve
+// waar een flair beweegt; zolang zijn pakket er niet is een leeg rondje dat zich vult (zoals een vondst).
+const isBotFace = (f) => typeof f === "string" && f.startsWith("b:");
+function botFaceSvg(f, still) {
+  const key = f.slice(2), svg = window.BotPacks?.[key]?.face;
+  if (typeof svg === "string") return still ? svg.replace(/class="emoji-anim ([a-z0-9]+)"/, 'class="emoji-anim $1 $1-still bf-still"') : svg;
+  if (Date.now() - botPackFailAt > 30000) loadBotPack(key).catch(() => {});
+  return `<span class="emoji-anim vf-ph" data-bf="${escHtml(key)}"${still ? ' data-still="1"' : ""} aria-hidden="true"></span>`;
+}
+function hydrateBotFaces() {
+  document.querySelectorAll(".vf-ph[data-bf]").forEach((el) => { if (window.BotPacks?.[el.dataset.bf]?.face) el.outerHTML = botFaceSvg("b:" + el.dataset.bf, el.dataset.still === "1"); });
+}
 let vondstCssOn = false;
 function vondstSvg(v, still) {
   const lib = window.VondstFlairs, svg = lib && lib.svg && lib.svg[v.id];
@@ -6550,7 +6580,7 @@ function hydrateVondsten() {
   });
 }
 // Het stilstaande teken van een flair als HTML: een gewone emoji als tekst, een eigen tekening als stille SVG.
-const flairGlyphHtml = (f) => (isVondstFlair(f) ? vondstHtml(f, true) : escHtml(f));
+const flairGlyphHtml = (f) => (isVondstFlair(f) ? vondstHtml(f, true) : isBotFace(f) ? botFaceSvg(f, true) : escHtml(f));
 // Een eigen tekening als plaatje (data-URL), voor waar geen HTML kan: de confetti (CSS-achtergrond en canvas). De stille vorm,
 // mét de eigen CSS van de tekening erin (sommige onderdelen staan pas via die CSS op hun plek of onzichtbaar); per vondst
 // één keer gebouwd. null zolang /vondsten.js er niet is of bij een onbekende vondst.
@@ -6835,6 +6865,7 @@ function flairBadgeHtml(flair, rank, live) {
 // flairs zonder webp (🐷/🎩); 🌶️/🦫 hebben een eigen SVG (FLAIR_SVG).
 function flairPreviewHtml(flair) {
   if (isVondstFlair(flair)) return vondstHtml(flair, false);   // zeldzame vondst: de eigen tekening (db/110); onbekend → ✨
+  if (isBotFace(flair)) return botFaceSvg(flair, false);   // 🤖 db/244: het getekende gezichtje van een bot
   if (FLAIR_SVG[flair]) return FLAIR_SVG[flair];
   const file = FLAIR_ANIM[flair];
   return file

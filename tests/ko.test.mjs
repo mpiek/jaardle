@@ -205,9 +205,9 @@ const FW_SHELLS = [{ launch: 0, burst: 0.8, kind: "bright", fx: 0.3 }, { launch:
   { launch: 2.1, burst: 2.9, kind: "bright", final: true, fx: 0.2 }, { launch: 2.2, burst: 3.0, kind: "dark", final: true, fx: 0.8 }];
 const ARGS = { tick: [3], hit: [26, true], ko: [true], want: [0], power: [3], fw: [0.016, FW_SHELLS], cry: ["pip"] };
 
-test("ko.js — knock-out-geluid: zestien klanken (21/11: + de zap bij ⚡ en de power-up van de verdubbelaar; 25/11: + 🎆 het vuurwerk van een 100; 29/11: + 🐣 het kreetje van een bot), stil en zonder fout zonder vinkje of zonder Web Audio, elk moment één keer", () => {
+test("ko.js — knock-out-geluid: zeventien klanken (21/11: + de zap bij ⚡ en de power-up van de verdubbelaar; 25/11: + 🎆 het vuurwerk van een 100; 29/11: + 🐣 het kreetje van een bot, + 🎁 Pepernoten), stil en zonder fout zonder vinkje of zonder Web Audio, elk moment één keer", () => {
   const { KO: K1, log } = loadAudio(true);
-  assert.deepEqual([...Object.keys(K1._.SFX)].sort(), ["bam", "clash", "clock", "count", "cry", "draw", "fw", "go", "hit", "invite", "ko", "power", "rx", "tick", "want", "zap"]);
+  assert.deepEqual([...Object.keys(K1._.SFX)].sort(), ["bam", "clash", "clock", "count", "cry", "draw", "fw", "go", "hit", "invite", "ko", "pn", "power", "rx", "tick", "want", "zap"]);   // 29/11: + 🎁 Pepernoten van de ander (db/244)
   for (const k of Object.keys(K1._.SFX)) {
     const n = log.src.length;
     assert.equal(K1._.sfx(`t:${k}`, k, ...(ARGS[k] || [])), true);
@@ -727,12 +727,14 @@ test("ko.js — 🤖 db/226 bots met karakter: zinnen in vijf talen, begroeting,
   const { KO: KB, Duel: DB, els } = loadBots();
   // 1. de zinnen: dezelfde bots en momenten in vijf talen, niets leeg, de voorwaarden en plekhouders kloppen
   const nl = KB.botCopy("nl");
-  assert.deepEqual(Object.keys(nl).sort(), ["pip", "prof", "robo"]);
+  for (const k of ["pip", "prof", "robo"]) assert.ok(nl[k], `vaste bot ${k}`);   // db/244: een tijdelijke bot (pakket /bot-<key>.js) mag erbij
+  const MOM = ["exact", "far", "hi", "hit", "lose", "think", "win", "you"];
   for (const l of KB.langs()) {
     const c = KB.botCopy(l);
     assert.deepEqual(Object.keys(c).sort(), Object.keys(nl).sort(), `${l}: dezelfde bots`);
     for (const [bot, m] of Object.entries(c)) {
       assert.deepEqual(Object.keys(m).sort(), Object.keys(nl[bot]).sort(), `${l}.${bot}: dezelfde momenten`);
+      assert.deepEqual(Object.keys(m).filter((k) => k !== "think2").sort(), MOM, `${l}.${bot}: de vaste momenten (think2 mag erbij)`);
       for (const [k, v] of Object.entries(m)) for (const t of [].concat(v)) {
         assert.ok(typeof t === "string" && t.trim() && !/undefined|NaN/.test(t), `${l}.${bot}.${k}: leeg of kapot`);
         const cond = /^\w+\|/.test(t) ? t.split("|")[0] : "";
@@ -741,7 +743,7 @@ test("ko.js — 🤖 db/226 bots met karakter: zinnen in vijf talen, begroeting,
       }
     }
     assert.ok(c.robo.hi.every((t) => t.includes("{p}")), `${l}: Robo noemt zijn winkans`);
-    assert.ok(c.pip.think2 && !c.robo.think2 && !c.prof.think2, `${l}: alleen Pip leest het nog een keer`);
+    assert.ok(c.pip.think2 && Object.keys(c).every((k) => k === "pip" || !c[k].think2), `${l}: alleen Pip leest het nog een keer`);
     assert.ok(KB.copy(l).firstWin("Prof").includes("Prof"), `${l}: eerste zege`);
   }
   // 2. begroeting: Robo rekent zijn winkans echt uit (elo: jij 1612, hij 1455), zonder account ??
