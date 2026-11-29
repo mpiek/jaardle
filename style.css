@@ -3929,14 +3929,15 @@ html[data-theme="light"], html[data-theme="parchment"] {
   --tl-edge: color-mix(in srgb, var(--fg) 9%, transparent);    /* de rand van de kaart */
   --tl-bad: color-mix(in srgb, var(--red) 16%, var(--tl-paper));
   --tl-badtxt: color-mix(in srgb, var(--red-text) 70%, #fff);  /* een fout jaartal op dat rood: lichter, anders minder dan 3:1 */
-  --tl-back: #173f70; --tl-bline: rgba(255, 255, 255, 0.28);
+  /* de rug: het felle Timeline-blauw van voor het karton (#1976d2, ook --tl in /timeline.js), in alle thema's. Een rug hoeft 's nachts
+     niet gedempt: de regel "niet feller dan --card" geldt voor de voorkant waar je leest (29/11, zijn "achterkant heeft zich niet te houden aan die stijl") */
+  --tl-back: #1976d2; --tl-bline: rgba(255, 255, 255, 0.5);
   --tl-brim: #fff;   /* de rand van de rug: wit, zoals bij een echt kaartspel (28/11, zijn "de achterkant mag wel de border wit, voorkant niet") */
   --tl-lattice: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.14) 0 1.5px, transparent 1.5px 8px),
     repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 0 1.5px, transparent 1.5px 8px);
 }
 html:is([data-theme="light"], [data-theme="parchment"]) {
   --tl-paper: #f8f4ea; --tl-sheen: none; --tl-line: rgba(31, 27, 22, 0.22); --tl-edge: rgba(0, 0, 0, 0.18); --tl-badtxt: var(--red-text);
-  --tl-back: #1d5fae; --tl-bline: rgba(255, 255, 255, 0.6);
 }
 /* 🃏 Bot | Timeline boven de stand (26/11/2026, mockup v3 B "Kaarten", zijn "B is super leuk"; game.js playCardsHtml): twee kaarten die
    net gedeeld zijn, in de diepe kleuren van de duelband (.vb in /duel.js), vast in beide thema's. Links de bot die klaarstaat (--h = zijn
