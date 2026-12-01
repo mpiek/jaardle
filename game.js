@@ -5102,8 +5102,8 @@ const loadRemind = fxLoader("/remind.js", "Remind");
 // ── ⚔️ Duels (lui: /duel.js, server db/185) ──────────────────────────────────
 // Wie nooit duelleert laadt niets: het bestand komt pas bij ⋮ → Duels, een ?duel=-link, een lopende duelronde, of (alleen wie
 // op dit toestel duels heeft: jaardle:duels) voor de check van het rode stipje. Een duelronde is een gewoon vrij potje met
-// state.duel = { code, round, opp, deadline }: het gaat niet naar record_play maar naar duel_submit, en het bord staat ook
-// apart (jaardle:duelboard:…), zodat "Nieuw spel" een halve ronde niet kan wissen om hem opnieuw te beginnen.
+// state.duel = { code, round, opp, deadline }: het gaat niet naar record_play maar naar duel_submit, en het bord staat
+// alleen apart (jaardle:duelboard:…, sinds 1/12 niet meer in het vrije-spelslot), zodat "Nieuw spel" een halve ronde niet kan wissen om hem opnieuw te beginnen.
 // Sinds db/200 telt een duelronde als een vrij potje (prestaties, potjes-events, 🎭). Dat de tweede speler de antwoorden kan
 // kennen is geaccepteerd (17/11/2026: "ik vind die lek niet erg, niet erger dan iemand die het antwoord opzoekt op google").
 // Alleen de rating blijft erbuiten ("zullen we rating toch erbuiten laten voor nu"): de server schrijft het potje ongewaardeerd.
@@ -15757,18 +15757,19 @@ function save() {
       laterClues: state.laterClues,
       laterPick: state.laterPick,
     };
-    localStorage.setItem(storageKey(state.mode, state.puzzleDate), JSON.stringify({
+    // Een duelronde alleen in zijn eigen slot (hieronder): in het vrije-spelslot pakte 🎲 hem op als "onafgemaakt vrij spel", en een
+    // half vrij potje van vóór het duel ging verloren.
+    if (!state.duel) localStorage.setItem(storageKey(state.mode, state.puzzleDate), JSON.stringify({
       hashes: state.hashes,
       event: state.event,
       band: state.band ?? null,
       potId: state.potId ?? null,
       stamp: state.stamp ?? null,
       shared: !!state.shared,
-      duel: state.duel || null,
       owner: boardOwnerForSave(),
       board,
     }));
-    // Een duelronde ook apart: zo begint "Nieuw spel" (wist het vrije-spelslot) geen halve ronde opnieuw (zie duelHost).
+    // Een duelronde: zo begint "Nieuw spel" (wist het vrije-spelslot) ook geen halve ronde opnieuw (zie duelHost).
     if (state.duel) localStorage.setItem(DUEL_BOARD_KEY(state.duel.code, state.duel.round), JSON.stringify(board));
   } catch (e) { /* storage may be unavailable */ }
 }
@@ -15944,8 +15945,10 @@ async function resolveRecord(mode, forceNew, sharedHashes, targetDate, preset) {
   }
   // free
   if (!forceNew) {
+    // Een halve duelronde (⚔️/⚡) is geen vrij spel: die staat apart (DUEL_BOARD_KEY) en hervat via Duels. Tot 1/12/2026 schreef save()
+    // hem ook in dit slot, en dan bracht 🎲 je terug in die ronde ("ik druk bij jaardle op vrij spel en ga naar duel knock outs").
     const cached = loadRecord("free");
-    if (cached && !cached.board?.done) return { mode: "free", ...cached };
+    if (cached && !cached.board?.done && !cached.duel) return { mode: "free", ...cached };
   }
   // Recent geziene feiten meesturen zodat de server ze mijdt. Valt één keer
   // terug op de kale aanroep voor het geval de nieuwe signatuur (db/34) er
@@ -16118,9 +16121,10 @@ async function init() {
     // vastgehouden Enter hield de weiger-bubble eindeloos in beeld doordat elke
     // herhaling z'n timer opnieuw zette. Acties dus alleen op de eerste aanslag.
     if (e.repeat && !REPEATABLE_KEYS.has(e.key) && !/^[0-9]$/.test(e.key)) return;
-    // Tab-shortcuts werken altijd, ook nadat de puzzel klaar is.
-    if (e.key === "d" || e.key === "D") { switchMode("daily"); e.preventDefault(); return; }
-    if (e.key === "n" || e.key === "N") { switchMode("free"); e.preventDefault(); return; }
+    // Tab-shortcuts werken altijd, ook nadat de puzzel klaar is. Niet in een duelronde: daar staan de tabs niet in beeld, en anders
+    // haalde N je midden in een ronde naar vrij spel (sinds 1/12 staat de ronde niet meer in het vrije-spelslot).
+    if (!state?.duel && (e.key === "d" || e.key === "D")) { switchMode("daily"); e.preventDefault(); return; }
+    if (!state?.duel && (e.key === "n" || e.key === "N")) { switchMode("free"); e.preventDefault(); return; }
     // ←/→ bladert door de hint-slides (ook na afloop, om alle hints na te lezen); het eindscherm
     // handelt z'n eigen pijltjes hierboven af.
     if (e.key === "ArrowLeft")  { goToSlide(factSlideIndex - 1); e.preventDefault(); return; }

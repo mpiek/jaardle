@@ -85,7 +85,7 @@ src += `
   eventFxReward, eventFxUnlocked, eventFxUnlockedList, eventFxActive, setEventFx, EVFX_KEY, achvEarnedFlairs, rewardName, eventCopy, eventHistorySync, showReward, eventRewardKind, eventView, eventHasNew, EVSEEN_KEY, eventAchvHtml,
   setEventToday: (k) => { eventTodayFn = () => k; }, setLocalHistory: (h) => { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); },
   setLang:  (l) => { lang = l; }, getLang: () => lang,
-  resolveRecord, reconstructDailyBoard, stampParam, boardIsMine, localHistoryForMe, adoptLocalDays, loadHistory, storageKey, dailyBoardForeign, boardOwnerForSave,
+  resolveRecord, save, DUEL_BOARD_KEY, reconstructDailyBoard, stampParam, boardIsMine, localHistoryForMe, adoptLocalDays, loadHistory, storageKey, dailyBoardForeign, boardOwnerForSave,
   VONDSTEN, FIND_FACTS, VONDST_BY_FLAIR, VONDST_BY_ID, vondstTier, isDrawnFlair, flairTextGlyph, flairGlyphHtml, vondstHtml, vondstImgUrl, anonFindOf, findsRowHtml, rewardName, achvEarnedFlairs, achvNormalize, isVondstFlair,
   LATER_WINDOWS, LATER_CLUE_SLOTS, laterWindow, laterSlotText, availableLaterClues, laterSlotFuture, canBuyLaterClue,
   gcCount, hwCount, gcCountNew, gcCountDaily, noteAnchorSlide, GC_DAY_KEY, setFactSlide: (i) => { factSlideIndex = i; },
@@ -4580,6 +4580,40 @@ test("resolveRecord — anoniem: alleen get_daily, geen bord; en een nog onbeken
   });
 });
 const flushMicrotasks = () => new Promise((r) => setTimeout(r, 0));
+
+// 1/12/2026, zijn "ik heb een duels notificatie ik druk bij jaardle op vrij spel en ga naar duel knock outs ipv jaardle vrij spel":
+// save() schreef een duelronde ook in het vrije-spelslot, en 🎲 (geen forceNew) hervatte dat als "onafgemaakt vrij spel".
+test("vrij spel — een duelronde komt niet in het vrije-spelslot, en een oude halve duelronde daarin hervat 🎲 niet", async () => {
+  const FREE = T.storageKey("free"), FREE_EV = { year: 1900, facts: [] };
+  const oldFree = localStorage.getItem(FREE);
+  try {
+    // een half vrij potje, dan een ⚡-ronde: het vrije potje blijft staan, de ronde gaat alleen naar zijn eigen slot
+    localStorage.setItem(FREE, JSON.stringify({ hashes: ["aaaaaaaaaa"], event: FREE_EV, potId: "tfree", board: { guesses: [], done: false } }));
+    const duel = { code: "KOAB12", round: 2, ko: true, opp: "Bram" };
+    T.setState({ mode: "free", hashes: ["bbbbbbbbbb"], event: { year: 1950, facts: [] }, potId: "kKOAB122", duel, guesses: [], done: false, won: false,
+      laterCluesShown: 0, directionsRevealed: [] });
+    T.save();
+    assert.equal(JSON.parse(localStorage.getItem(FREE)).potId, "tfree", "het halve vrije potje is niet overschreven");
+    assert.ok(localStorage.getItem(T.DUEL_BOARD_KEY("KOAB12", 2)), "de ronde staat in zijn eigen slot");
+    localStorage.removeItem(T.DUEL_BOARD_KEY("KOAB12", 2));
+    // het halve vrije potje hervat gewoon (zoals altijd)
+    await withRpc({}, async (d) => {
+      const rec = await T.resolveRecord("free", false);
+      assert.equal(rec.potId, "tfree"); assert.equal(d.calls.length, 0);
+    });
+    // een halve duelronde van vóór de fix in het slot: 🎲 geeft een vers potje, geen duel
+    localStorage.setItem(FREE, JSON.stringify({ hashes: ["bbbbbbbbbb"], event: FREE_EV, potId: "kKOAB122", duel, board: { guesses: [], done: false } }));
+    await withRpc({}, async (d) => {
+      const p = T.resolveRecord("free", false);
+      assert.deepEqual(d.calls, ["get_random_fact"], "vraagt een nieuw feit");
+      d.waiting.get_random_fact.resolve({ year: 1815, hashes: ["cccccccccc"], facts: [{ hash: "cccccccccc", nl: "feit", en: "fact", source: "" }], extras: [], stamp: "s" });
+      const rec = await p;
+      assert.equal(rec.duel, undefined); assert.equal(rec.hashes[0], "cccccccccc");
+    });
+  } finally {
+    if (oldFree == null) localStorage.removeItem(FREE); else localStorage.setItem(FREE, oldFree);
+  }
+});
 
 test("resolveRecord — een mislukte bordstand breekt de puzzel niet (zelfde gedrag als vroeger: geen bord); een mislukte get_daily wel (foutmelding + opnieuw)", async () => {
   await withRpc({ auth: true }, async (d) => {
