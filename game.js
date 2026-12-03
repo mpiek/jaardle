@@ -10215,7 +10215,12 @@ function playCardsHtml(bot, tl, fresh = false, jl = false) {
 async function tlPlayCards() {
   await whenSbReady();
   const db = teamBotsOff() ? null : await fetchDailyBotsForRecap(todayKey()).catch(() => null);
-  return playCardsHtml(recapBotReady(db), false, false, true);
+  const bot = recapBotReady(db);
+  // 🎅 3/12 (zijn "sint emoji zie ik niet?"): eerst het pakket van een gast (zijn gezichtje), dan pas de rij. /timeline.js zet hem soms pas
+  // later in beeld (bij het openen staat de daily nog niet op het scherm); laadde het pakket in dat gat, dan vond hydrateBotFaces het rondje
+  // niet en bleef het leeg tot je Timeline opnieuw opende. Hooguit 3 s; mislukt het, dan het lege rondje zoals voorheen.
+  if (bot && isBotFace(bot.flair)) await withTimeout(loadBotPack(bot.flair.slice(2)), 3000).catch(() => null);
+  return playCardsHtml(bot, false, false, true);
 }
 function recapPlayHtml(db = dailyBots) {
   return playCardsHtml(recapBotReady(db), true, !tlKnown());

@@ -157,7 +157,9 @@ test("🎅 de promotie: Duel.daily.ready (eindscherm van Jaardle en van de Timel
   assert.equal(Duel.daily.ready(h, [...LADDER, { ...SINT, ended: true }]).key, "prof", "een verdwenen bot staat nooit klaar (Pip en Robo verslagen, Robo 1–2: Prof 0–0 is gelijk)");
   assert.match(GAME, /function recapBotReady\(db = dailyBots\) \{\n  const D = window\.Duel;\n  if \(teamBotsOff\(\) \|\| !D\?\.daily \|\| !db \|\| !db\.bots\.length\) return null;\n  try \{ return D\.daily\.ready\(duelHost\(\), db\.bots\) \|\| null; \}/,
     "het eindscherm vraagt duel.js welke bot klaarstaat (Bots uit in je team: geen)");
-  assert.match(GAME, /return playCardsHtml\(recapBotReady\(db\), false, false, true\);/, "de Timeline-daily: dezelfde keuze");
+  assert.match(GAME, /const bot = recapBotReady\(db\);\n[^]*?return playCardsHtml\(bot, false, false, true\);/, "de Timeline-daily: dezelfde keuze");
+  assert.match(GAME, /if \(bot && isBotFace\(bot\.flair\)\) await withTimeout\(loadBotPack\(bot\.flair\.slice\(2\)\), 3000\)\.catch\(\(\) => null\);\n  return playCardsHtml\(bot,/,
+    "3/12: in Timeline eerst het gezichtje van een gast, dan de rij (anders bleef het rondje leeg als de rij pas later in beeld kwam)");
 });
 
 test("🤖 een verdwenen bot (ended): niet klaar, niet in de pop-up, geen revanche en geen volgende; zijn spellen blijven bot (stand, label, 🤖-totaal)", () => {
