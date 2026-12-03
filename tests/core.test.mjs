@@ -96,7 +96,7 @@ src += `
   isRealTap, TAP_SLOP, TAP_MAX_MS,
   earnedFlairsOf, dailyRowHtml, lbRow, pcFetch, pcCache, raceLaneHtml,
   boardVeilFor, historyVeilFor, dailyTableHtml, esLockHtml, setLbDailyDate: (d) => { lbDailyDate = d; },
-  NEWS, NEWS_NEW, NEWS_DAYS, NEWS_KEY, newsItem, newsDone, newsSeen, NEWS_OPEN,
+  NEWS, NEWS_NEW, NEWS_DAYS, NEWS_KEY, newsItem, newsDone, newsSeen, NEWS_OPEN, NEWS_SVG,
   PEEK_KEY, PEEK_DAYS, doorPeekDue, peekRec, peekOff, worldsKnown,
 };`;
 (0, eval)(src);   // indirecte eval → sloppy global scope (game.js heeft geen 'use strict')
@@ -5682,8 +5682,10 @@ test("NEWS — elke rij is sluitend: id, datums, kleur, menu-actie en tekst in a
     assert.match(n.id, /^[a-z0-9-]+$/); assert.ok(!ids.has(n.id), "unieke id"); ids.add(n.id);
     assert.match(n.from, /^\d{4}-\d\d-\d\d$/); assert.match(n.to, /^\d{4}-\d\d-\d\d$/); assert.ok(n.from <= n.to);
     assert.equal(n.tint.length, 2); for (const c of n.tint) assert.match(c, /^#[0-9a-f]{6}$/i);
-    assert.ok(new RegExp(`class="menu-item" role="menuitem" data-action="${n.action}"`).test(tmpl) || (typeof T.NEWS_OPEN[n.action] === "function" && /<a id="world-door"/.test(tmpl)),
+    if (n.url) assert.match(n.url, /^https:\/\/[a-z0-9.-]+(\/|$)/, `${n.id}: een link naar een ander spel van ons`);
+    else assert.ok(new RegExp(`class="menu-item" role="menuitem" data-action="${n.action}"`).test(tmpl) || (typeof T.NEWS_OPEN[n.action] === "function" && /<a id="world-door"/.test(tmpl)),
       "de actie is een scherm in het ⋮-menu, of een wereld achter de deur naast 🌐 die de balk zelf opent (NEWS_OPEN: Duels, Timeline)");
+    if (n.svg) assert.match(T.NEWS_SVG[n.svg] || "", /^<svg class="kd-logo" viewBox="0 0 100 100"[\s\S]*<\/svg>$/, `${n.id}: het icoon staat in NEWS_SVG`);
     if (n.tile) assert.match(tmpl, new RegExp(`class="kw-tile" data-w="${n.tile}"`), `${n.id}: de tegel staat in de deur`);
     for (const k of Object.keys(T.LANGS)) {
       const c = n.copy[k];
@@ -5750,6 +5752,33 @@ test("NEWS — Timeline (26/11): opent zelf, zonder ⋮-regel; weg zodra je hem 
   const GAME = readFileSync(join(dir, "..", "game.js"), "utf8");
   assert.match(GAME, /if \(on\) \{ newsSeen\(id === TL_PAGE \? "timeline" : "duels"\);/, "elke weg naar de wereld (deur, balk, adres) telt als gezien");
   assert.match(GAME, /\(NEWS_OPEN\[n\.action\] \|\| newsOpen\)\(n\.action\)/, "de tik opent de wereld zelf");
+});
+
+test("NEWS — Birdaoke (3/12): twee weken, een link naar birdaoke.com in een nieuw tabblad, zonder ⋮-regel", () => {
+  const n = T.NEWS.find((x) => x.id === "birdaoke");
+  assert.ok(n, "de rij bestaat");
+  assert.equal(n.url, "https://birdaoke.com");
+  assert.equal(n.from, "2026-12-04"); assert.equal(n.to, "2026-12-17");
+  assert.ok(!n.action, "geen scherm in Jaardle: de balk is zelf de link");
+  const prev = T.NEWS.filter((x) => x !== n && x.to >= n.from);
+  assert.deepEqual(prev.map((x) => x.id), [], "geen andere balk in hetzelfde venster (de eerste rij zou winnen)");
+  const doc = globalThis.document, user = T.auth.user;
+  globalThis.document = { ...doc, querySelector: () => null };   // geen ⋮-regel nodig
+  try {
+    T.auth.user = null; T.setState({ mode: "daily" }); T.setLocalHistory([{ date: "2026-01-01" }]);
+    localStorage.removeItem(T.NEWS_KEY(n.id));
+    assert.notEqual(T.newsItem("2026-12-03"), n, "nog niet vóór 4 dec (dan is het de laatste dag van Timeline)");
+    assert.equal(T.newsItem("2026-12-04"), n, "vanaf 4 dec voor terugkerende spelers");
+    assert.equal(T.newsItem("2026-12-17"), n, "t/m 17 dec");
+    assert.equal(T.newsItem("2026-12-18"), null, "daarna weg");
+    T.newsDone(n.id); assert.equal(T.newsItem("2026-12-05"), null, "na een tik of ✕ weg");
+  } finally {
+    globalThis.document = doc; T.auth.user = user; T.setState(null); T.setLocalHistory([]); localStorage.removeItem(T.NEWS_KEY(n.id));
+  }
+  const GAME = readFileSync(join(dir, "..", "game.js"), "utf8");
+  assert.match(GAME, /n\.url \? `<a class="nb-go" href="\$\{escHtml\(n\.url\)\}" target="_blank" rel="noopener">`/, "een echte link, nieuw tabblad, Jaardle blijft open");
+  assert.match(GAME, /if \(!n\.url\) \(NEWS_OPEN\[n\.action\] \|\| newsOpen\)\(n\.action\)/, "een link opent geen scherm in Jaardle");
+  assert.ok(!/[?&]ref=/.test(n.url), "geen ?ref aan de link");
 });
 
 test("De deur waaiert uit (26/11): hooguit PEEK_DAYS dagen, één keer per dag, nooit voor wie een wereld kent", () => {

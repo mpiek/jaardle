@@ -5458,7 +5458,8 @@ function renderNx(pot = false) {   // pot = een eindscherm dat net getekend is (
 // optioneel known() = kent het al. Alleen terugkerende spelers op de daily, hoogstens NEWS_DAYS dagen, weg na openen of ✕; de andere
 // balken gaan voor (style.css). Geen RPC. Meetpunten news-<id>-shown/-tap/-close. ?evdate= = voorvertoning.
 // action uit NEWS_OPEN = een wereld achter de deur (Duels, Timeline): die heeft geen ⋮-regel, de balk opent hem zelf. tile = het icoon
-// is die tegel uit de deur (dezelfde blauwe TI/ME die je daar terugziet), icon blijft de reserve.
+// is die tegel uit de deur (dezelfde blauwe TI/ME die je daar terugziet), icon blijft de reserve. url = een ander spel van ons (Birdaoke):
+// geen action, de balk is een link naar een nieuw tabblad; svg = zijn icoon uit NEWS_SVG.
 const NEWS = [
   { id: "duels", from: "2026-11-17", to: "2026-11-23", icon: "⚔️", tint: ["#e8794a", "#b5531c"], action: "duels",
     known: () => { try { return duelKnown() || localStorage.getItem("jaardle:duel-news") != null || !!localStorage.getItem("jaardle:duel-name"); } catch (e) { return false; } },
@@ -5480,7 +5481,22 @@ const NEWS = [
       es: ["Timeline", "Coloca cada carta en su lugar"],
       pt: ["Timeline", "Coloque cada carta no lugar certo"],
     } },
+  // 3/12/2026, zijn "aankondiging die wel 2 weken blijft staan voor onze nieuwe game birdaoke.com zonder dat het spelers in de weg zit
+  // met pop-ups" → mockup https://claude.ai/artifact/AQyjNeHtCQJo4EeCqSfvT8, zijn keuze "gewoon a simpel": deze balk, twee weken.
+  // url = een ander spel van ons: de balk is een gewone link (nieuw tabblad, Jaardle blijft open); svg = het icoon van birdaoke.com.
+  { id: "birdaoke", from: "2026-12-04", to: "2026-12-17", icon: "🎤", svg: "birdaoke", tint: ["#f4c430", "#8a6200"], url: "https://birdaoke.com",
+    copy: {
+      nl: ["Birdaoke", "Zing de vogel van vandaag"],
+      en: ["Birdaoke", "Sing today's bird"],
+      de: ["Birdaoke", "Sing den Vogel des Tages"],
+      es: ["Birdaoke", "Canta el pájaro del día"],
+      pt: ["Birdaoke", "Cante o pássaro do dia"],
+    } },
 ];
+// De iconen van onze andere spellen (NEWS[].svg), zoals hun eigen favicon: Birdaoke = de microfoonvogel op geel.
+const NEWS_SVG = {
+  birdaoke: '<svg class="kd-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="26" fill="#f4c430"/><path transform="translate(12 12) scale(.76)" fill="#111" d="M37.54 17.22Q43.76 15.55 49.82 17.62Q55.24 19.46 58.94 23.7Q59.63 24.5 60.66 24.24Q65.53 23.02 70.55 22.33Q70.98 22.27 71.22 22.46Q71.47 22.64 71.52 23.07Q71.59 23.51 71.26 23.82L64 30.69L60.55 33.95L65.16 35.21L71.84 37.04Q72.67 37.27 72.44 38.11Q72.32 38.54 71.89 38.69L67.29 40.31Q65.78 40.84 66.19 42.39L66.44 43.32Q68.71 51.79 64.33 59.38Q59.95 66.97 51.48 69.24Q43.02 71.51 35.43 67.12Q27.84 62.74 25.57 54.28L22.58 43.13Q20.32 34.66 24.7 27.07Q29.08 19.48 37.54 17.22ZM20.23 45.18V48.8Q20.23 59.48 27.78 67.03Q35.33 74.57 46.01 74.57Q56.68 74.57 64.23 67.03Q71.78 59.48 71.78 48.8L71.78 45.18Q71.78 41.53 75.44 41.53Q79.09 41.53 79.09 45.18V48.8Q79.09 62.5 69.4 72.19Q61.58 80.02 51.15 81.52Q49.66 81.74 49.66 83.24V87.84Q49.66 89.57 51.39 89.57H59.66Q61.18 89.57 62.25 90.64Q63.32 91.71 63.32 93.22Q63.32 94.74 62.25 95.81Q61.18 96.88 59.66 96.88H32.35Q30.84 96.88 29.77 95.81Q28.7 94.74 28.7 93.22Q28.7 91.71 29.77 90.64Q30.84 89.57 32.35 89.57H40.62Q42.35 89.57 42.35 87.84V83.24Q42.35 81.74 40.87 81.52Q30.44 80.02 22.61 72.19Q12.92 62.5 12.92 48.8V45.18Q12.92 41.53 16.58 41.53Q20.23 41.53 20.23 45.18ZM87.15 17.08Q87.63 20.04 84.25 21.99Q82.4 23.06 80.52 22.84Q78.65 22.61 77.84 21.22Q77.04 19.83 77.78 18.09Q78.53 16.35 80.38 15.29Q81.57 14.6 82.81 14.45Q83.57 14.36 83.49 13.6L82.19 1.24Q82.1 0.37 82.96 0.28L85.35 0.03Q89.17 -0.32 91.09 3.14Q92.23 5.19 92.29 7.93Q92.3 8.36 92.09 8.59Q91.88 8.81 91.45 8.82Q90.92 8.83 90.67 8.37Q89.48 6.21 86.92 5.91Q86.54 5.86 86.32 6.03Q86.11 6.2 86.06 6.59Q86.05 6.67 86.06 6.76L87.14 17.04Q87.14 17.06 87.15 17.08ZM39.83 33.46Q39.73 34.27 40.08 34.73Q40.43 35.19 41.25 35.29Q42.87 35.5 43.08 33.88Q43.38 31.58 45.61 30.98Q47.85 30.38 49.26 32.22Q50.25 33.52 51.55 32.53Q52.2 32.03 52.28 31.46Q52.35 30.89 51.86 30.24Q49.12 26.66 44.77 27.83Q40.42 28.99 39.83 33.46Z"/></svg>',
+};
 const NEWS_OPEN = { duels: () => openDuels("news"), timeline: () => openTimeline("news") };
 const NEWS_NEW = { nl: "Nieuw", en: "New", de: "Neu", es: "Nuevo", pt: "Novo" };
 const NEWS_DAYS = 3;
@@ -5497,7 +5513,7 @@ function newsItem(today) {
     if (today < n.from || today > n.to) continue;
     const r = newsRec(n.id);
     if (r.off || (r.day !== today && (r.n || 0) >= NEWS_DAYS)) continue;
-    if (!NEWS_OPEN[n.action]) {   // een ⋮-scherm: is het er (nu) voor jou (bv. zonder account)? (de Duels-rij miste sinds de deur van 21/11 zijn regel)
+    if (!n.url && !NEWS_OPEN[n.action]) {   // een ⋮-scherm: is het er (nu) voor jou (bv. zonder account)? (de Duels-rij miste sinds de deur van 21/11 zijn regel)
       const item = document.querySelector(`#menu-pop .menu-item[data-action="${n.action}"]`);
       if (!item || item.hidden) continue;
     }
@@ -5517,11 +5533,13 @@ function renderNewsBar(hideOnly) {
   el.dataset.news = n.id;
   el.style.setProperty("--nb-d", n.tint[0]);
   el.style.setProperty("--nb-l", n.tint[1]);
-  const ico = (n.tile && document.querySelector(`#world-door .kw-tile[data-w="${n.tile}"]`)?.innerHTML) || n.icon;
-  el.innerHTML = `<button type="button" class="nb-go"><span class="nb-ico" aria-hidden="true">${ico}</span>` +
+  const ico = NEWS_SVG[n.svg] || (n.tile && document.querySelector(`#world-door .kw-tile[data-w="${n.tile}"]`)?.innerHTML) || n.icon;
+  // url (een ander spel van ons): een echte link naar een nieuw tabblad, zodat Jaardle open blijft; anders een knop die een scherm opent
+  const go = n.url ? `<a class="nb-go" href="${escHtml(n.url)}" target="_blank" rel="noopener">` : `<button type="button" class="nb-go">`;
+  el.innerHTML = `${go}<span class="nb-ico" aria-hidden="true">${ico}</span>` +
     `<span class="nb-t"><b><span class="nb-new">${escHtml(NEWS_NEW[lang] || NEWS_NEW.en)}</span> ${escHtml(name)}</b><small>${escHtml(line)}</small></span>` +
-    `<span class="nb-chev" aria-hidden="true">›</span></button><button type="button" class="nb-x" aria-label="${escHtml(t("aria_close"))}">✕</button>`;
-  el.querySelector(".nb-go").onclick = () => { newsDone(n.id); el.hidden = true; gcCount(`news-${n.id}-tap`, `News bar tapped: ${n.id}`); (NEWS_OPEN[n.action] || newsOpen)(n.action); };
+    `<span class="nb-chev" aria-hidden="true">›</span>${n.url ? "</a>" : "</button>"}<button type="button" class="nb-x" aria-label="${escHtml(t("aria_close"))}">✕</button>`;
+  el.querySelector(".nb-go").onclick = () => { newsDone(n.id); el.hidden = true; gcCount(`news-${n.id}-tap`, `News bar tapped: ${n.id}`); if (!n.url) (NEWS_OPEN[n.action] || newsOpen)(n.action); };
   el.querySelector(".nb-x").onclick = () => { newsDone(n.id); el.hidden = true; gcCount(`news-${n.id}-close`, `News bar closed: ${n.id}`); };
   el.hidden = false;
   if (getComputedStyle(el).display === "none") return;   // een andere balk staat er al: deze dag telt niet
