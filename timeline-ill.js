@@ -780,8 +780,9 @@ html :is(.tl-c, .tl-card).tl-ill[data-jc="8"] { --fg: #1d1b17; --muted: #55524a;
 .tl-c.tl-reveal.tl-good.tl-ill:is([data-jc="10"], [data-jc="11"]) .tl-y { animation: none; }
 .tl-ill .jb-bub, .tl-ill .jb-sweep { opacity: 0; }
 
-/* ── 10 · Dubbel: de kaart is bruin flesglas (SVG); het etiket, het lint en de kroonkurk tekent bier.js ── */
-:is(.tl-c, .tl-card).tl-ill[data-jc="10"] { --fg: #2c1a0d; --muted: #6f5234; --red-text: #b3261e; color: var(--fg); background: #2a1206; border: 1px solid #120600;
+/* "html" ervoor: even zwaar als het perkament van het lichte thema hierboven (html:is([data-theme="light"]) …), en later, dus deze winnen */
+/* ── 10 · Dubbel: de kaart is bruin flesglas (SVG); het etiket, het lint en de kroonkurk tekent de SVG ── */
+html :is(.tl-c, .tl-card).tl-ill[data-jc="10"] { --fg: #2c1a0d; --muted: #6f5234; --red-text: #b3261e; color: var(--fg); background: #2a1206; border: 1px solid #120600;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 7px 14px -9px rgba(0, 0, 0, 0.7); }
 .tl-c.tl-ill[data-jc="10"] { padding: 2.45rem 0.9rem 2.3rem 0.95rem; }
 .tl-c.tl-ill[data-jc="10"] .tl-s { top: 0.4rem; right: 0.45rem; }   /* rechtsboven, naast de hals */
@@ -801,8 +802,8 @@ html:is([data-theme="light"], [data-theme="parchment"]) .tl-ill .jb-paper { fill
 .tl-ill.tl-bad .jb-rf { fill: #1d1b1a; }
 .tl-ill.tl-bad .jb-rst { stroke: #c9c2ba; stroke-opacity: 0.45; }
 
-/* ── 11 · Tripel: blond in beide thema's (in donker iets gedempter), een gouden randje; schuim en hop tekent bier.js ── */
-:is(.tl-c, .tl-card).tl-ill[data-jc="11"] { --fg: #33240a; --muted: #7a5a1a; --red-text: #b3261e; color: var(--fg);
+/* ── 11 · Tripel: blond in beide thema's (in donker iets gedempter), een gouden randje; schuim en hop tekent de SVG ── */
+html :is(.tl-c, .tl-card).tl-ill[data-jc="11"] { --fg: #33240a; --muted: #7a5a1a; --red-text: #b3261e; color: var(--fg);
   background: linear-gradient(180deg, #f1e0a6 0%, #ead07c 48%, #ddb552 100%); border: 1.5px solid #c9973a;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22), 0 7px 14px -9px rgba(0, 0, 0, 0.6); }
 html:is([data-theme="light"], [data-theme="parchment"]) :is(.tl-c, .tl-card).tl-ill[data-jc="11"] { background: linear-gradient(180deg, #fbefc0 0%, #f6e095 48%, #edc865 100%); }
@@ -819,8 +820,8 @@ html:is([data-theme="light"], [data-theme="parchment"]) :is(.tl-c, .tl-card).tl-
 .tl-ill .jb-sc2 { fill: #cadd86; stroke: #5a7a26; stroke-width: 0.38; stroke-linejoin: round; }
 .tl-ill .jb-stalk { fill: none; stroke: #4c7226; stroke-linecap: round; }
 
-/* ── 12 · Quadrupel: donker mahonie in beide thema's (zoals Zwarte getijden), gouden letters; lijst, kelk en zegel tekent bier.js ── */
-:is(.tl-c, .tl-card).tl-ill[data-jc="12"] { --fg: #f2e5c8; --muted: #c4aa82; --red-text: #ff8a80; color: var(--fg);
+/* ── 12 · Quadrupel: donker mahonie in beide thema's (zoals Zwarte getijden), gouden letters; lijst, kelk en zegel tekent de SVG ── */
+html :is(.tl-c, .tl-card).tl-ill[data-jc="12"] { --fg: #f2e5c8; --muted: #c4aa82; --red-text: #ff8a80; color: var(--fg);
   background: radial-gradient(120% 90% at 50% 38%, #2f150b 0%, #1b0b06 62%, #0e0503 100%); border: 1px solid #8a6a2c;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 12px 0 rgba(212, 166, 74, 0.2), 0 7px 14px -9px rgba(0, 0, 0, 0.7); }
 .tl-c.tl-ill[data-jc="12"] { padding: 1.75rem 0.95rem 3.3rem 1rem; }

@@ -93,6 +93,7 @@ test("🍺 timeline-ill.js — db/282: Dubbel (10), Tripel (11) en Quadrupel (12
   assert.match(css, /\.tl-c\.tl-ill:is\(\[data-jc="10"\], \[data-jc="11"\], \[data-jc="12"\]\) \.tl-y::before \{ content: "Anno"; \}/);
   assert.match(css, /\.tl-card\.tl-ill:is\(\[data-jc="10"\], \[data-jc="11"\], \[data-jc="12"\]\) \.tl-q \{ display: none; \}/, "in je hand geen ????");
   assert.match(css, /font-family: "JaardleAnno"; src: url\("\/fonts\/jaardle-anno\.woff2"\)/);
+  for (const jc of [10, 11, 12]) assert.ok(css.includes(`html :is(.tl-c, .tl-card).tl-ill[data-jc="${jc}"] { --fg:`), `${jc}: even zwaar als het lichte perkament (anders wordt Quadrupel licht met lichte tekst)`);
   assert.ok(!/(^|\n)\.tl-c\.tl-ill[^\n{]*(?<!tl-reveal\.tl-good)[^\n{]*\.jb-bub \{ animation/.test(css), "de tafel staat stil");
   assert.match(css, /prefers-reduced-motion: reduce\) \{\n  \.tl-ill \.jb-bub/, "minder beweging: niets");
   const defs = injected.find((x) => typeof x === "string" && x.includes('id="jc-defs"'));
