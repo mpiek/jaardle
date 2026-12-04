@@ -322,3 +322,25 @@ test("🃏 schudden bij elke nieuwe start: drie manieren, willekeurig; blijft sc
   assert.match(CSS, /@keyframes tl-deal \{ 0% \{ transform: perspective\(800px\) translate\(9px, 5px\) rotate\(4deg\) rotateY\(180deg\); \}/);
   assert.match(CSS, /\.tl-card\.tl-deal::before \{ display: none; \}/, "minder beweging: geen rug over de kaart");
 });
+
+test("db/281: 🌐 vertaalt ook de kaarten die al liggen (op tafel, in je hand, op de stapel, de daily), zonder opnieuw te beginnen", () => {
+  const { swapTexts } = core();
+  // je run: op tafel kopieën met ok (place/dayPlace), de kaart in je hand, de stapel; k = de plek in de stapel van de server
+  const g = { line: [{ y: 1500, t: "Een", c: 1, k: 3 }, { y: 1600, t: "Twee", c: 2, k: 0, ok: true }], cur: { y: 1700, t: "Drie", c: 1, k: 1 },
+    pile: [{ y: 1800, t: "Vier", c: 3, k: 2 }, { y: 1900, t: "Vijf", c: 4, k: 4 }] };
+  assert.equal(swapTexts(g, ["Two", "Three", "Four", "One", null]), true);
+  assert.deepEqual([...g.line, g.cur, ...g.pile].map((c) => c.t), ["One", "Two", "Three", "Four", "Vijf"], "null of leeg: de oude tekst blijft");
+  assert.equal(g.line[1].ok, true, "goed/fout en het jaar blijven");
+  assert.equal(g.line[1].y, 1600);
+  assert.equal(swapTexts(g, ["Two", "Three", "Four", "One", ""]), false, "niets veranderd: niet opnieuw tekenen");
+  assert.equal(swapTexts({ line: [{ t: "A", k: 0 }], cur: null, pile: [] }, ["B"]), true, "zonder kaart in je hand (eindscherm)");
+  // de server: get_timeline_texts met het id van je stapel en de dag van de daily, via de anonieme sleutel
+  assert.match(SRC, /post\("get_timeline_texts", \{ p_lang: lang, p_id: id, p_day: day \}\)/);
+  assert.match(SRC, /if \(n !== RT \|\| lang !== LANG \|\| !j\) return;/, "nog eens gewisseld: alleen de laatste aanroep telt");
+  assert.match(SRC, /&& !drag && !SH && G\.phase === "idle"\) draw\(\{\}\);/, "een kaart in de lucht of een schudbeurt tekent zelf opnieuw");
+  // waar het gebeurt: 🌐 op de pagina, 🌐 op een andere pagina gewisseld (open), en een stapel die onderweg was in de oude taal
+  assert.match(SRC, /nextDeck = null;\n\s+ensureKop\(\);\n\s+center\(\);\n\s+if \(root\) draw\(\);\n\s+retext\(\);/);
+  assert.match(SRC, /if \(was !== LANG && \(GF \|\| GD\)\) \{ nextDeck = null; retext\(\); \}/);
+  assert.match(SRC, /const at = performance\.now\(\), lang = LANG;/);
+  assert.match(SRC, /if \(deck\.lang !== LANG\) retext\(\);/);
+});

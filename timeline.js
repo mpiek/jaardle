@@ -616,7 +616,7 @@ body[data-tlhome] #mode-tabs { display: flex; }
 `;
 
   window.JaardleTimeline = { T, fits, rightIdx, shareText, endBand, SUIT, CSS, open, setLang, tierOf, isStep, bubOf, bubN, chaseMarks, chaseNext,
-    dayReplay, dayShareText, isDayMarks,
+    dayReplay, dayShareText, isDayMarks, swapTexts,
     ready: () => !!G,   // er ligt al een potje: de deur schuift er meteen heen, zonder laadscherm (game.js worldGo)
     restyle: () => { if (root && G) draw({}); },   // 🃏 db/240: een andere kaartstijl gekozen (game.js setCardStyle)
     setSound: (on) => { snd = !!on; } };   // 🔈 in ⚙️ (26/11): game.js zet jaardle:timeline:snd en zegt het hier
@@ -806,7 +806,7 @@ body[data-tlhome] #mode-tabs { display: flex; }
   }
   async function fetchDeck() {
     let id = null, d = null, board = null, best = 0, daily = null;
-    const at = performance.now();
+    const at = performance.now(), lang = LANG;
     if (DECK2 && DECK238) {
       let j = null;
       try { j = await deck238(); } catch (e) { j = null; }   // mislukt: deze keer de gewone stapel, zonder chipje
@@ -831,7 +831,7 @@ body[data-tlhome] #mode-tabs { display: flex; }
     }
     if (!Array.isArray(d) || d.length < 10) throw new Error("lege stapel");
     const cards = d.filter((c) => c && Number.isFinite(c.y) && c.t).map((c, k) => ({ y: c.y, t: String(c.t), c: c.c, k }));
-    return { id: cards.length === d.length ? id : null, cards, board, best, at, daily, wall: Date.now() };   // viel er een kaart af, dan klopt de volgorde niet meer met de server
+    return { id: cards.length === d.length ? id : null, cards, board, best, at, daily, wall: Date.now(), lang };   // viel er een kaart af, dan klopt de volgorde niet meer met de server
   }
   // Het bord voor het chipje: het nieuwste dat we hebben. Een stapel die al onderweg was toen je vorige run werd opgeslagen, kan die run nog
   // missen; daarom telt bij een stapel het moment van vragen, en bij record_timeline_run (of een ander team) het moment van antwoord.
@@ -1162,6 +1162,7 @@ body[data-tlhome] #mode-tabs { display: flex; }
       ensureKop(); center();
       if (!shufDeal(sh, G)) draw({ deal: !G.done });
       seen(G);
+      if (deck.lang !== LANG) retext();   // 🌐 gewisseld terwijl de stapel onderweg was
     } catch (e) {
       nextDeck = null;
       shufStop(sh);
@@ -1853,7 +1854,9 @@ body[data-tlhome] #mode-tabs { display: flex; }
   // promise die afloopt zodra de kaarten er liggen (of de foutmelding met "Opnieuw"): zolang houdt game.js het laadscherm op (worldGo, 26/11).
   function open(host) {
     H = host;
+    const was = LANG;
     useLang(H.lang);
+    if (was !== LANG && (GF || GD)) { nextDeck = null; retext(); }   // 🌐 gewisseld op een andere pagina: je run en de daily in de nieuwe taal
     ensureCss(); ensurePage(); ensureKop();
     H.openModal(PAGE_ID);
     center();
@@ -1861,7 +1864,8 @@ body[data-tlhome] #mode-tabs { display: flex; }
     if (G || loading) draw(); else start(true);
     return loading ? new Promise((r) => loadWait.push(r)) : Promise.resolve();
   }
-  // 🌐 op de Timeline-pagina: de teksten in de nieuwe taal; kaarten die al op tafel liggen blijven, de volgende stapel komt in de nieuwe taal
+  // 🌐 op de Timeline-pagina: de teksten in de nieuwe taal, en sinds 4/12 ook de kaarten die al liggen (zijn "als je bij timelines wisselt bij
+  // language dat de kaartjes niet een andere taal komen; als je wisselt per url dan wel"); de volgende stapel komt in de nieuwe taal
   function setLang(l) {
     if (!H) return;
     H.lang = l;
@@ -1870,5 +1874,28 @@ body[data-tlhome] #mode-tabs { display: flex; }
     ensureKop();
     center();
     if (root) draw();
+    retext();
+  }
+  // db/281: de kaarten van je run (op tafel, in je hand, op de stapel) en van de daily in de taal van nu, zonder opnieuw te beginnen. De server
+  // kent je stapel aan zijn id en de daily aan zijn dag, en geeft de teksten in dezelfde volgorde (k). Mislukt het (of een server van vóór
+  // db/281), dan blijven ze zoals ze waren; de volgende stapel komt hoe dan ook in de nieuwe taal.
+  let RT = 0;
+  async function retext() {
+    const lang = LANG, gf = GF, gd = GD, id = (gf && gf.deckId) || null, day = (gd && gd.day) || null;
+    if (!id && !day) return;
+    const n = ++RT;
+    let j = null;
+    try { const r = await post("get_timeline_texts", { p_lang: lang, p_id: id, p_day: day }); j = r.ok ? await r.json() : null; } catch (e) { j = null; }
+    if (n !== RT || lang !== LANG || !j) return;   // intussen nog eens gewisseld: die aanroep doet het
+    const a = gf && Array.isArray(j.cards) && swapTexts(gf, j.cards), b = gd && Array.isArray(j.daily) && swapTexts(gd, j.daily);
+    if (b && DY && DY.day === gd.day) DY.cards.forEach((c, k) => { if (typeof j.daily[k] === "string" && j.daily[k]) c.t = j.daily[k]; });
+    // een kaart in de lucht of een schudbeurt: die tekent zelf opnieuw als hij klaar is, met de nieuwe teksten
+    if ((a || b) && root && G && (G === gf || G === gd) && !drag && !SH && G.phase === "idle") draw({});
+  }
+  function swapTexts(g, ts) {
+    let hit = false;
+    const set = (c) => { const t = c && ts[c.k]; if (typeof t === "string" && t && t !== c.t) { c.t = t; hit = true; } };
+    g.line.forEach(set); g.pile.forEach(set); set(g.cur);
+    return hit;
   }
 })();
