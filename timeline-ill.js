@@ -8,11 +8,14 @@
 // UnifrakturMaguntia, OFL; zie fonts/LICENSE-UnifrakturMaguntia.txt).
 // De categorie van een kaart kiest de kleuren en het embleem (die staat al op de kaart, dus de rand verraadt niets over het jaar); de stijl
 // kiest hoeveel er getekend wordt. Elke kaart heeft een eigen toevalsgetal (zijn sleutel), dus geen twee ranken zijn gelijk.
+// Later erbij: Glas-in-lood (brons) en Ouroboros (diamant), db/243; Dubbel, Tripel en Quadrupel (obsidiaan, trappistbier), db/282 met het
+// lettertype JaardleAnno (fonts/jaardle-anno.woff2, een subset van Cinzel, OFL; zie fonts/LICENSE-Cinzel.txt).
 window.JaardleCards = (() => {
   "use strict";
-  // de tekenstand per stijl (3 = volle lijst + gouden beginletter, 5 = + draken, 6 = zwart; db/243: 8 = Glas-in-lood, 9 = Ouroboros)
-  const LV = { glass: 8, book: 3, dragons: 5, black: 6, ouro: 9 };
-  const NOINI = new Set([8]);   // Glas-in-lood (brons) is bewust kaal: geen verluchte beginletter
+  // de tekenstand per stijl (3 = volle lijst + gouden beginletter, 5 = + draken, 6 = zwart; db/243: 8 = Glas-in-lood, 9 = Ouroboros;
+  // db/282: 10 = Dubbel, 11 = Tripel, 12 = Quadrupel)
+  const LV = { glass: 8, book: 3, dragons: 5, black: 6, ouro: 9, dubbel: 10, tripel: 11, quad: 12 };
+  const NOINI = new Set([8, 10, 11, 12]);   // geen verluchte beginletter: Glas-in-lood (brons) is bewust kaal, en een bieretiket heeft er geen
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const f2 = (n) => (Math.round(n * 100) / 100).toString();
   const rng = (seed) => { let x = (seed * 7919 + 13) % 2147483647 || 7; return () => (x = x * 16807 % 2147483647) / 2147483647; };
@@ -282,9 +285,330 @@ window.JaardleCards = (() => {
     return g + h;
   }
 
+  // ═══ db/282 (4/12/2026): drie trappist-stijlen op Kroniekschrijver-obsidiaan (6.000), alle drie tegelijk zoals platina: Dubbel (tekenstand 10),
+  //     Tripel (11) en Quadrupel (12). Mockup: https://claude.ai/artifact/5g9VbBYAyC2jSZ9vP8zP6Y (zijn "zo is prima"; geen vraagtekens in je hand:
+  //     "die ???? vind ik lelijk"). Geen merken: alleen algemene kloosterbier-beelden (flesglas, etiket, lint, kroonkurk, hop, gerst, schuim,
+  //     kelkglas, lakzegel, monnikskap). Elke kaart van een stijl ziet er hetzelfde uit (alleen de belletjes liggen anders), dus je hand
+  //     verraadt niets; de categorie verandert hier niets aan de kleuren (een etiket verandert niet per kaart). Op het vlak binnen de rand. ═══
+  // gesloten Catmull-Rom door de punten, als Bézier-pad
+  function closed(pts) {
+    const n = pts.length;
+    let d = `M${P(pts[0][0], pts[0][1])}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      d += `C${P(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)} ${P(p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)} ${P(p2[0], p2[1])}`;
+    }
+    return d + "Z";
+  }
+  // open Catmull-Rom (voor stengels)
+  function openC(pts) {
+    let d = `M${P(pts[0][0], pts[0][1])}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      d += `C${P(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)} ${P(p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)} ${P(p2[0], p2[1])}`;
+    }
+    return d;
+  }
+
+  // ── motieven ──
+  // een gerstaar vanaf (x,y) in richting deg (graden, 0 = naar rechts), lengte L: steel, zeven korrels om en om, lange baarden naar voren
+  function barley(x, y, deg, L, k, fill, ink) {
+    const n = 7, gl = L * 0.12, gw = L * 0.062;
+    let grains = "", awns = "";
+    for (let i = 0; i < n; i++) {
+      const u = L * (0.3 + 0.62 * i / (n - 1)), s = i % 2 ? 1 : -1, sc = 1 - 0.3 * (i / (n - 1)), cy = s * gw * 0.95 * sc;
+      grains += `<ellipse cx="${f2(u)}" cy="${f2(cy)}" rx="${f2(gl * sc)}" ry="${f2(gw * sc)}" transform="rotate(${s * 26} ${f2(u)} ${f2(cy)})"/>`;
+      awns += `M${P(u + gl * 0.7 * sc, cy * 1.3)}L${P(u + L * 0.36, s * (gw * 2.2 + L * 0.05))}`;
+    }
+    return `<g transform="translate(${P(x, y)}) rotate(${f2(deg)})"><path d="M0 0L${f2(L * 0.98)} 0" stroke="${ink}" stroke-width="${f2(0.5 * k)}" fill="none" stroke-linecap="round"/>` +
+      `<path d="${awns}" stroke="${ink}" stroke-width="${f2(0.3 * k)}" fill="none" stroke-linecap="round" opacity=".75"/>` +
+      `<g fill="${fill}" stroke="${ink}" stroke-width="${f2(0.3 * k)}">${grains}<ellipse cx="${f2(L * 0.99)}" cy="0" rx="${f2(gl * 0.62)}" ry="${f2(gw * 0.62)}"/></g></g>`;
+  }
+  // een hopbel die aan een steeltje hangt: vanaf (x,y) in richting deg (90 = recht omlaag), lengte L; schubben in rijen, onderste het laatst
+  function cone(x, y, deg, L, k) {
+    // schutbladen als puntige schubjes (een druppel met de punt omlaag), in rijen; elke rij schuift een half blad op en ligt over de vorige.
+    // De buitenste schubjes steken iets uit, zo krijgt de bel zijn gekartelde omtrek.
+    const half = (u) => L * 0.36 * Math.pow(Math.sin(Math.PI * Math.min(0.98, Math.max(0.06, u * 0.92 + 0.06))), 0.62);
+    const bract = (v, y0, bw, bh, cls) => `<path d="M${P(v - bw / 2, y0)}C${P(v - bw * 0.52, y0 + bh * 0.55)} ${P(v - bw * 0.16, y0 + bh * 0.86)} ${P(v, y0 + bh)}` +
+      `C${P(v + bw * 0.16, y0 + bh * 0.86)} ${P(v + bw * 0.52, y0 + bh * 0.55)} ${P(v + bw / 2, y0)}Q${P(v, y0 - bh * 0.22)} ${P(v - bw / 2, y0)}Z" class="${cls}"/>`;
+    let sc = "";
+    const rows = 5;
+    for (let j = 0; j < rows; j++) {
+      const u = 0.04 + 0.66 * j / (rows - 1), y0 = u * L, h = half(u + 0.12), odd = j % 2, cols = odd ? 2 : 3, bw = (2 * h / (odd ? 2 : 2.4)) * 1.02, bh = L * 0.34;
+      for (let c = 0; c < cols; c++) {
+        const v = odd ? (c ? 1 : -1) * h * 0.48 : (c - 1) * h * 0.7;
+        sc += bract(v, y0, c === 1 && !odd ? bw * 0.95 : bw, bh, (j + c) % 2 ? "jb-sc2" : "jb-sc");
+      }
+    }
+    return `<g transform="translate(${P(x, y)}) rotate(${f2(deg - 90)})"><path d="M0 ${f2(-L * 0.14)}L0 ${f2(L * 0.1)}" class="jb-stalk" stroke-width="${f2(0.6 * k)}"/>` +
+      `${sc}<path d="M${P(-L * 0.1, L * 0.84)}Q0 ${f2(L * 1.12)} ${P(L * 0.1, L * 0.84)}Z" class="jb-sc2"/></g>`;
+  }
+  // een hopblad: drie gekartelde lobben (zoals een druivenblad), vanaf het steeltje (x,y) in richting deg, lengte L
+  const LEAF = (() => {
+    const key = [[0, 0], [0.07, 0.17], [0.4, 0.47], [0.47, 0.17], [1, 0], [0.47, -0.17], [0.4, -0.47], [0.07, -0.17]];
+    const teeth = { 1: 3, 2: 1, 3: 4, 4: 4, 5: 1, 6: 3 };   // tanden per rand (de inham naar de middenlob is glad)
+    const pts = [];
+    for (let i = 0; i < key.length; i++) {
+      const a = key[i], b = key[(i + 1) % key.length], n = teeth[i] || 0;
+      pts.push(a);
+      for (let t = 1; t <= n; t++) {
+        const f = t / (n + 1), x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+        const nx = dy / L, ny = -dx / L, o = 0.035;   // naar buiten (met de klok mee is links van de rand)
+        pts.push([x - dx * 0.04 - nx * o * 0.2, y - dy * 0.04 - ny * o * 0.2], [x + nx * o, y + ny * o]);
+      }
+    }
+    return "M" + pts.map((p) => P(p[0], p[1])).join("L") + "Z";
+  })();
+  function hleaf(x, y, deg, L, k) {
+    return `<g transform="translate(${P(x, y)}) rotate(${f2(deg)}) scale(${f2(L)})"><path d="${LEAF}" fill="url(#jb-leaf)" class="jb-leaf" stroke-width="${f2(0.3 * k / L)}"/>` +
+      `<path d="M.04 0L.84 0M.06 .02L.36 .38M.06 -.02L.36 -.38" fill="none" class="jb-vein" stroke-width="${f2(0.32 * k / L)}"/></g>`;
+  }
+  // een lint (banderol) over het etiket: een licht gebogen band, uiteinden die naar achteren vouwen, staarten met een zwaluwstaart
+  function ribbon(x0, x1, cy, hh, k) {
+    const xm = (x0 + x1) / 2, sag = 1.6 * k, drop = 4.6 * k, tail = 7 * k, notch = 3.2 * k, f = 5 * k;
+    const top = (y) => `M${P(x0, y)}Q${P(xm, y - 2 * sag)} ${P(x1, y)}`;
+    const band = `M${P(x0, cy - hh)}Q${P(xm, cy - hh - 2 * sag)} ${P(x1, cy - hh)}L${P(x1, cy + hh)}Q${P(xm, cy + hh - 2 * sag)} ${P(x0, cy + hh)}Z`;
+    const tl = (s) => {   // s = -1 links, +1 rechts
+      const xa = s < 0 ? x0 + f : x1 - f, xb = s < 0 ? x0 - tail : x1 + tail, t0 = cy - hh + drop, t1 = cy + hh + drop;
+      return `M${P(xa, t0)}L${P(xb, t0)}L${P(xb - s * notch, (t0 + t1) / 2)}L${P(xb, t1)}L${P(xa, t1)}Z`;
+    };
+    const fold = (s) => { const xe = s < 0 ? x0 : x1; return `M${P(xe, cy + hh)}L${P(xe - s * f, cy + hh)}L${P(xe, cy + hh + drop)}Z`; };
+    return `<path d="${tl(-1)}${tl(1)}" class="jb-rt"/><path d="${fold(-1)}${fold(1)}" class="jb-rf"/>` +
+      `<path d="${band}" class="jb-rb"/>` +
+      `<path d="${top(cy - hh + 2.3 * k)}M${P(x1, cy + hh - 2.3 * k)}Q${P(xm, cy + hh - 2.3 * k - 2 * sag)} ${P(x0, cy + hh - 2.3 * k)}" fill="none" class="jb-rst" stroke-width="${f2(0.5 * k)}" stroke-dasharray="${f2(1.3 * k)} ${f2(1.5 * k)}"/>` +
+      `<path d="${top(cy - hh + 0.6 * k)}" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="${f2(0.7 * k)}"/>`;
+  }
+  // een kelkglas (het glas van een trappist): kom, schuimkopje, steel, voet; goud, hoogte h, midden (cx,cy)
+  function chalice(cx, cy, h, k, fill, ink) {
+    const s = h;
+    const cup = "M-.33 -.36L.33 -.36C.33 -.06 .2 .07 .06 .1L.045 .3C.05 .37 .2 .41 .25 .47L-.25 .47C-.2 .41 -.05 .37 -.045 .3L-.06 .1C-.2 .07 -.33 -.06 -.33 -.36Z";
+    const foam = "M-.35 -.36C-.36 -.47 -.22 -.52 -.12 -.47C-.06 -.55 .08 -.55 .13 -.47C.24 -.52 .37 -.46 .35 -.36Z";
+    return `<g transform="translate(${P(cx, cy)}) scale(${f2(s)})" stroke="${ink}" stroke-width="${f2(0.4 * k / s)}" stroke-linejoin="round">` +
+      `<path d="${cup}" fill="${fill}"/><path d="${foam}" fill="#f6ead0"/>` +
+      `<path d="M-.24 -.28C-.22 -.1 -.14 0 -.06 .04" fill="none" stroke="#fff6d6" stroke-opacity=".8" stroke-width="${f2(0.45 * k / s)}"/></g>`;
+  }
+  // een lakzegel: een onregelmatige klodder was (iets uitgelopen), een opstaande rand, een ingedrukt veld met een monnikskap in reliëf
+  function seal(cx, cy, r, seed, k) {
+    const R = rng(seed + 7), n = 15, pts = [], spill = [Math.floor(R() * n), Math.floor(R() * n)];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 2 * Math.PI + 0.2, q = r * (spill.includes(i) ? 1.13 : 0.97 + R() * 0.07);
+      pts.push([cx + q * Math.cos(a), cy + q * Math.sin(a)]);
+    }
+    const blob = closed(pts), fr = r * 0.72, u = fr * 1.1, id = `jbs${Math.round(cx * 10)}_${Math.round(cy * 10)}_${Math.round(r * 10)}`;
+    // een monnik van voren, tot de schouders: puntige kap, een diepe donkere opening voor het gezicht, brede schouders die door de rand
+    // van het veld worden afgesneden (een buste in een medaillon), een plooi van de kap op de borst
+    const HOOD = "M0 -.62C.14 -.58 .3 -.4 .32 -.16C.33 0 .35 .08 .44 .15C.58 .24 .66 .36 .7 .62L-.7 .62C-.66 .36 -.58 .24 -.44 .15C-.35 .08 -.33 0 -.32 -.16C-.3 -.4 -.14 -.58 0 -.62Z";
+    const FACE = "M-.19 .1C-.21 -.02 -.21 -.12 -.19 -.2C-.15 -.36 .15 -.36 .19 -.2C.21 -.12 .21 -.02 .19 .1C.12 .18 -.12 .18 -.19 .1Z";
+    const at = (dx, dy) => `translate(${P(cx + dx, cy + dy)}) scale(${f2(u)})`;
+    const sw = (px) => f2(px / u);
+    return `<g class="jb-seal"><path d="${blob}" fill="#000" opacity=".45" transform="translate(${f2(0.5 * k)} ${f2(1.4 * k)})"/>` +
+      `<path d="${blob}" fill="url(#jb-wax)" stroke="#33050a" stroke-width="${f2(0.5 * k)}"/>` +
+      // het ingedrukte veld (licht van linksboven: de schaduw valt op de rand linksboven, het licht op de rand rechtsonder)
+      `<defs><clipPath id="${id}"><circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(fr)}"/></clipPath></defs>` +
+      `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(fr)}" fill="#76111b"/>` +
+      `<g clip-path="url(#${id})"><path d="${HOOD}" transform="${at(0.6 * k, 0.65 * k)}" fill="#3a060c"/><path d="${HOOD}" transform="${at(-0.5 * k, -0.5 * k)}" fill="#e88086"/>` +
+      `<path d="${HOOD}" transform="${at(0, 0)}" fill="#a8252e"/>` +
+      `<path d="M-.19 .12L0 .62M.19 .12L0 .62" transform="${at(0, 0)}" fill="none" stroke="#6e0d16" stroke-width="${sw(0.55 * k)}" stroke-linecap="round"/>` +
+      `<path d="${FACE}" transform="${at(0, 0)}" fill="#2a0307"/>` +
+      `<path d="M-.32 -.16C-.3 -.4 -.14 -.58 0 -.62" transform="${at(0, 0)}" fill="none" stroke="#f6aeb1" stroke-opacity=".6" stroke-width="${sw(0.6 * k)}" stroke-linecap="round"/></g>` +
+      `<path d="M${P(cx - fr, cy)}A${f2(fr)} ${f2(fr)} 0 0 1 ${P(cx + fr * 0.7, cy - fr * 0.7)}" fill="none" stroke="#2e040a" stroke-width="${f2(1.1 * k)}" stroke-linecap="round"/>` +
+      `<path d="M${P(cx + fr, cy)}A${f2(fr)} ${f2(fr)} 0 0 1 ${P(cx - fr * 0.7, cy + fr * 0.7)}" fill="none" stroke="#e26a71" stroke-opacity=".8" stroke-width="${f2(0.9 * k)}" stroke-linecap="round"/>` +
+      `<path d="M${P(cx - r * 0.55, cy - r * 0.68)}Q${P(cx - r * 0.2, cy - r * 0.95)} ${P(cx + r * 0.25, cy - r * 0.88)}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="${f2(0.9 * k)}" stroke-linecap="round"/></g>`;
+  }
+  // belletjes die opstijgen (alleen in je hand en bij het leggen, zie bier.css): n stuks in een strook rond x, van y0 omhoog naar y1
+  function bubbles(R, x, w, y0, y1, n, k, cls) {
+    let g = "";
+    for (let i = 0; i < n; i++) {
+      const bx = x + (R() - 0.5) * w, r = (0.7 + R() * 0.7) * k, d = -(R() * 3.2).toFixed(2), dur = (2.6 + R() * 1.4).toFixed(2);
+      g += `<circle cx="${f2(bx)}" cy="${f2(y0)}" r="${f2(r)}" class="${cls}" style="--rise:${f2(y1 - y0)}px;--d:${d}s;--t:${dur}s"/>`;
+    }
+    return g;
+  }
+
+  // ── 10 · Dubbel: de bruine fles met het etiket. Bovenaan zie je de fles zelf: de kroonkurk van opzij, de hals met een robijnrode
+  //    halsfolie en de schouders, tegen warm licht; daaronder het etiket met een boog als bovenkant (de gevel van een klooster), onderaan
+  //    het lint met het jaartal (HTML). Het teken van de categorie staat rechtsboven naast de hals, waar het op elke kaart staat. ──
+  // maten (css-px): rand van het glas m, kurk, halsbreedte, waar de hals in de schouders overgaat, folie, schouders op de zijkant,
+  // de bovenkant van het etiket op de zijkant (ls) en in het midden (la). Moeten kloppen met de padding in bier.css.
+  const DUB = (hand) => hand ? { k: 1.3, m: 11, cap: 8, nw: 34, neck: 23, foil: 6.5, sh: 41, ls: 47, la: 33 }
+    : { k: 1, m: 9, cap: 6.2, nw: 26, neck: 17, foil: 4.6, sh: 32, ls: 37, la: 26.5 };
+  function dubbel(W, H, seed, hand) {
+    const R = rng(seed), D = DUB(hand), k = D.k, rad = hand ? 15 : 11, m = D.m, lr = 4 * k;
+    const cx = W / 2, nx0 = cx - D.nw / 2, nx1 = cx + D.nw / 2, yN = D.neck;
+    // de fles: hals tot onder de kurk, ronde schouders naar de zijkanten, dan recht omlaag tot de onderkant van de kaart
+    const bottle = `M${P(nx0, D.cap - 0.6)}H${f2(nx1)}V${f2(yN)}C${P(nx1, yN + (D.sh - yN) * 0.42)} ${P(W, D.sh - (D.sh - yN) * 0.5)} ${P(W, D.sh)}` +
+      `V${f2(H - rad)}A${f2(rad)} ${f2(rad)} 0 0 1 ${P(W - rad, H)}H${f2(rad)}A${f2(rad)} ${f2(rad)} 0 0 1 ${P(0, H - rad)}V${f2(D.sh)}` +
+      `C${P(0, D.sh - (D.sh - yN) * 0.5)} ${P(nx0, yN + (D.sh - yN) * 0.42)} ${P(nx0, yN)}Z`;
+    // het etiket (d = naar binnen): boog bovenaan, rechte zijden, ronde hoekjes onder
+    const hw = (W - 2 * m) / 2, rise = D.ls - D.la, Ra = (hw * hw + rise * rise) / (2 * rise), cyA = D.la + Ra;
+    const label = (d) => {
+      const x0 = m + d, x1 = W - m - d, rA = Ra - d, yS = cyA - Math.sqrt(Math.max(0, rA * rA - (cx - x0) ** 2)), yb = H - m - d, q = Math.max(0.6, lr - d * 0.5);
+      return `M${P(x0, yS)}A${f2(rA)} ${f2(rA)} 0 0 1 ${P(x1, yS)}V${f2(yb - q)}A${f2(q)} ${f2(q)} 0 0 1 ${P(x1 - q, yb)}H${f2(x0 + q)}A${f2(q)} ${f2(q)} 0 0 1 ${P(x0, yb - q)}Z`;
+    };
+    const id = `jbd${Math.round(W)}x${Math.round(H)}${hand ? "h" : ""}`;
+    let g = `<defs><clipPath id="${id}"><path d="${bottle}${label(0)}" clip-rule="evenodd"/></clipPath></defs>`;
+    // achter de fles: warm licht (de fles staat ervoor als silhouet)
+    g += `<defs><radialGradient id="${id}b" gradientUnits="userSpaceOnUse" cx="${f2(cx)}" cy="0" r="${f2(W * 0.78)}" gradientTransform="translate(0 0) scale(1 ${f2(D.sh * 1.55 / (W * 0.78))})">` +
+      `<stop offset="0" stop-color="#d18a3c"/><stop offset=".5" stop-color="#8a5326"/><stop offset="1" stop-color="#1e1109"/></radialGradient></defs>`;
+    g += `<path d="${rr(0, 0, W, H, rad)}" fill="url(#${id}b)"/>`;
+    // het glas: cilinder (licht links, donker rechts), van boven iets lichter; een warm lichtrandje langs de omtrek (tegenlicht)
+    g += `<path d="${bottle}" fill="url(#jb-glass)"/><path d="${bottle}" fill="url(#jb-glassv)"/>`;
+    g += `<path d="M${P(nx1, D.cap)}V${f2(yN)}C${P(nx1, yN + (D.sh - yN) * 0.42)} ${P(W, D.sh - (D.sh - yN) * 0.5)} ${P(W, D.sh)}M${P(0, D.sh)}C${P(0, D.sh - (D.sh - yN) * 0.5)} ${P(nx0, yN + (D.sh - yN) * 0.42)} ${P(nx0, yN)}V${f2(D.cap)}" ` +
+      `fill="none" stroke="#ffc27a" stroke-opacity=".75" stroke-width="${f2(1 * k)}"/>`;
+    // lichtstrepen: een brede zachte en een scherpe links die over de schouder doorloopt, een smalle rechts, een op de hals
+    const lx = m * 0.42;
+    g += `<rect x="${f2(m * 0.12)}" y="${f2(D.sh + 3 * k)}" width="${f2(3.8 * k)}" height="${f2(H - D.sh - 3 * k - rad * 0.8)}" rx="${f2(1.9 * k)}" fill="url(#jb-streak)" opacity=".24"/>`;
+    g += `<path d="M${P(lx, H - rad * 0.9)}V${f2(D.sh + 1)}C${P(lx, D.sh - (D.sh - yN) * 0.45)} ${P(nx0 + 2.6 * k, yN + (D.sh - yN) * 0.5)} ${P(nx0 + 2.6 * k, yN - 1)}V${f2(D.cap + D.foil + 1.2 * k)}" ` +
+      `fill="none" stroke="url(#jb-streakp)" stroke-width="${f2(1.35 * k)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += `<rect x="${f2(W - m * 0.4)}" y="${f2(D.sh + 6 * k)}" width="${f2(0.85 * k)}" height="${f2(H - D.sh - 6 * k - rad * 1.1)}" rx="${f2(0.4 * k)}" fill="url(#jb-streak)" opacity=".42"/>`;
+    g += `<path d="M${P(nx1 - 2.2 * k, D.cap + D.foil + 1.5 * k)}V${f2(yN + 2 * k)}" stroke="#fff" stroke-opacity=".3" stroke-width="${f2(0.8 * k)}" stroke-linecap="round"/>`;
+    // de bewegende belletjes in het glas en het licht dat over de fles glijdt (bier.css); geknipt op het glas, dus nooit over de tekst
+    g += `<g clip-path="url(#${id})">` + bubbles(R, m * 0.55, m * 0.35, H - m, D.sh, hand ? 4 : 3, k, "jb-bub") + bubbles(R, W - m * 0.55, m * 0.35, H - m, D.sh, hand ? 4 : 3, k, "jb-bub") +
+      `<g transform="rotate(16 ${P(cx, H / 2)})"><rect class="jb-sweep" x="${f2(-W * 0.45)}" y="${f2(-H * 0.3)}" width="${f2(W * 0.26)}" height="${f2(H * 1.6)}" fill="url(#jb-sweepg)" style="--sw:${f2(W * 1.5)}px"/></g></g>`;
+    // het etiket: schaduw op het glas, papier, gedrukte lijst (robijn + bruin)
+    g += `<path d="${label(-0.6 * k)}" fill="#0c0402" opacity=".6" transform="translate(0 ${f2(1 * k)})"/>`;
+    g += `<path d="${label(0)}" class="jb-paper"/>`;
+    g += `<path d="${label(2.2 * k)}" fill="none" stroke="#8e1d2c" stroke-width="${f2(0.85 * k)}"/>`;
+    g += `<path d="${label(3.7 * k)}" fill="none" stroke="#7a5230" stroke-opacity=".7" stroke-width="${f2(0.4 * k)}"/>`;
+    // onderaan het lint met het jaartal (de tekst is HTML)
+    g += ribbon(m - 2.5 * k, W - m + 2.5 * k, H - 21 * k, 10 * k, k);
+    // de halsfolie (robijn met een gouden randje) en de kroonkurk
+    const fy = D.cap - 0.6, fh = D.foil;
+    g += `<path d="M${P(nx0 - 0.3 * k, fy)}H${f2(nx1 + 0.3 * k)}V${f2(fy + fh)}Q${P(cx, fy + fh + 1.6 * k)} ${P(nx0 - 0.3 * k, fy + fh)}Z" class="jb-rb"/>`;
+    g += `<path d="M${P(nx0, fy + fh - 0.9 * k)}Q${P(cx, fy + fh + 0.7 * k)} ${P(nx1, fy + fh - 0.9 * k)}" fill="none" stroke="#e9bf5c" stroke-width="${f2(0.7 * k)}"/>`;
+    g += `<g class="jb-cap">${capSide(cx, D.cap, D.nw + 3.4 * k, k)}</g>`;
+    // belletjes die bij het leggen uit de hals ontsnappen (de fles gaat open)
+    g += bubbles(R, cx, D.nw * 0.5, D.cap + 2 * k, -10 * k, 4, k, "jb-bub jb-fizz");
+    // drukwerk op het etiket: gerstaren langs de boog, een vierpasje in de top, ruitjes waar de boog op de zijkanten staat
+    const arcY = (x) => cyA - Math.sqrt(Ra * Ra - (x - cx) ** 2), bl = hand ? 30 : 22;
+    for (const sg of [-1, 1]) {
+      const x0 = cx + sg * 6.5 * k, x1 = cx + sg * (6.5 * k + bl), y0 = arcY(x0) + 4.6 * k, y1 = arcY(x1) + 4.4 * k;
+      g += barley(x0, y0, Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, bl, k, "#c99a3e", "#7a5228");
+      const xd = sg < 0 ? m + 2.2 * k : W - m - 2.2 * k, yd = arcY(xd) + 2.2 * k, q = 1.7 * k;
+      g += `<path d="M${P(xd, yd - q)}L${P(xd + q, yd)}L${P(xd, yd + q)}L${P(xd - q, yd)}Z" fill="#8e1d2c"/>`;
+    }
+    const qy = D.la + 4.6 * k, qr = 1.25 * k;
+    g += `<g fill="#8e1d2c">${[[0, -1], [1, 0], [0, 1], [-1, 0]].map(([a2, b2]) => `<circle cx="${f2(cx + a2 * qr)}" cy="${f2(qy + b2 * qr)}" r="${f2(qr)}"/>`).join("")}</g>` +
+      `<circle cx="${f2(cx)}" cy="${f2(qy)}" r="${f2(qr * 0.7)}" fill="#e9bf5c"/>`;
+    return g;
+  }
+  // een kroonkurk van opzij: een gouden bandje met verticale plooien en een gegolfde onderrand
+  function capSide(cx, h, w, k) {
+    const x0 = cx - w / 2, n = Math.max(7, Math.round(w / (2.6 * k))), pw = w / n, top = 0.4;
+    let d = `M${P(x0 + 1.2 * k, top)}H${f2(x0 + w - 1.2 * k)}Q${P(x0 + w, top)} ${P(x0 + w, top + 1.2 * k)}V${f2(h - 1.2 * k)}`;
+    for (let i = n - 1; i >= 0; i--) d += `Q${P(x0 + (i + 0.5) * pw, h + 1.1 * k)} ${P(x0 + i * pw, h - 1.2 * k)}`;
+    d += `V${f2(top + 1.2 * k)}Q${P(x0, top)} ${P(x0 + 1.2 * k, top)}Z`;
+    let pl = "";
+    for (let i = 1; i < n; i++) pl += `M${P(x0 + i * pw, top + 1.8 * k)}V${f2(h - 0.4 * k)}`;
+    return `<path d="${d}" fill="url(#jb-capside)" stroke="#4f3208" stroke-width="${f2(0.5 * k)}" stroke-linejoin="round"/>` +
+      `<path d="${pl}" stroke="#6b4510" stroke-opacity=".7" stroke-width="${f2(0.45 * k)}"/>` +
+      `<path d="M${P(x0 + 1.4 * k, top + 1.1 * k)}H${f2(x0 + w - 1.4 * k)}" stroke="#fff6cc" stroke-opacity=".85" stroke-width="${f2(0.8 * k)}" stroke-linecap="round"/>`;
+  }
+
+  // ── 11 · Tripel: een glas blond met een schuimkraag en hopranken ──
+  function tripel(W, H, seed, hand) {
+    const R = rng(seed), k = hand ? 1.3 : 1, rad = hand ? 15 : 11, hf = hand ? 46 : 41;
+    let g = `<ellipse cx="${f2(W / 2)}" cy="${f2(H * 0.56)}" rx="${f2(W * 0.46)}" ry="${f2(H * 0.5)}" fill="url(#jb-tglow)"/>`;
+    g += `<path d="${rr(2.6 * k, 2.6 * k, W - 5.2 * k, H - 5.2 * k, rad - 2.6 * k)}" fill="none" stroke="#b8862e" stroke-opacity=".75" stroke-width="${f2(0.9 * k)}"/>`;
+    g += `<path d="${rr(4.4 * k, 4.4 * k, W - 8.8 * k, H - 8.8 * k, rad - 4.4 * k)}" fill="none" stroke="#b8862e" stroke-opacity=".45" stroke-width="${f2(0.45 * k)}"/>`;
+    // stilstaande belletjes langs de zijkanten (in het bier)
+    let still = "";
+    for (const xs of [10 * k, W - 10 * k]) for (let i = 0; i < (hand ? 7 : 5); i++) still += circ(xs + (R() - 0.5) * 5 * k, hf + 10 + R() * (H - hf - 22), (0.5 + R() * 0.7) * k);
+    g += `<path d="${still}" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-opacity=".7" stroke-width="${f2(0.3 * k)}"/>`;
+    g += bubbles(R, 11 * k, 5 * k, H - 8 * k, hf + 4, hand ? 5 : 4, k, "jb-bub jb-bubt") + bubbles(R, W - 11 * k, 5 * k, H - 8 * k, hf + 4, hand ? 5 : 4, k, "jb-bub jb-bubt");
+    // hopranken: twee stengels die om elkaar draaien, van de onderhoeken omhoog tot iets onder de helft; bladeren en hopbellen
+    const sx = 5.6 * k, yb = H - 2 * k, yt = H * (hand ? 0.36 : 0.4), amp = 1.8 * k, waves = hand ? 3 : 2.5;
+    for (const s of [-1, 1]) {
+      const x0 = s < 0 ? sx : W - sx, at = (t, ph) => [x0 + amp * Math.sin(2 * Math.PI * waves * t + ph) * s, yb + (yt - yb) * t];
+      const pts1 = [], pts2 = [];
+      for (let i = 0; i <= 24; i++) { const t = i / 24; pts1.push(at(t, 0)); pts2.push(at(t * 0.92, Math.PI)); }
+      g += `<path d="${openC(pts2)}" class="jb-bine" stroke-width="${f2(0.6 * k)}" opacity=".85"/><path d="${openC(pts1)}" class="jb-bine" stroke-width="${f2(1.05 * k)}"/>`;
+      // het krulletje bovenaan
+      const [tx, ty] = at(1, 0);
+      g += `<path d="M${P(tx, ty)}C${P(tx + s * 3 * k, ty - 4 * k)} ${P(tx + s * 6.5 * k, ty - 1 * k)} ${P(tx + s * 4.5 * k, ty + 1.8 * k)}C${P(tx + s * 3.2 * k, ty + 3.4 * k)} ${P(tx + s * 1.6 * k, ty + 1.2 * k)} ${P(tx + s * 3 * k, ty)}" class="jb-bine" stroke-width="${f2(0.5 * k)}"/>`;
+      const leaves = hand ? [[0.3, -1], [0.62, 1], [0.9, -1]] : [[0.34, -1], [0.8, 1]];
+      for (const [t, side] of leaves) {
+        const [lx, ly] = at(t, 0), deg = s < 0 ? (side < 0 ? -112 : -62) : (side < 0 ? -68 : -118);
+        g += hleaf(lx, ly, deg, hand ? 17 : 13.5, k);
+      }
+      const cones = hand ? [0.14, 0.46, 0.76] : [0.16, 0.58];
+      for (const t of cones) {
+        const [cx, cy] = at(t, 0);
+        g += cone(cx + s * 1.2 * k, cy - 3 * k, 90 - s * 8, hand ? 21 : 17, k);
+      }
+    }
+    // de schuimkraag: bolt boven de kaart uit, golft onderaan, met belletjes; aan één kant loopt er een druppel schuim langs de rand
+    const top = [], nb = Math.max(5, Math.round(W / (14 * k)));
+    let d = "";
+    const c = W / nb, y0 = -0.6 * k;
+    d += `M${P(0, hf * 0.5)}L0 ${f2(y0 + 2)}`;
+    for (let i = 0; i < nb; i++) {
+      const xa = i * c, xb = (i + 1) * c, rb = c * (0.58 + R() * 0.14), ya = i === 0 ? y0 + 2 : top[i - 1], yb2 = i === nb - 1 ? y0 + 2 : y0 + (R() - 0.5) * 2 * k;
+      top.push(yb2);
+      d += `A${f2(rb)} ${f2(rb)} 0 0 1 ${P(xb, yb2)}`;
+    }
+    const drip = R() < 0.5 ? -1 : 1, dw = 6.5 * k, dl = (hand ? 20 : 17) * k, yL = hf - 3 * k;
+    // de rechterkant omlaag, dan de onderkant van rechts naar links in kleine bogen (naar beneden bol)
+    const nbb = Math.max(6, Math.round(W / (9.5 * k))), cb = W / nbb;
+    if (drip > 0) d += `L${P(W, yL + dl - dw / 2)}A${f2(dw / 2)} ${f2(dw / 2)} 0 0 1 ${P(W - dw, yL + dl - dw / 2)}L${P(W - dw, yL + 2 * k)}`;
+    else d += `L${P(W, yL)}`;
+    for (let i = nbb - 1; i >= 0; i--) {
+      const xa = i * cb, xbR = (i + 1) * cb;
+      if (drip > 0 && xbR > W - dw && xa < W - dw) { d += `L${P(xa, yL + (R() - 0.5) * 1.6 * k)}`; continue; }
+      if (drip < 0 && xa < dw) { d += `L${P(dw, yL + 2 * k)}L${P(dw, yL + dl - dw / 2)}A${f2(dw / 2)} ${f2(dw / 2)} 0 0 1 ${P(0, yL + dl - dw / 2)}`; break; }
+      const rb = cb * (0.55 + R() * 0.2);
+      d += `A${f2(rb)} ${f2(rb)} 0 0 1 ${P(xa, yL + (R() - 0.5) * 1.6 * k)}`;
+    }
+    d += "Z";
+    let foam = `<path d="${d}" fill="#7a5410" opacity=".28" transform="translate(0 ${f2(1.6 * k)})"/>`;
+    foam += `<path d="${d}" fill="url(#jb-foam)" stroke="#e2cfa6" stroke-width="${f2(0.5 * k)}"/>`;
+    // belletjes in het schuim: groter in de bolle bovenkant en langs de onderrand, piepklein en zacht waar het jaartal staat
+    let bb = "", hi = "";
+    const free = (x, y) => Math.abs(x - W / 2) > (hand ? 62 : 33) * 1 || y > hf - 9 * k || y < 3 * k;
+    for (let i = 0; i < (hand ? 70 : 46); i++) {
+      const x = 2 * k + R() * (W - 4 * k), band = R(), y = band < 0.45 ? y0 + R() * 6 * k : band < 0.85 ? hf - 10 * k + R() * 6 * k : y0 + R() * (hf - y0 - 4 * k);
+      const big = free(x, y), r = big ? (0.9 + R() * 1.9) * k : (0.45 + R() * 0.5) * k;
+      bb += circ(x, y, r);
+      if (big && r > 1.4 * k) hi += circ(x - r * 0.35, y - r * 0.38, r * 0.28);
+    }
+    foam += `<path d="${bb}" fill="url(#jb-bubble)" stroke="#d9c49a" stroke-opacity=".75" stroke-width="${f2(0.32 * k)}"/><path d="${hi}" fill="#fff"/>`;
+    g += `<g class="jb-foam">${foam}</g>`;
+    return g;
+  }
+
+  // ── 12 · Quadrupel: het donkere etiket met de gouden lijst en het lakzegel ──
+  function quad(W, H, seed, hand) {
+    const R = rng(seed), k = hand ? 1.3 : 1, rad = hand ? 15 : 11;
+    let g = `<ellipse cx="${f2(W / 2)}" cy="${f2(H * 0.42)}" rx="${f2(W * 0.62)}" ry="${f2(H * 0.46)}" fill="url(#jb-qglow)"/>`;
+    // de gouden lijst: een dubbele lijn, de binnenste met ingekeepte hoeken en een ruitje in elke hoek
+    const o = 3.2 * k, i1 = 6 * k, nr = 4.6 * k;
+    g += `<path d="${rr(o, o, W - 2 * o, H - 2 * o, rad - o)}" fill="none" stroke="url(#jb-goldq)" stroke-width="${f2(1.1 * k)}"/>`;
+    const x0 = i1, y0 = i1, x1 = W - i1, y1 = H - i1;
+    const inner = `M${P(x0 + nr, y0)}H${f2(x1 - nr)}A${f2(nr)} ${f2(nr)} 0 0 0 ${P(x1, y0 + nr)}V${f2(y1 - nr)}A${f2(nr)} ${f2(nr)} 0 0 0 ${P(x1 - nr, y1)}H${f2(x0 + nr)}A${f2(nr)} ${f2(nr)} 0 0 0 ${P(x0, y1 - nr)}V${f2(y0 + nr)}A${f2(nr)} ${f2(nr)} 0 0 0 ${P(x0 + nr, y0)}Z`;
+    g += `<path d="${inner}" fill="none" stroke="#d4a64a" stroke-opacity=".8" stroke-width="${f2(0.5 * k)}"/>`;
+    let dia = "";
+    for (const [cx, cy] of [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]) { const q = 1.5 * k; dia += `M${P(cx, cy - q)}L${P(cx + q, cy)}L${P(cx, cy + q)}L${P(cx - q, cy)}Z`; }
+    g += `<path d="${dia}" fill="url(#jb-goldq)"/>`;
+    // bovenaan: een kelkglas tussen twee gerstaren, op een donker plaatje dat de lijn onderbreekt
+    const ch = hand ? 23 : 18, ccy = hand ? 15.5 : 11.6, bl = hand ? 23 : 17;
+    g += `<rect x="${f2(W / 2 - ch * 0.45 - bl - 2 * k)}" y="${f2(o - 1.5 * k)}" width="${f2(2 * (ch * 0.45 + bl + 2 * k))}" height="${f2(5 * k)}" fill="#1b0b06"/>`;
+    g += chalice(W / 2, ccy, ch, k, "url(#jb-goldq)", "#3a2208");
+    for (const s of [-1, 1]) g += barley(W / 2 + s * ch * 0.42, ccy + ch * 0.18, s < 0 ? 180 + 22 : -22, bl, k, "url(#jb-goldq)", "#8a5f1c");
+    // amberkleurige belletjes langs de zijkanten (alleen in je hand en bij het leggen)
+    g += bubbles(R, 9.5 * k, 4 * k, H - 30 * k, 26 * k, hand ? 3 : 2, k, "jb-bub jb-bubq") + bubbles(R, W - 9.5 * k, 4 * k, H - 30 * k, 26 * k, hand ? 3 : 2, k, "jb-bub jb-bubq");
+    // onderaan het lakzegel, half over de rand; erboven het jaartal in gouden letters (HTML)
+    const sr = hand ? 23 : 17.5;
+    g += `<rect x="${f2(W / 2 - sr - 4 * k)}" y="${f2(H - 8 * k)}" width="${f2(2 * sr + 8 * k)}" height="${f2(8 * k)}" fill="#160805"/>`;
+    g += seal(W / 2, H - (hand ? 8 : 9.5), sr, seed, k);   // in de tafelrij mag hij maar ±10 px onder de kaart uitsteken
+    return g;
+  }
+
   // ── de rand op de echte maat van de kaart (W × H css-px); m = breedte van de rand, lv = tekenstand (3, 5 of 6), hand = de kaart in je hand ──
+  // de stijlen die op het vlak binnen de rand tekenen (db/243 + db/282); de trappist-stijlen kijken niet naar de categorie
+  const NEWLV = { 8: glass, 9: ouro, 10: (W, H, seed, cat, hand) => dubbel(W, H, seed, hand), 11: (W, H, seed, cat, hand) => tripel(W, H, seed, hand),
+    12: (W, H, seed, cat, hand) => quad(W, H, seed, hand) };
   function svg(W, H, m, seed, lv, cat, hand) {
-    if (lv >= 8) return `<svg class="tl-ills" viewBox="0 0 ${f2(W)} ${f2(H)}" aria-hidden="true" focusable="false">${(lv === 8 ? glass : ouro)(W, H, seed, cat, hand)}</svg>`;
+    if (lv >= 8) return `<svg class="tl-ills" viewBox="0 0 ${f2(W)} ${f2(H)}" aria-hidden="true" focusable="false">${NEWLV[lv](W, H, seed, cat, hand)}</svg>`;
     const s = m / 12.5, R = rng(seed), c = CATC[cat] || CATC[1], o = { c, dense: lv >= 4, gems: lv >= 5 };
     const bx = 2.6 * s, bw = 3.4 * s, rr = 2.6 * s, y0 = m * 0.75, y1 = H - m * 0.75, cx = bx + bw / 2, cr = m * 0.55;
     let g = "";
@@ -336,7 +660,30 @@ window.JaardleCards = (() => {
     `<pattern id="jd-seeds" width="17" height="13" patternUnits="userSpaceOnUse"><g fill="#fff" fill-opacity=".32"><circle cx="3" cy="2.5" r=".45"/><circle cx="11.5" cy="5" r=".35"/>` +
     `<circle cx="7" cy="10" r=".5"/><circle cx="15" cy="11.5" r=".3"/></g><path d="M1 7.5l3.2-1.6M9 2l2.6-1.3M12 10.5l3-1.5" stroke="#fff" stroke-opacity=".16" stroke-width=".7" stroke-linecap="round"/></pattern>` +
     `<pattern id="jd-scale" width="3.4" height="2.8" patternUnits="userSpaceOnUse"><path d="M0 2.8A1.7 1.7 0 0 1 3.4 2.8M-1.7 1.4A1.7 1.7 0 0 1 1.7 1.4M1.7 1.4A1.7 1.7 0 0 1 5.1 1.4" ` +
-    `fill="none" stroke="#000" stroke-opacity=".32" stroke-width=".45"/></pattern></defs></svg>`;
+    `fill="none" stroke="#000" stroke-opacity=".32" stroke-width=".45"/></pattern>` +
+    // db/282: flesglas, lichtstrepen, kroonkurk, papier, lint, schuim, belletjes, hopblad, was, goud en gloed van de trappist-stijlen +
+    `<linearGradient id="jb-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#241005"/><stop offset=".07" stop-color="#6a3312"/><stop offset=".2" stop-color="#4f240c"/>` +
+    `<stop offset=".62" stop-color="#3b1a08"/><stop offset=".9" stop-color="#2c1306"/><stop offset=".955" stop-color="#5a2b0f"/><stop offset="1" stop-color="#1c0b03"/></linearGradient>` +
+    `<linearGradient id="jb-glassv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".16"/><stop offset=".22" stop-color="#ffd9a8" stop-opacity="0"/>` +
+    `<stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>` +
+    `<linearGradient id="jb-streak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".1" stop-color="#fff" stop-opacity=".9"/>` +
+    `<stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".88" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="jb-sweepg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff2d6" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="jb-streakp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff" stop-opacity=".7"/>` +
+    `<stop offset=".8" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".15"/></linearGradient>` +
+    `<linearGradient id="jb-capside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b5"/><stop offset=".45" stop-color="#e2b250"/><stop offset="1" stop-color="#94641a"/></linearGradient>` +
+    `<radialGradient id="jb-paper" cx=".5" cy=".42" r=".78"><stop offset="0" stop-color="#fcf5e3"/><stop offset=".62" stop-color="#f3e6c7"/><stop offset="1" stop-color="#e3cfa2"/></radialGradient>` +
+    `<radialGradient id="jb-paper-d" cx=".5" cy=".42" r=".78"><stop offset="0" stop-color="#efe3c6"/><stop offset=".62" stop-color="#e5d3ab"/><stop offset="1" stop-color="#d0b987"/></radialGradient>` +
+    `<linearGradient id="jb-rib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b42a3c"/><stop offset=".5" stop-color="#9b1e30"/><stop offset="1" stop-color="#7a1424"/></linearGradient>` +
+    `<linearGradient id="jb-rib-bad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5450"/><stop offset=".5" stop-color="#4a4542"/><stop offset="1" stop-color="#3a3634"/></linearGradient>` +
+    `<radialGradient id="jb-tglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fffbe8" stop-opacity=".55"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="jb-foam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffefa"/><stop offset=".6" stop-color="#fdf7ea"/><stop offset="1" stop-color="#f2e2c0"/></linearGradient>` +
+    `<radialGradient id="jb-bubble" cx=".4" cy=".36" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#fffaf0"/><stop offset="1" stop-color="#eadbb7"/></radialGradient>` +
+    `<linearGradient id="jb-leaf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f6d22"/><stop offset="1" stop-color="#5f9437"/></linearGradient>` +
+    `<radialGradient id="jb-wax" cx=".38" cy=".32" r=".78"><stop offset="0" stop-color="#c64a50"/><stop offset=".42" stop-color="#9c1f29"/><stop offset=".8" stop-color="#6c1019"/><stop offset="1" stop-color="#4a0a10"/></radialGradient>` +
+    `<linearGradient id="jb-goldq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e29a"/><stop offset=".5" stop-color="#d6a84c"/><stop offset="1" stop-color="#9c6e22"/></linearGradient>` +
+    `<radialGradient id="jb-qglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7d2416" stop-opacity=".6"/><stop offset=".6" stop-color="#5a180e" stop-opacity=".25"/><stop offset="1" stop-color="#5a180e" stop-opacity="0"/></radialGradient>` +
+    `</defs></svg>`;
   const CSS = String.raw`/* ═══ 🃏 verluchte Timeline-kaarten (/timeline-ill.js) ═══ */
 @font-face { font-family: "JaardleIni"; src: url("/fonts/jaardle-ini.woff2") format("woff2"); font-display: swap; }
 /* perkament in beide thema's (een kaart is een ding op tafel), in donker iets gedempter; alleen Zwarte getijden (lv 6) is zwart.
@@ -416,6 +763,113 @@ html :is(.tl-c, .tl-card).tl-ill[data-jc="8"] { --fg: #1d1b17; --muted: #55524a;
 .jc-hero .tl-suit i { font-style: normal; font-size: 1.3rem; }
 .jc-hero .tl-txt { flex: 1; margin: 0; font-size: 1.05rem; line-height: 1.32; }
 .jc-hero .tl-q { align-self: center; padding: 0.2rem 0.85rem 0.2rem 1.1rem; border-radius: 999px; border: 1.5px dashed; font-weight: 800; letter-spacing: 0.3em; }
+/* ═══ db/282 🍺 de trappist-stijlen: Dubbel (data-jc 10), Tripel (11) en Quadrupel (12) op Kroniekschrijver-obsidiaan. Het jaartal staat erop
+   als op een etiket: "Anno 1837" ("Anno" komt uit ::before, Latijn, dus niets te vertalen) in JaardleAnno, een subset van Cinzel 700 (OFL,
+   fonts/LICENSE-Cinzel.txt). ═══ */
+@font-face { font-family: "JaardleAnno"; src: url("/fonts/jaardle-anno.woff2") format("woff2"); font-display: swap; }
+.tl-c.tl-ill:is([data-jc="10"], [data-jc="11"], [data-jc="12"]) .tl-y { font-family: "JaardleAnno", "Cinzel", Georgia, serif;
+  font-weight: 700; font-variant-numeric: lining-nums; }
+.tl-c.tl-ill:is([data-jc="10"], [data-jc="11"], [data-jc="12"]) .tl-y::before { content: "Anno"; }
+.tl-c.tl-ill:is([data-jc="10"], [data-jc="11"], [data-jc="12"]) .tl-y { position: absolute; left: 0; right: 0; z-index: 1; padding: 0; text-align: center; line-height: 1;
+  white-space: nowrap; }
+.tl-c.tl-ill:is([data-jc="10"], [data-jc="11"], [data-jc="12"]) .tl-y small { display: inline; margin: 0 0 0 0.22em; font-size: 0.55em; color: inherit; }
+/* in je hand geen vraagtekens (zijn "die vraagtekens vind ik lelijk", 4/12): het lint, het schuim en het zegel blijven leeg */
+.tl-card.tl-ill:is([data-jc="10"], [data-jc="11"], [data-jc="12"]) .tl-q { display: none; }
+.tl-card.tl-ill:is([data-jc="10"], [data-jc="11"], [data-jc="12"]) .tl-suit { justify-content: center; }
+/* het jaartal van de kaart die je net legt: niet de groene kleurflits van timeline.js (die eindigt op --fg, en dat is hier de verkeerde kleur) */
+.tl-c.tl-reveal.tl-good.tl-ill:is([data-jc="10"], [data-jc="11"]) .tl-y { animation: none; }
+.tl-ill .jb-bub, .tl-ill .jb-sweep { opacity: 0; }
+
+/* ── 10 · Dubbel: de kaart is bruin flesglas (SVG); het etiket, het lint en de kroonkurk tekent bier.js ── */
+:is(.tl-c, .tl-card).tl-ill[data-jc="10"] { --fg: #2c1a0d; --muted: #6f5234; --red-text: #b3261e; color: var(--fg); background: #2a1206; border: 1px solid #120600;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25), 0 7px 14px -9px rgba(0, 0, 0, 0.7); }
+.tl-c.tl-ill[data-jc="10"] { padding: 2.45rem 0.9rem 2.3rem 0.95rem; }
+.tl-c.tl-ill[data-jc="10"] .tl-s { top: 0.4rem; right: 0.45rem; }   /* rechtsboven, naast de hals */
+.tl-c.tl-ill[data-jc="10"] .tl-y { bottom: 0.82rem; font-size: 1.16rem; color: #fbeed3; text-shadow: 0 1px 0 rgba(60, 0, 10, 0.6); }
+.tl-c.tl-ill[data-jc="10"] .tl-y::before { margin-right: 0.3em; font-size: 0.56em; letter-spacing: 0.08em; vertical-align: 0.12em; }
+.tl-c.tl-ill.tl-bad[data-jc="10"] .tl-y { color: #ffb0a6; }
+.tl-card.tl-ill[data-jc="10"] { padding: 3.02rem 1.35rem 2.95rem 1.4rem; }
+/* het papier: crème, in donker iets gedempter (zoals het perkament van het Getijdenboek); het lint: robijn, bij een fout grijs */
+.tl-ill .jb-paper { fill: url(#jb-paper-d); }
+html:is([data-theme="light"], [data-theme="parchment"]) .tl-ill .jb-paper { fill: url(#jb-paper); }
+.tl-ill .jb-rb { fill: url(#jb-rib); }
+.tl-ill .jb-rt { fill: #6f1424; }
+.tl-ill .jb-rf { fill: #3a0811; }
+.tl-ill .jb-rst { stroke: #f2c96e; stroke-opacity: 0.6; }
+.tl-ill.tl-bad .jb-rb { fill: url(#jb-rib-bad); }
+.tl-ill.tl-bad .jb-rt { fill: #34302e; }
+.tl-ill.tl-bad .jb-rf { fill: #1d1b1a; }
+.tl-ill.tl-bad .jb-rst { stroke: #c9c2ba; stroke-opacity: 0.45; }
+
+/* ── 11 · Tripel: blond in beide thema's (in donker iets gedempter), een gouden randje; schuim en hop tekent bier.js ── */
+:is(.tl-c, .tl-card).tl-ill[data-jc="11"] { --fg: #33240a; --muted: #7a5a1a; --red-text: #b3261e; color: var(--fg);
+  background: linear-gradient(180deg, #f1e0a6 0%, #ead07c 48%, #ddb552 100%); border: 1.5px solid #c9973a;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.22), 0 7px 14px -9px rgba(0, 0, 0, 0.6); }
+html:is([data-theme="light"], [data-theme="parchment"]) :is(.tl-c, .tl-card).tl-ill[data-jc="11"] { background: linear-gradient(180deg, #fbefc0 0%, #f6e095 48%, #edc865 100%); }
+.tl-c.tl-ill[data-jc="11"] { padding: 2.9rem 0.95rem 0.8rem 1rem; }
+.tl-c.tl-ill[data-jc="11"] .tl-s { top: 0.55rem; right: 0.5rem; }
+.tl-c.tl-ill[data-jc="11"] .tl-y { top: 0.42rem; font-size: 1.32rem; color: #3b2909; }
+.tl-c.tl-ill[data-jc="11"] .tl-y::before { display: block; margin: 0 0 0.14em 0.24em; font-size: 0.44em; letter-spacing: 0.24em; color: #94680f; }
+.tl-c.tl-ill.tl-bad[data-jc="11"] .tl-y { color: var(--red-text); }
+.tl-card.tl-ill[data-jc="11"] { padding: 3.2rem 1.45rem 1.1rem 1.5rem; }
+.tl-ill .jb-bine { fill: none; stroke: #4c7226; stroke-linecap: round; stroke-linejoin: round; }
+.tl-ill .jb-leaf { stroke: #2b4d15; stroke-linejoin: round; }
+.tl-ill .jb-vein { stroke: #b9d47e; stroke-opacity: 0.8; stroke-linecap: round; }
+.tl-ill .jb-sc { fill: #b3cd68; stroke: #5a7a26; stroke-width: 0.38; stroke-linejoin: round; }
+.tl-ill .jb-sc2 { fill: #cadd86; stroke: #5a7a26; stroke-width: 0.38; stroke-linejoin: round; }
+.tl-ill .jb-stalk { fill: none; stroke: #4c7226; stroke-linecap: round; }
+
+/* ── 12 · Quadrupel: donker mahonie in beide thema's (zoals Zwarte getijden), gouden letters; lijst, kelk en zegel tekent bier.js ── */
+:is(.tl-c, .tl-card).tl-ill[data-jc="12"] { --fg: #f2e5c8; --muted: #c4aa82; --red-text: #ff8a80; color: var(--fg);
+  background: radial-gradient(120% 90% at 50% 38%, #2f150b 0%, #1b0b06 62%, #0e0503 100%); border: 1px solid #8a6a2c;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 12px 0 rgba(212, 166, 74, 0.2), 0 7px 14px -9px rgba(0, 0, 0, 0.7); }
+.tl-c.tl-ill[data-jc="12"] { padding: 1.75rem 0.95rem 3.3rem 1rem; }
+.tl-c.tl-ill[data-jc="12"] .tl-s { top: 0.62rem; right: 0.62rem; }
+.tl-c.tl-ill[data-jc="12"] .tl-y { bottom: 1.78rem; font-size: 1.18rem; }
+.tl-c.tl-ill[data-jc="12"] .tl-y { color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, #f1d27e 0%, #f1d27e 38%, #fffdf2 50%, #f1d27e 62%, #f1d27e 100%); background-size: 300% 100%; background-position: 0% 0;
+  filter: drop-shadow(0 1px 0 #1a0802); }
+.tl-c.tl-ill[data-jc="12"] .tl-y::before { margin-right: 0.3em; font-size: 0.56em; letter-spacing: 0.08em; vertical-align: 0.12em; }
+.tl-c.tl-ill.tl-bad[data-jc="12"] .tl-y { background: none; color: var(--red-text); }
+.tl-card.tl-ill[data-jc="12"] { padding: 2.5rem 1.4rem 2.6rem 1.45rem; }   /* onderaan alleen het zegel */
+
+/* ── beweging: alleen de kaart in je hand (rustig, steeds terug) en de kaart die je net goed legt (één keer). De tafel staat stil. ── */
+.tl-card.tl-ill:is([data-jc="10"], [data-jc="11"], [data-jc="12"]) .jb-bub { animation: jb-rise var(--t) linear var(--d) infinite; }
+.tl-c.tl-reveal.tl-good.tl-ill:is([data-jc="10"], [data-jc="11"], [data-jc="12"]) .jb-bub { animation: jb-rise var(--t) linear calc(0.35s - var(--d) * 0.25) 2 both; }
+@keyframes jb-rise { 0% { opacity: 0; transform: translateY(0); } 12% { opacity: 0.95; } 82% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(var(--rise)); } }
+.tl-ill .jb-bub { fill: none; stroke: #ffe2b0; stroke-width: 0.6; }
+.tl-ill .jb-bubt { fill: rgba(255, 255, 255, 0.55); stroke: #fffdf2; }
+.tl-ill .jb-bubq { fill: rgba(240, 190, 120, 0.25); stroke: #e8b46c; }
+/* Dubbel: af en toe glijdt er licht over het glas (alleen over de rand, nooit over de tekst) */
+.tl-card.tl-ill[data-jc="10"] .jb-sweep { animation: jb-sweep 7s ease-in-out 1.4s infinite; }
+.tl-c.tl-reveal.tl-good.tl-ill[data-jc="10"] .jb-sweep { animation: jb-sweep1 1.2s ease-out 0.3s both; }
+@keyframes jb-sweep { 0% { opacity: 1; transform: translateX(0); } 22%, 100% { opacity: 1; transform: translateX(var(--sw)); } }
+@keyframes jb-sweep1 { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(var(--sw)); } }
+/* Dubbel: bij het leggen springt de kroonkurk even op en ontsnappen er belletjes uit de hals (de fles gaat open) */
+.tl-ill .jb-fizz { opacity: 0; }
+.tl-card.tl-ill[data-jc="10"] .jb-fizz { animation: none; }
+.tl-c.tl-reveal.tl-good.tl-ill[data-jc="10"] .jb-cap { transform-box: fill-box; transform-origin: 50% 100%; animation: jb-pop 0.8s cubic-bezier(0.3, 0.7, 0.4, 1) 0.3s both; }
+@keyframes jb-pop { 0% { transform: none; } 26% { transform: translateY(-6px) rotate(-16deg); } 55% { transform: translateY(-1px) rotate(5deg); } 100% { transform: none; } }
+.tl-c.tl-reveal.tl-good.tl-ill[data-jc="10"] .jb-fizz { animation: jb-rise 1.2s ease-out calc(0.42s - var(--d) * 0.12) 1 both; }
+/* Tripel: bij het leggen schuimt de kraag op (inschenken) */
+.tl-c.tl-reveal.tl-good.tl-ill[data-jc="11"] .jb-foam { transform-box: fill-box; transform-origin: 50% 100%; animation: jb-pour 1.15s cubic-bezier(0.2, 0.8, 0.3, 1.1) 0.25s both; }
+@keyframes jb-pour { 0% { opacity: 0; transform: translateY(18%) scaleY(0.25); } 55% { opacity: 1; transform: translateY(-2%) scaleY(1.07); } 100% { opacity: 1; transform: none; } }
+/* Quadrupel: bij het leggen drukt het zegel zich in de was, dan glanst het goud */
+.tl-c.tl-reveal.tl-good.tl-ill[data-jc="12"] .jb-seal { transform-box: fill-box; transform-origin: 50% 50%; animation: jb-stamp 0.75s cubic-bezier(0.3, 0.6, 0.4, 1.25) 0.4s both; }
+@keyframes jb-stamp { 0% { opacity: 0; transform: scale(1.7) rotate(-14deg); } 55% { opacity: 1; transform: scale(0.9) rotate(2deg); } 78% { transform: scale(1.05); } 100% { opacity: 1; transform: none; } }
+.tl-c.tl-reveal.tl-good.tl-ill[data-jc="12"] .tl-y { animation: jb-gold 1.3s ease-in-out 1s both; }
+@keyframes jb-gold { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tl-ill .jb-bub, .tl-ill .jb-sweep, .tl-ill .jb-cap, .tl-ill .jb-foam, .tl-ill .jb-seal, .tl-ill[data-jc="12"] .tl-y { animation: none !important; }
+}
+
+/* de beloning-pop-up (showReward, de held is je hand): bij de bierstijlen een amberkleurige gloed en een paar belletjes achter je hand */
+.rw-cards.rw-beer .rw-glow { background: radial-gradient(circle, #f2b54a5c 0%, #f2b54a24 42%, transparent 70%); }
+.rw-beer .rw-hero { position: relative; z-index: 1; }
+.rw-beer .jb-pb { position: absolute; bottom: 6px; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid rgba(255, 226, 168, 0.75);
+  background: rgba(255, 226, 168, 0.14); opacity: 0; animation: jb-pbub 3.2s ease-in infinite; }
+@keyframes jb-pbub { 0% { opacity: 0; transform: translateY(0) scale(0.55); } 15% { opacity: 0.95; } 100% { opacity: 0; transform: translateY(-132px) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .rw-beer .jb-pb { animation: none; display: none; } }
 `;
   let ready = false;
   function inject() {
@@ -484,5 +938,9 @@ html :is(.tl-c, .tl-card).tl-ill[data-jc="8"] { --fg: #1d1b17; --muted: #55524a;
       `<p class="tl-txt">${NOINI.has(lv) ? "" : `<span class="ill-ini">B</span>`}${SK(4)}</p><span class="tl-q" aria-hidden="true">????</span></div></div></div>`;
   }
 
-  return { lvOf, attrs, text, harvest, paint, preview, hero, inject, svg };
+  // db/282: de pop-up van een trappist-stijl: een amberkleurige gloed en een paar belletjes achter je hand (CSS .rw-beer hierboven)
+  const POPB = [[14, 0], [24, 1.3], [33, 2.4], [67, 0.6], [77, 1.9], [86, 2.8]].map(([x, d]) => `<i class="jb-pb" style="left:${x}%;animation-delay:${d}s"></i>`).join("");
+  const popFx = (style) => ([10, 11, 12].includes(lvOf(style)) ? { cls: "rw-beer", html: POPB } : null);
+
+  return { lvOf, attrs, text, harvest, paint, preview, hero, popFx, inject, svg };
 })();

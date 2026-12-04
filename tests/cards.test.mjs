@@ -25,7 +25,7 @@ function load() {
 
 test("🃏 timeline-ill.js — de stijlen, de attributen en de beginletter (alleen bij een letter, alles ge-escaped)", () => {
   const { C } = load();
-  assert.deepEqual(["off", "glass", "book", "dragons", "black", "ouro", "x"].map(C.lvOf), [0, 8, 3, 5, 6, 9, 0]);
+  assert.deepEqual(["off", "glass", "book", "dragons", "black", "ouro", "dubbel", "tripel", "quad", "x"].map(C.lvOf), [0, 8, 3, 5, 6, 9, 10, 11, 12, 0]);
   const a = C.attrs(1234, 6, 3);
   assert.match(a, /data-jc="3" data-jcs="1234" data-jcc="6" style="--ill-m:#[0-9a-f]{6};--ill-s:#[0-9a-f]{6}"/);
   assert.match(C.attrs(0, undefined, 5), /data-jcs="1" data-jcc="1"/, "geen sleutel of categorie: 1");
@@ -37,6 +37,7 @@ test("🃏 timeline-ill.js — de stijlen, de attributen en de beginletter (alle
   assert.equal(C.text("<b>", 3), "&lt;b&gt;");
   assert.equal(C.text("Beleg van Orléans", 8), "Beleg van Orléans", "Glas-in-lood (brons) is kaal: geen verluchte beginletter");
   assert.equal(C.text("Beleg van Orléans", 9), '<span class="ill-ini">B</span>eleg van Orléans', "Ouroboros (diamant) wel");
+  for (const lv of [10, 11, 12]) assert.equal(C.text("Beleg van Orléans", lv), "Beleg van Orléans", "een bieretiket heeft geen verluchte beginletter");
 });
 
 test("🃏 timeline-ill.js — db/243: Glas-in-lood (8) en Ouroboros (9) tekenen geldige SVG op elke maat en categorie", () => {
@@ -63,6 +64,42 @@ test("🃏 timeline-ill.js — db/243: Glas-in-lood (8) en Ouroboros (9) tekenen
   assert.ok(!pv.includes("ill-ini"), "voorbeeld Glas-in-lood: geen beginletter");
   assert.match(hero, /class="tl-card tl-ill" data-jc="9"/);
   assert.ok(hero.includes("ill-ini"), "held Ouroboros: met beginletter");
+});
+
+test("🍺 timeline-ill.js — db/282: Dubbel (10), Tripel (11) en Quadrupel (12) tekenen geldige SVG op elke maat; in je hand geen ????", () => {
+  const { C, injected } = load();
+  for (const lv of [10, 11, 12]) for (const cat of [1, 4, 8]) for (const [W, H, hand] of [[128, 214, false], [128, 158, false], [262, 254, true], [212, 142, true]]) {
+    const svg = C.svg(W, H, hand ? 17 : 12.5, 77 + cat, lv, cat, hand);
+    assert.ok(svg.startsWith(`<svg class="tl-ills" viewBox="0 0 ${W} ${H}"`) && svg.endsWith("</svg>"), `${lv}/${cat}/${W}`);
+    assert.ok(!/NaN|undefined|Infinity/.test(svg), `geen NaN in ${lv}/${cat}/${W}x${H}`);
+    const opens = (svg.match(/<g[ >]/g) || []).length, closes = (svg.match(/<\/g>/g) || []).length;
+    assert.equal(opens, closes, `groepen sluiten (${lv}/${cat})`);
+    assert.ok(svg.includes('class="jb-bub'), "belletjes (ze bewegen alleen in de hand en bij het leggen, zie de CSS)");
+    if (lv === 10) assert.ok(svg.includes('class="jb-cap"') && svg.includes('class="jb-rb"'), "Dubbel: kroonkurk en lint");
+    if (lv === 11) assert.ok(svg.includes('class="jb-foam"') && svg.includes('class="jb-sc"'), "Tripel: schuim en hopbellen");
+    if (lv === 12) assert.ok(svg.includes('class="jb-seal"') && svg.includes("url(#jb-goldq)"), "Quadrupel: zegel en goud");
+  }
+  assert.equal(C.svg(128, 214, 12.5, 5, 10, 1, false), C.svg(128, 214, 12.5, 5, 10, 7, false), "de categorie verandert een etiket niet");
+  assert.equal(C.svg(128, 214, 12.5, 5, 11, 1, false), C.svg(128, 214, 12.5, 5, 11, 1, false), "deterministisch");
+  // de pop-up: een amberkleurige gloed met belletjes, alleen bij de bierstijlen
+  assert.equal(C.popFx("tripel").cls, "rw-beer");
+  assert.equal((C.popFx("quad").html.match(/class="jb-pb"/g) || []).length, 6);
+  assert.equal(C.popFx("ouro"), null);
+  assert.equal(C.popFx("off"), null);
+  // de CSS: "Anno" voor het jaartal op tafel, in je hand geen ????, het lettertype, en geen beweging op tafel
+  const root = { querySelectorAll: () => [] };
+  C.paint(root);
+  const css = injected.find((x) => x && x.id === "jc-css").textContent;
+  assert.match(css, /\.tl-c\.tl-ill:is\(\[data-jc="10"\], \[data-jc="11"\], \[data-jc="12"\]\) \.tl-y::before \{ content: "Anno"; \}/);
+  assert.match(css, /\.tl-card\.tl-ill:is\(\[data-jc="10"\], \[data-jc="11"\], \[data-jc="12"\]\) \.tl-q \{ display: none; \}/, "in je hand geen ????");
+  assert.match(css, /font-family: "JaardleAnno"; src: url\("\/fonts\/jaardle-anno\.woff2"\)/);
+  assert.ok(!/(^|\n)\.tl-c\.tl-ill[^\n{]*(?<!tl-reveal\.tl-good)[^\n{]*\.jb-bub \{ animation/.test(css), "de tafel staat stil");
+  assert.match(css, /prefers-reduced-motion: reduce\) \{\n  \.tl-ill \.jb-bub/, "minder beweging: niets");
+  const defs = injected.find((x) => typeof x === "string" && x.includes('id="jc-defs"'));
+  for (const id of ["jb-glass", "jb-foam", "jb-wax", "jb-goldq", "jb-leaf", "jb-paper", "jb-paper-d"]) assert.ok(defs.includes(`id="${id}"`), `verloop ${id}`);
+  const hero = C.hero("dubbel"), pv = C.preview("quad");
+  assert.match(hero, /class="tl-card tl-ill" data-jc="10"/);
+  assert.ok(!hero.includes("ill-ini") && !pv.includes("ill-ini"), "geen beginletter");
 });
 
 test("🃏 timeline-ill.js — de rand: geldige SVG voor elke stijl, categorie en maat, steeds dezelfde voor dezelfde kaart", () => {

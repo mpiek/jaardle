@@ -425,7 +425,7 @@ const I18N = {
     achv_tl_cards: "Kroniekschrijver", achv_tl_cards_n: (n) => `${n} ${n === 1 ? "kaart" : "kaarten"} goed`, achv_sect_cards: "Kaartstijlen",   // 🃏 db/240
     achv_cards_note: (tiers) => `kaartstijlen voor Timeline: ${tiers}`, achv_card_earned: (name) => `🃏 Kaartstijl ${name} vrijgespeeld`, achv_cards_have: "✓ in je kluis", achv_cards_earned: "🃏 Drie kaartstijlen vrijgespeeld", achv_cards_choose: "kies",
     achv_anon_duels: "Met een account tellen je duels mee voor je prestaties.", achv_anon_tl: "Met een account tellen je Timeline-kaarten mee voor je prestaties.",
-    card_style_off: "Gewoon", card_style_glass: "Glas-in-lood", card_style_ouro: "Ouroboros", card_style_book: "Getijdenboek", card_style_dragons: "Draken", card_style_black: "Zwarte getijden",
+    card_style_off: "Gewoon", card_style_glass: "Glas-in-lood", card_style_ouro: "Ouroboros", card_style_dubbel: "Dubbel", card_style_tripel: "Tripel", card_style_quad: "Quadrupel", card_style_book: "Getijdenboek", card_style_dragons: "Draken", card_style_black: "Zwarte getijden",
     rewards_sect_cards: "Timeline-kaarten", rewards_note_cards: "Zo zien jouw kaarten eruit in Timeline, vanaf de eerste kaart.",
     reward_sub_card: "Een kaartstijl voor Timeline, vanaf de eerste kaart. Wissel in de kluis.", reward_cards_name: "Verluchte kaarten", reward_sub_cards: "Drie kaartstijlen voor Timeline: Getijdenboek, Draken en Zwarte getijden. Wissel in de kluis.",
     achv_t_comeback: "Remontada", achv_t_comeback_sub: "win na 0–2 achter",
@@ -789,7 +789,7 @@ const I18N = {
     achv_tl_cards: "Chronicler", achv_tl_cards_n: (n) => `${n} ${n === 1 ? "card" : "cards"} placed`, achv_sect_cards: "Card styles",   // 🃏 db/240
     achv_cards_note: (tiers) => `card styles for Timeline: ${tiers}`, achv_card_earned: (name) => `🃏 Card style ${name} unlocked`, achv_cards_have: "✓ in your vault", achv_cards_earned: "🃏 Three card styles unlocked", achv_cards_choose: "choose",
     achv_anon_duels: "With an account, your duels count towards your achievements.", achv_anon_tl: "With an account, your Timeline cards count towards your achievements.",
-    card_style_off: "Plain", card_style_glass: "Stained glass", card_style_ouro: "Ouroboros", card_style_book: "Book of Hours", card_style_dragons: "Dragons", card_style_black: "Black Hours",
+    card_style_off: "Plain", card_style_glass: "Stained glass", card_style_ouro: "Ouroboros", card_style_dubbel: "Dubbel", card_style_tripel: "Tripel", card_style_quad: "Quadrupel", card_style_book: "Book of Hours", card_style_dragons: "Dragons", card_style_black: "Black Hours",
     rewards_sect_cards: "Timeline cards", rewards_note_cards: "How your cards look in Timeline, from the very first card.",
     reward_sub_card: "A card style for Timeline, from the very first card. Switch in the vault.", reward_cards_name: "Illuminated cards", reward_sub_cards: "Three card styles for Timeline: Book of Hours, Dragons and Black Hours. Switch in the vault.",
     achv_t_comeback: "Comeback", achv_t_comeback_sub: "win after being 0–2 down",
@@ -1148,7 +1148,7 @@ const I18N = {
     achv_tl_cards: "Chronist", achv_tl_cards_n: (n) => `${n} ${n === 1 ? "Karte" : "Karten"} richtig`, achv_sect_cards: "Kartenstile",   // 🃏 db/240
     achv_cards_note: (tiers) => `Kartenstile für Timeline: ${tiers}`, achv_card_earned: (name) => `🃏 Kartenstil ${name} freigeschaltet`, achv_cards_have: "✓ in deiner Truhe", achv_cards_earned: "🃏 Drei Kartenstile freigeschaltet", achv_cards_choose: "wählen",
     achv_anon_duels: "Mit einem Konto zählen deine Duelle für deine Erfolge.", achv_anon_tl: "Mit einem Konto zählen deine Timeline-Karten für deine Erfolge.",
-    card_style_off: "Schlicht", card_style_glass: "Bleiglas", card_style_ouro: "Ouroboros", card_style_book: "Stundenbuch", card_style_dragons: "Drachen", card_style_black: "Schwarzes Stundenbuch",
+    card_style_off: "Schlicht", card_style_glass: "Bleiglas", card_style_ouro: "Ouroboros", card_style_dubbel: "Dubbel", card_style_tripel: "Tripel", card_style_quad: "Quadrupel", card_style_book: "Stundenbuch", card_style_dragons: "Drachen", card_style_black: "Schwarzes Stundenbuch",
     rewards_sect_cards: "Timeline-Karten", rewards_note_cards: "So sehen deine Karten in Timeline aus, ab der ersten Karte.",
     reward_sub_card: "Ein Kartenstil für Timeline, ab der ersten Karte. Wechseln in der Truhe.", reward_cards_name: "Illuminierte Karten", reward_sub_cards: "Drei Kartenstile für Timeline: Stundenbuch, Drachen und Schwarzes Stundenbuch. Wechseln in der Truhe.",
     achv_t_comeback: "Aufholjagd", achv_t_comeback_sub: "gewinne nach 0:2-Rückstand",
@@ -1511,7 +1511,7 @@ const I18N = {
     achv_tl_cards: "Cronista", achv_tl_cards_n: (n) => `${n} ${n === 1 ? "carta bien colocada" : "cartas bien colocadas"}`, achv_sect_cards: "Estilos de cartas",   // 🃏 db/240
     achv_cards_note: (tiers) => `estilos de cartas para Timeline: ${tiers}`, achv_card_earned: (name) => `🃏 Estilo de cartas ${name} desbloqueado`, achv_cards_have: "✓ en tu caja", achv_cards_earned: "🃏 Tres estilos de cartas desbloqueados", achv_cards_choose: "elegir",
     achv_anon_duels: "Con una cuenta, tus duelos cuentan para tus logros.", achv_anon_tl: "Con una cuenta, tus cartas de Timeline cuentan para tus logros.",
-    card_style_off: "Normal", card_style_glass: "Vidriera", card_style_ouro: "Uróboros", card_style_book: "Libro de horas", card_style_dragons: "Dragones", card_style_black: "Horas negras",
+    card_style_off: "Normal", card_style_glass: "Vidriera", card_style_ouro: "Uróboros", card_style_dubbel: "Dubbel", card_style_tripel: "Tripel", card_style_quad: "Quadrupel", card_style_book: "Libro de horas", card_style_dragons: "Dragones", card_style_black: "Horas negras",
     rewards_sect_cards: "Cartas de Timeline", rewards_note_cards: "Así se ven tus cartas en Timeline, desde la primera.",
     reward_sub_card: "Un estilo de cartas para Timeline, desde la primera carta. Cámbialo en la caja.", reward_cards_name: "Cartas iluminadas", reward_sub_cards: "Tres estilos de cartas para Timeline: Libro de horas, Dragones y Horas negras. Cámbialo en la caja.",
     achv_t_comeback: "Remontada", achv_t_comeback_sub: "gana tras ir perdiendo 0-2",
@@ -1874,7 +1874,7 @@ const I18N = {
     achv_tl_cards: "Cronista", achv_tl_cards_n: (n) => `${n} ${n === 1 ? "carta no lugar certo" : "cartas no lugar certo"}`, achv_sect_cards: "Estilos de cartas",   // 🃏 db/240
     achv_cards_note: (tiers) => `estilos de cartas para o Timeline: ${tiers}`, achv_card_earned: (name) => `🃏 Estilo de cartas ${name} desbloqueado`, achv_cards_have: "✓ no seu cofre", achv_cards_earned: "🃏 Três estilos de cartas desbloqueados", achv_cards_choose: "escolher",
     achv_anon_duels: "Com uma conta, seus duelos contam para suas conquistas.", achv_anon_tl: "Com uma conta, suas cartas do Timeline contam para suas conquistas.",
-    card_style_off: "Normal", card_style_glass: "Vitral", card_style_ouro: "Ouroboros", card_style_book: "Livro de horas", card_style_dragons: "Dragões", card_style_black: "Horas negras",
+    card_style_off: "Normal", card_style_glass: "Vitral", card_style_ouro: "Ouroboros", card_style_dubbel: "Dubbel", card_style_tripel: "Tripel", card_style_quad: "Quadrupel", card_style_book: "Livro de horas", card_style_dragons: "Dragões", card_style_black: "Horas negras",
     rewards_sect_cards: "Cartas do Timeline", rewards_note_cards: "Assim ficam suas cartas no Timeline, desde a primeira.",
     reward_sub_card: "Um estilo de cartas para o Timeline, desde a primeira carta. Troque no cofre.", reward_cards_name: "Cartas iluminadas", reward_sub_cards: "Três estilos de cartas para o Timeline: Livro de horas, Dragões e Horas negras. Troque no cofre.",
     achv_t_comeback: "Virada", achv_t_comeback_sub: "vença depois de estar perdendo por 0–2",
@@ -10639,7 +10639,9 @@ const ACHV_SERIES = [
   // Draken en Zwarte getijden (cards; rij cards_ill in rewards, de kluis-tab Uiterlijk). db/243 (26/11/2026): Glas-in-lood op brons (bewust
   // kaal) en Ouroboros op diamant (zijn "glas-in-lood op de laagste trede … ouroboros voor diamond"); obsidiaan blijft vrij voor iets radicaal
   // anders. cards = de treden met een kaartstijl (CARD_TIER). Kaartje op het eindscherm van de run (checkTimelineAchievements).
-  { key: "tl_cards", art: "quill",     steps: [50, 250, 750, 1500, 3000, 6000], cards: [0, 3, 4], authOnly: true, tl: true },
+  // db/282 (4/12/2026): obsidiaan (6000) geeft drie trappist-stijlen tegelijk, Dubbel, Tripel en Quadrupel (zijn "3 trappist setjes uit nl/be
+  // kloosters" → "alle 3 sets op 1 tier").
+  { key: "tl_cards", art: "quill",     steps: [50, 250, 750, 1500, 3000, 6000], cards: [0, 3, 4, 5], authOnly: true, tl: true },
 ];
 // repeatable: true → het veld is een oplopende TELLER (niet ooit-ja/nee) en
 // krijgt een ×N-badge; blijft weg → strikt eenmalig. Zie memory
@@ -10964,12 +10966,13 @@ function setEventFx(id) {
 // zoals de win-effecten): Certificaat (a) · Holo-foil (b) · Art deco (d) of uit. De rand toont je eigen flair
 // (met je flair-effect); zonder flair het woord PLATINA. Kiezer = de Uiterlijk-tab van de 🪎-kluis.
 // 🃏 De kaartstijl in Timeline: off | glass (Glas-in-lood, Kroniekschrijver-brons, db/243) | book (Getijdenboek) · dragons (Draken) · black
-// (Zwarte getijden): de verluchte drie op platina (db/240, TL_CARDS_AT = de rij cards_ill) | ouro (Ouroboros, diamant, db/243). Hoe hoger de
+// (Zwarte getijden): de verluchte drie op platina (db/240, TL_CARDS_AT = de rij cards_ill) | ouro (Ouroboros, diamant, db/243) | dubbel ·
+// tripel · quad (Dubbel, Tripel en Quadrupel: trappistbier op obsidiaan, db/282). Hoe hoger de
 // trede, hoe chiquer. Elke stijl hoort bij een rij in rewards (CARD_REWARD); kiezen in de kluis (Uiterlijk). Per account (prefs.cards,
 // SYNCED_PREFS) met dit toestel als cache. Puur voor jezelf: geen server-gate. Het tekenen zit in /timeline-ill.js (lui).
 const TL_CARDS_AT = 1500;
-const CARD_STYLES = ["off", "glass", "book", "dragons", "black", "ouro"];   // van laag naar hoog, zo staan ze ook in de kluis en onder de ladder
-const CARD_TIER = { glass: 0, book: 3, dragons: 3, black: 3, ouro: 4 };   // de trede van Kroniekschrijver (index in steps) die de stijl geeft
+const CARD_STYLES = ["off", "glass", "book", "dragons", "black", "ouro", "dubbel", "tripel", "quad"];   // van laag naar hoog, zo staan ze ook in de kluis en onder de ladder
+const CARD_TIER = { glass: 0, book: 3, dragons: 3, black: 3, ouro: 4, dubbel: 5, tripel: 5, quad: 5 };   // de trede van Kroniekschrijver (index in steps) die de stijl geeft
 const TL_CARD_STEPS = ACHV_SERIES.find((s) => s.key === "tl_cards").steps;
 const cardAt = (id) => (id in CARD_TIER ? TL_CARD_STEPS[CARD_TIER[id]] : Infinity);   // zoveel goed gelegde kaarten kost de stijl
 const CARDS_KEY = "jaardle:cards";
@@ -11713,6 +11716,9 @@ const REWARDS = {
   cards_glass:  { emoji: "🃏", cat: "cards",  sect: "cards", sub: "reward_sub_card", style: "glass" },   // 🃏 Kroniekschrijver-brons (db/243): Glas-in-lood
   cards_ill:    { emoji: "🃏", cat: "cards",  sect: "cards", sub: "reward_sub_cards", style: "book" },   // 🃏 Kroniekschrijver-platina (db/240): Getijdenboek, Draken en Zwarte getijden
   cards_ouro:   { emoji: "🃏", cat: "cards",  sect: "cards", sub: "reward_sub_card", style: "ouro" },   // 🃏 Kroniekschrijver-diamant (db/243): Ouroboros
+  cards_dubbel: { emoji: "🃏", cat: "cards",  sect: "cards", sub: "reward_sub_card", style: "dubbel" },   // 🍺 Kroniekschrijver-obsidiaan (db/282): Dubbel,
+  cards_tripel: { emoji: "🃏", cat: "cards",  sect: "cards", sub: "reward_sub_card", style: "tripel" },   //    Tripel en Quadrupel, elk een eigen pop-up
+  cards_quad:   { emoji: "🃏", cat: "cards",  sect: "cards", sub: "reward_sub_card", style: "quad" },
   fx_confetti:  { emoji: "🎊", cat: "effect", sect: "endscreen" },  // capstone-zilver
   fx_beer:      { emoji: "🍻", cat: "effect", sect: "endscreen" },  // 1500 potjes (potjes-diamant)
   fx_goldyears: { emoji: "🗓️", cat: "effect", sect: "endscreen" },  // capstone-goud
@@ -11734,7 +11740,7 @@ for (const v of VONDSTEN) REWARDS["fv_" + v.id] = { emoji: v.flair, cat: "flair"
 // Voor de flair-effecten: ruwweg de zeldzaamheid van hun drempel (Nippertje/Zweetdruppel op goud … Lotus op diamant).
 const REWARD_ORDER = [...EVENT_REWARD_KEYS, "fl_star", "fl_bronze", "cards_glass", "fx_confetti", "fl_silver", "fl_glowstar", "fl_fire", "fl_brain", "fl_100", "fl_dice", "fl_pepper",
   "fx_sweat", "fx_timer", "fx_ripple", "fx_vizier", "fx_pendulum", "fx_lives", "fx_ember",
-  "fl_dino", "fl_hourglass", "fx_calendar", "fx_beer", "fx_sparkle", "fx_glow", "fx_lotus", "fl_moai", "fl_masks", "fl_phoenix", "fl_muscle", "fl_swords", "cards_ill", "fx_goldyears", "fl_gold", "fx_platina", "fl_gem", "cards_ouro", "theme", "fl_crown", "fx_bullseye",
+  "fl_dino", "fl_hourglass", "fx_calendar", "fx_beer", "fx_sparkle", "fx_glow", "fx_lotus", "fl_moai", "fl_masks", "fl_phoenix", "fl_muscle", "fl_swords", "cards_ill", "fx_goldyears", "fl_gold", "fx_platina", "fl_gem", "cards_ouro", "theme", "fl_crown", "fx_bullseye", "cards_dubbel", "cards_tripel", "cards_quad",
   "fl_obsidian", "fx_aura", "fx_shard", "fx_eclipse", "fx_vt_eclips", "cap_obsidian"];
 REWARD_ORDER.splice(REWARD_ORDER.indexOf("fl_obsidian"), 0, ...VONDSTEN.map((v) => "fv_" + v.id));   // vondsten vóór de obsidiaan-finale
 // Naam onder het icoon: hergebruik bestaande labels (de effect-/thema-labels
@@ -11743,6 +11749,7 @@ const REWARD_NAME_KEY = {
   fx_confetti: "achv_cap_confetti", fx_goldyears: "achv_cap_goldyears", fx_calendar: "achv_fx_calendar",
   fx_platina: "achv_cap_platinaframe", fx_beer: "achv_fx_beer", theme: "achv_cap_theme", fx_bullseye: "vt_roos", fx_vt_eclips: "vt_eclips",
   cards_ill: "reward_cards_name", cards_glass: "card_style_glass", cards_ouro: "card_style_ouro",
+  cards_dubbel: "card_style_dubbel", cards_tripel: "card_style_tripel", cards_quad: "card_style_quad",
 };
 // De teksten van een event komen uit het lui geladen /season-event.js (vijf talen); zonder dat bestand valt alles terug op het icoon.
 const eventUiOf = (id) => (isPlaysEvent(eventById(id)) ? window.EventMini : window.SeasonEvent);   // een potjes-event heeft zijn teksten in /event-mini.js
@@ -11971,12 +11978,13 @@ function showReward(key, opts) {
   const heroInner = flairPreviewHtml(heroFlair);
   const heroCards = r.cat === "cards" && window.JaardleCards ? window.JaardleCards.hero(r.style || "book") : "";   // 🃏 je hand in de stijl die je net verdiende
   const hero = heroCards || (fxCat ? flairFxWrap(r.fx, heroFlair, heroInner) : heroInner);
+  const popFx = heroCards && window.JaardleCards.popFx ? window.JaardleCards.popFx(r.style) : null;   // 🍺 db/282: gloed en belletjes achter een bierkaart
   const evc = r.event ? eventCopy(r.event) : null;   // een event-beloning heeft eigen teksten (en een eigen kopregel)
   const sub = r.find ? t(anon ? "find_pop_anon" : "find_pop_sub")
     : evc ? evc.popSub[eventRewardKind(key)] : t(r.sub || (isFlair ? "reward_sub_flair" : fxCat ? "reward_sub_flairfx" : r.cat === "theme" ? "reward_sub_theme" : "reward_sub_effect"));
   const el = document.createElement("div");
   el.id = "modal-reward";
-  el.className = "modal rw-pop rw-" + r.cat + (reduced ? "" : " rw-pop-anim");
+  el.className = "modal rw-pop rw-" + r.cat + (popFx ? " " + popFx.cls : "") + (reduced ? "" : " rw-pop-anim");
   el.hidden = true;
   el.dataset.key = key;
   if (anon) el.dataset.anon = "1";
@@ -11987,7 +11995,7 @@ function showReward(key, opts) {
       `<button type="button" class="rw-x" data-close aria-label="${escHtml(t("aria_close"))}">✕</button>` +
       `<div class="rw-inner">` +
         `<span class="rw-eyebrow">${escHtml(evc ? evc.popEyebrow : r.find ? t("find_pop_eyebrow") : t("reward_pop_eyebrow"))}</span>` +
-        `<div class="rw-heroWrap"><span class="rw-glow"></span><span class="rw-hero">${hero}</span></div>` +
+        `<div class="rw-heroWrap"><span class="rw-glow"></span>${popFx ? popFx.html : ""}<span class="rw-hero">${hero}</span></div>` +
         `<div class="rw-name" id="rw-pop-name">${escHtml(rewardName(key))}</div>` +
         (r.find ? `<span class="vd-chip vd-r${vondstTier(VONDST_BY_ID[r.find])}">${escHtml(t("find_tier_" + vondstTier(VONDST_BY_ID[r.find])))}</span>` : "") +
         `<p class="rw-sub">${escHtml(sub)}</p>` +
