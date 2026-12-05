@@ -7255,8 +7255,14 @@ function wireNameEditor() {
 // liep — daarom hier lui i.p.v. alleen in renderLeaderboard.
 async function ensureMyIdentity() {
   if (myIdentityLoaded || !auth.user) return;
-  try { myUsername = await rpc("get_my_username", {}) || null; } catch (e) {}
-  try { myFlair = await rpc("get_my_flair", {}) || null; } catch (e) {}
+  await fetchMyIdentity();
+}
+// Naam en flair tegelijk (was na elkaar: een rondgang extra, 5/12/2026). Een mislukte call laat de oude waarde staan.
+async function fetchMyIdentity() {
+  const keep = (fn) => Promise.resolve().then(() => rpc(fn, {})).then((v) => ({ v }), () => null);
+  const [u, f] = await Promise.all([keep("get_my_username"), keep("get_my_flair")]);
+  if (u) myUsername = u.v || null;
+  if (f) myFlair = f.v || null;
   myIdentityLoaded = true;
 }
 
@@ -8190,18 +8196,18 @@ async function renderLeaderboard() {
   const body = document.getElementById("lb-body");
   if (!auth.user) { body.innerHTML = `<p class="lb-empty">${t("lb_not_member")}</p>`; return; }
   body.innerHTML = `<p class="lb-empty">${t("loading")}</p>`;
-  await fetchMyPools();
-  try { myUsername = await rpc("get_my_username", {}) || null; } catch (e) {}
-  try { myFlair = await rpc("get_my_flair", {}) || null; } catch (e) {}
-  myIdentityLoaded = true;
+  // Alles voor het bord tegelijk: pools, naam, flair en het teambord van het team dat nu actief is (was vier RPC's na
+  // elkaar, ±0,4–0,6 s vóór er iets stond, 5/12/2026). Blijkt na my_pools een ander team actief, dan dat bord nog apart.
+  const lbFor = (p) => Promise.resolve().then(() => rpc("get_pool_leaderboard", { p_pool_id: p.id, p_min_games: 1 })).catch(() => []);
+  const guess = myPool, early = guess ? lbFor(guess) : null;
+  await Promise.all([fetchMyPools(), fetchMyIdentity()]);
   if (document.getElementById("modal-leaderboard").hidden) return;
   if (!myPool) { renderPoolEmptyState(body); return; }
 
   lbDailyDate = todayKey();   // begin altijd bij de daily van vandaag
   lbWeekStart = pendingLbWeek || weekPodiumDefaultWeek();   // weekpodium opent op de laatst-afgeronde week, tenzij het weekblok de live week vroeg
   pendingLbWeek = null;
-  let overall = [];
-  try { overall = await rpc("get_pool_leaderboard", { p_pool_id: myPool.id, p_min_games: 1 }); } catch (e) {}
+  let overall = await (early && myPool.id === guess.id ? early : lbFor(myPool));
   if (document.getElementById("modal-leaderboard").hidden) return;
   overall = Array.isArray(overall) ? overall : [];
 
