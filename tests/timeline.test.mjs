@@ -386,4 +386,6 @@ test("🎖️ de ereronde zit in het eindscherm van een vrije run (niet de daily
   assert.match(SRC, /const wkBest = \(\) => L\.chSelf\.charAt\(0\)\.toUpperCase\(\) \+ L\.chSelf\.slice\(1\);/);
   // swipen: pan-y, zodat omhoog/omlaag de pagina blijft scrollen
   assert.match(SRC, /\.tl-lap \{[^}]*touch-action: pan-y;/);
+  // en de tafel eronder schuift mee naar dezelfde kaart (met een randje)
+  assert.match(SRC, /big\.classList\.add\("tl-peek"\);\n\s+row\.scrollTo\(\{ left:/);
 });

@@ -737,6 +737,8 @@ body[data-tlhome] #mode-tabs { display: flex; }
 .tl-lap-yr.on { opacity: 1; }
 .tl-lap-yr.bad { color: var(--red-text); }
 .tl-lap-yr small { margin-left: 0.2rem; font-size: 0.66rem; font-weight: 700; color: var(--muted); }
+/* op tafel: de kaart die je in de waaier optilt (swipen) krijgt een randje; de tafel schuift ernaartoe */
+.tl-c.tl-peek { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* op tafel: de kaart die je in de waaier aantikte licht even op */
 .tl-c.tl-hit { animation: tl-hit 1.8s ease-out both; }
 @keyframes tl-hit { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 75%, transparent); } 25%, 55% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); }
@@ -1258,12 +1260,20 @@ body[data-tlhome] #mode-tabs { display: flex; }
       yr.classList.add("on");
     }
     if (buzz && navigator.vibrate) try { navigator.vibrate(6); } catch (e) {}
+    // de tafel eronder schuift mee: daar staat dezelfde kaart groot, met zijn tekst (5/12, zijn "bij het swipen die onderste rij mee laten gaan")
+    const row = root.querySelector(".tl-row"), big = row && row.querySelector(`.tl-c[data-k="${c.dataset.k}"]`);
+    if (big) {
+      row.querySelectorAll(".tl-c.tl-peek").forEach((x) => x.classList.remove("tl-peek"));
+      big.classList.add("tl-peek");
+      row.scrollTo({ left: Math.max(0, big.offsetLeft - (row.clientWidth - big.offsetWidth) / 2), behavior: reduced() ? "auto" : "smooth" });
+    }
   }
   function lapDrop(lap, ms) {
     clearTimeout(lap._drop);
     lap._drop = setTimeout(() => {
       lap.querySelectorAll(".tl-lap-c.tl-lift").forEach((x) => x.classList.remove("tl-lift"));
       lap.querySelector(".tl-lap-yr")?.classList.remove("on");
+      root.querySelectorAll(".tl-row .tl-c.tl-peek").forEach((x) => x.classList.remove("tl-peek"));   // de tafel blijft staan waar hij is
     }, ms);
   }
   function lapJump(k) {
