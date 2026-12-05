@@ -344,3 +344,46 @@ test("db/281: 🌐 vertaalt ook de kaarten die al liggen (op tafel, in je hand, 
   assert.match(SRC, /const at = performance\.now\(\), lang = LANG;/);
   assert.match(SRC, /if \(deck\.lang !== LANG\) retext\(\);/);
 });
+
+test("🎖️ de ereronde (5/12): de waaier telt alleen goede kaarten, stipjes op de treden, gezichten bij inhalen, 🏆 bij je record, ✨ en 😬", () => {
+  const { lapPlan } = core();
+  // de beginkaart (ok undefined) telt niet; 6 goed, 2 fout (de tweede bijna goed)
+  const line = [
+    { y: 1, k: 0, ok: true }, { y: 2, k: 1, ok: true }, { y: 3, k: 2 }, { y: 4, k: 3, ok: false }, { y: 5, k: 4, ok: true },
+    { y: 6, k: 5, ok: true }, { y: 7, k: 6, ok: false, near: true }, { y: 8, k: 7, ok: true }, { y: 9, k: 8, ok: true },
+  ];
+  const marks = [{ kind: "p", name: "Eva", flair: "🍀", v: 2 }, { kind: "self", name: "Kim", v: 4 }, { kind: "bot", name: "Pip", flair: "🐣", v: 4 }, { kind: "p", name: "Sanne", v: 6 }];
+  const p = lapPlan(line, { marks, rec: 4, best: 5 });
+  assert.equal(p.good, 6);
+  assert.deepEqual(p.cards.map((x) => x.cnt), [1, 2, 0, 0, 3, 4, 0, 5, 6]);
+  assert.deepEqual(p.cards.map((x) => x.tier), [0, 0, 0, 0, 1, 0, 0, 2, 0], "brons op 3, zilver op 5");
+  // Eva (2) bij de 3e goede, Pip (4) en 🏆 (record 4) bij de 5e; jezelf niet; Sanne (6) niet: die haal je niet in (6 = gelijk)
+  const kinds = p.cards.map((x) => x.marks.map((m) => m.kind).join("+"));
+  assert.deepEqual(kinds, ["", "", "", "", "p", "star", "near", "bot+rec", ""]);
+  assert.deepEqual(p.cards[7].marks.map((m) => m.lv), [0, 1], "twee tekens op één kaart: de tweede een laag hoger");
+  assert.equal(p.cards[0].f, 0); assert.equal(p.cards[8].f, 1);
+  assert.equal(p.cards[0].r, -p.cards[8].r, "de waaier is symmetrisch");
+  assert.equal(p.dense, false);
+  // geen record als je hem niet haalde; geen ✨ op een fout; een record van 0 (je eerste run) geeft geen 🏆
+  assert.ok(!lapPlan(line, { rec: 6 }).cards.some((x) => x.marks.some((m) => m.kind === "rec")));
+  assert.ok(!lapPlan(line, { rec: 0 }).cards.some((x) => x.marks.some((m) => m.kind === "rec")));
+  assert.ok(!lapPlan(line, { best: 3 }).cards.some((x) => x.best), "✨ alleen op een goede kaart");
+  // meer dan 22 kaarten = dicht (een lint); tekens die te dicht naast elkaar staan gaan een laag hoger
+  const long = Array.from({ length: 40 }, (_, i) => ({ y: i, k: i, ok: true }));
+  const pl = lapPlan(long, { marks: [{ kind: "p", v: 10 }, { kind: "p", v: 11 }, { kind: "p", v: 12 }] });
+  assert.equal(pl.dense, true);
+  assert.deepEqual(pl.cards.slice(10, 13).map((x) => x.marks[0].lv), [0, 1, 2]);
+  assert.equal(pl.top, 2);
+});
+
+test("🎖️ de ereronde zit in het eindscherm van een vrije run (niet de daily), telt op, en het bord schuift pas na afloop", () => {
+  assert.match(SRC, /G\.lap = lapBuild\(G\);/);
+  assert.match(SRC, /if \(G\.lap\.on\) lapRun\(G\);/);
+  assert.match(SRC, /if \(lap && lap\.on\) \{ draw\(\{\}\); lap\.climb = true; climbHold\(\); \}/);
+  assert.match(SRC, /if \(lap\.climb\) \{ lap\.climb = false; climb\(\); \}/);
+  assert.match(SRC, /const endHtml = \(s\) => \{\n\s+if \(s\.daily\) return dayEndHtml\(s\);/);
+  // geen nieuwe woorden: je beste van de week = chSelf met een hoofdletter
+  assert.match(SRC, /const wkBest = \(\) => L\.chSelf\.charAt\(0\)\.toUpperCase\(\) \+ L\.chSelf\.slice\(1\);/);
+  // swipen: pan-y, zodat omhoog/omlaag de pagina blijft scrollen
+  assert.match(SRC, /\.tl-lap \{[^}]*touch-action: pan-y;/);
+});

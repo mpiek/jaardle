@@ -162,7 +162,42 @@
     return { v, items: ahead.filter((m) => m.v === v) };
   }
   const chaseKey = (g) => (g ? g.v + ":" + g.items.map((m) => m.kind + m.name).join(",") : "top");
-  const fits = (line, i, c) => (i === 0 || line[i - 1].y <= c.y) && (i === line.length || c.y <= line[i].y);
+  // 🎖️ De ereronde (5/12/2026, zijn "is dit fun of heb je gewoon meer data op een rij gezet?" → "liever plaatjes dan tekst sowieso het moet echt
+  // good feeling zijn" → "als je dat maakt [swipen over de kaartjes] is dit wel goed ja"; mockup https://claude.ai/artifact/SxkG7UCe4dbxXsnmCeGomp).
+  // Na een run wordt je lijn als waaier uitgedeeld. lapPlan = waar alles komt: elke kaart op zijn plek (f 0…1 van links naar rechts, r = hoe
+  // schuin), de goede kaarten geteld (de beginkaart lag er al: ok is dan undefined en telt niet); boven de goede kaart waarmee je iemand
+  // inhaalt zijn gezicht (marks uit chaseMarks: p en bot), 🏆 waar je je record breekt (rec ≥ 1), ✨ op de kaart in het krapste gat dat je
+  // goed vulde (best = zijn k), 😬 op een fout die er bijna was (near); onder de kaart op 3 · 5 · 10 · 15 · 20 · 30 een stip in die trede.
+  // Tekens die te dicht bij elkaar komen gaan een laag hoger (w = breedte van de waaier in px, 17 px per teken). Meer dan 22 kaarten = dicht.
+  function lapPlan(line, opt = {}) {
+    const n = line.length, w = opt.w || Math.min(294, 30 + (n - 1) * 23.2), step = n > 1 ? (w - 30) / (n - 1) : 0, spread = Math.min(26, n * 1.8);   // weinig kaarten = een kleine waaier (CSS: 1,45rem per kaart)
+    const good = line.filter((c) => c.ok === true).length, over = {};
+    const put = (cnt, x) => { if (cnt >= 1 && cnt <= good) (over[cnt] = over[cnt] || []).push(x); };
+    for (const m of opt.marks || []) if ((m.kind === "p" || m.kind === "bot") && m.v >= 1) put(m.v + 1, { kind: m.kind, m });
+    if (opt.rec >= 1 && good > opt.rec) put(opt.rec + 1, { kind: "rec" });
+    const placed = [];
+    let top = 0, cnt = 0;
+    const lvAt = (i) => {
+      const x = i * step;
+      let lv = 0;
+      while (placed.some((q) => q.lv === lv && Math.abs(q.x - x) < 17)) lv++;
+      placed.push({ x, lv });
+      top = Math.max(top, lv);
+      return lv;
+    };
+    const cards = line.map((c, i) => {
+      const f = n > 1 ? i / (n - 1) : 0.5, ok = c.ok === true;
+      if (ok) cnt++;
+      const marks = (ok && over[cnt] ? over[cnt] : []).map((x) => ({ ...x }));
+      const best = opt.best != null && c.k === opt.best && ok;
+      if (best) marks.push({ kind: "star" });
+      if (c.ok === false && c.near) marks.push({ kind: "near" });
+      for (const x of marks) x.lv = lvAt(i);
+      return { c, f, r: (f - 0.5) * spread, ok, bad: c.ok === false, cnt: ok ? cnt : 0, best, tier: ok && TIERS.includes(cnt) ? tierOf(cnt) : 0, marks };
+    });
+    return { cards, top, dense: n > 22, good };
+  }
+  const fits =(line, i, c) => (i === 0 || line[i - 1].y <= c.y) && (i === line.length || c.y <= line[i].y);
   const rightIdx = (line, c) => line.filter((x) => x.y <= c.y).length;
   const shareText = (L, n, marks, isRec) => `${L.shareHead(n, isRec)}\n📊 ${marks.map((m) => (m ? "🟩" : "🟥")).join("")}\njaardle.com/timeline`;
   const endBand = (n) => (n < 5 ? "0-4" : n < 10 ? "5-9" : n < 20 ? "10-19" : "20+");
@@ -613,9 +648,107 @@ body[data-tlhome] #mode-tabs { display: flex; }
 /* 🌍 iedereen vandaag (26/11, zijn "hier moet ook een line op met hoeveel spelers gespeeld hebben met average scores"), zoals in de recap van Jaardle */
 .tl-end-all { margin: 0.45rem 0 0; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .tl-pip.pop { animation: none; } }
+
+/* ═══ 5/12: de ereronde. Na een run wordt je lijn als waaier uitgedeeld en telt je score mee op; bij elke trede springt de kleur (de vonken van
+   de reeks, .tl-fxl), over je record heen komt de 🏆. Geen nieuwe woorden. Swipen over de waaier tilt de kaart onder je vinger op. ═══ */
+.tl-end-nw { position: relative; display: inline-flex; align-items: flex-start; }
+.tl-lapend .tl-end-n { display: inline-block; text-align: right; }   /* min-width = het eindgetal: tijdens het optellen verspringt er niets */
+.tl-end-n.tl-tick { animation: tl-ntick 0.16s ease-out; }
+@keyframes tl-ntick { 50% { transform: scale(1.07); } }
+.tl-end-n.tl-up { animation: tl-nup 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+@keyframes tl-nup { 30% { transform: scale(1.28); } }
+/* je langste reeks: het pilletje uit de balk, als badge aan het getal */
+.tl-end-fl { height: 1.6rem; margin: 0.1rem 0 0 0.25rem; font-size: 0.85rem; }
+.tl-end-fl.tl-in { animation: tl-pin 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.5) both; }
+/* de recordregel komt pas als je eroverheen telt (of aan het eind) */
+.tl-end-rec.tl-hide, .tl-end-fl.tl-hide, .tl-lap-mark.tl-hide, .tl-lap-tier.tl-hide { visibility: hidden; }
+.tl-end-rec.tl-in { animation: tl-pin 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; transform-origin: 0 50%; }
+.tl-end-rec.wk { color: var(--green-text); }
+.tl-end-rec.wk.tl-in { animation: tl-pin 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.4) both, tl-wkglow 1.6s ease-out both; }
+.tl-end-rec.old.tl-in { animation: tl-fade 0.5s ease-out both; }
+@keyframes tl-pin { 0% { opacity: 0; transform: scale(0.35); } 60% { opacity: 1; transform: scale(1.12); } 100% { transform: none; } }
+@keyframes tl-wkglow { 0%, 30% { text-shadow: 0 0 12px color-mix(in srgb, var(--green) 80%, transparent); } 100% { text-shadow: none; } }
+@keyframes tl-fade { from { opacity: 0; } }
+/* de waaier: je lijn als uitgespreide hand, op jaartal van links naar rechts; het plaatje van de soort in de hoek, of in je kaartstijl een echte
+   kaart van de tafel verkleind (getekend op ware grootte, dan × 0,25). Meer dan 22 kaarten = dicht: een lint, alleen de randen */
+.tl-lap { position: relative; width: min(calc(100% - 2.7rem), calc(1.9rem + (var(--n, 20) - 1) * 1.45rem)); height: calc(3.65rem + var(--mk, 1) * 1.2rem); margin: 0.6rem auto 0.1rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tl-lap-c { --cw: 1.9rem; position: absolute; bottom: 0.75rem; left: calc((100% - var(--cw)) * var(--f)); z-index: 1; display: block; width: var(--cw); aspect-ratio: 5 / 7;
+  margin: 0; padding: 0; font: inherit; line-height: 1; color: inherit; background: var(--tl-sheen), var(--tl-paper); border: 1px solid var(--tl-edge); border-radius: 5px;
+  box-shadow: -2px 1px 5px -2px rgba(0, 0, 0, 0.55); transform: rotate(var(--r)); transform-origin: 50% 330%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tl-lap-c:hover, .tl-lap-c:focus-visible { filter: none; outline: none; }
+.tl-lap-c:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.tl-lap-s { position: absolute; top: 0.2rem; left: 0.16rem; font-size: 0.72rem; }
+.tl-lap.dense .tl-lap-c:not(.bad, .best) .tl-lap-s { display: none; }
+.tl-lap-c.bad { background: var(--tl-sheen), var(--tl-bad); }
+.tl-lap-c.bad .tl-lap-s { opacity: 0.45; filter: grayscale(1); }
+.tl-lap.styled .tl-lap-c { background: none; border-color: transparent; }
+.tl-lap-face { position: absolute; inset: 0; overflow: hidden; border-radius: 5px; pointer-events: none; }
+.tl-lap-face > .tl-c { position: absolute; left: 0; top: 0; width: 7.6rem; height: 10.64rem; margin: 0; transform: scale(0.25); transform-origin: 0 0; box-shadow: none; }
+.tl-lap.styled .tl-lap-c.bad::after { content: ""; position: absolute; inset: 0; border-radius: 5px; background: color-mix(in srgb, var(--red) 52%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--red); }
+/* uitdelen: elke kaart vliegt in de waaier; een goede landt met een groene gloed, een fout schudt even */
+.tl-lap-c.tl-wait { visibility: hidden; }
+.tl-lap-c.tl-deal { animation: tl-deal 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.tl-lap-c.tl-deal:not(.bad) { animation: tl-deal 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both, tl-lapok 0.8s ease-out 0.15s both; }
+.tl-lap-c.tl-deal.bad { animation: tl-deal 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2) both, tl-lapbad 0.35s ease-in-out 0.28s both; }
+@keyframes tl-deal { 0% { opacity: 0; transform: translate(-1.4rem, -1.6rem) rotate(calc(var(--r) - 28deg)) scale(0.7); } 100% { opacity: 1; transform: rotate(var(--r)); } }
+@keyframes tl-lapbad { 25%, 75% { transform: rotate(var(--r)) translateX(-2px); } 50% { transform: rotate(var(--r)) translateX(3px); } }
+@keyframes tl-lapok { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 80%, transparent); } 40% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 45%, transparent); }
+  100% { box-shadow: -2px 1px 5px -2px rgba(0, 0, 0, 0.55); } }
+/* je mooiste kaart komt boven op de waaier, goud, met een ✨; de bijna-goede fout een 😬 */
+.tl-lap-c.best, .tl-lap-c.near { z-index: 3; }
+.tl-lap-c.best { border-color: var(--achv-gold); box-shadow: 0 0 0 1.5px var(--achv-gold), 0 0 10px 1px color-mix(in srgb, var(--achv-gold) 55%, transparent); }
+.tl-lap-c.best.tl-shine { animation: tl-bestin 1.1s ease-out both; }
+@keyframes tl-bestin { 0% { box-shadow: 0 0 0 0 var(--achv-gold); transform: rotate(var(--r)); }
+  25% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--achv-gold) 45%, transparent), 0 0 18px 4px color-mix(in srgb, var(--achv-gold) 60%, transparent); transform: rotate(var(--r)) translateY(-0.45rem) scale(1.18); }
+  100% { box-shadow: 0 0 0 1.5px var(--achv-gold), 0 0 10px 1px color-mix(in srgb, var(--achv-gold) 55%, transparent); transform: rotate(var(--r)); } }
+.tl-lap-mark { position: absolute; left: 50%; bottom: calc(100% + 0.1rem + var(--lv, 0) * 1.2rem); z-index: 2; font-size: 1rem; font-style: normal; line-height: 1;
+  transform: translateX(-50%); pointer-events: none; }
+.tl-lap-mark.tl-in { animation: tl-markin 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.6) both; }
+.tl-lap-mark.star.tl-in { animation: tl-markin 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.6) both, tl-twinkle 2.4s ease-in-out 0.8s infinite; }
+@keyframes tl-markin { 0% { opacity: 0; transform: translate(-50%, 0.6rem) scale(0.2); } 100% { opacity: 1; transform: translateX(-50%); } }
+@keyframes tl-twinkle { 0%, 100% { transform: translateX(-50%) scale(1) rotate(0); } 50% { transform: translateX(-50%) scale(1.18) rotate(12deg); } }
+/* wie je inhaalt: zijn flair (of letter) springt boven de kaart waarmee je hem voorbij gaat; 🏆 waar je je record breekt */
+.tl-lap-mark.pass { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
+.tl-lap-mark.pass img { width: 1rem; height: 1rem; vertical-align: top; }
+.tl-lap-mark.ini { display: grid; place-items: center; width: 1.1rem; height: 1.1rem; border-radius: 50%; font-size: 0.62rem; font-weight: 800;
+  color: var(--fg); background: var(--card-soft); box-shadow: inset 0 0 0 1px var(--border); filter: none; }
+.tl-lap-mark.pass.tl-in { animation: tl-passin 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.6) both; }
+@keyframes tl-passin { 0% { opacity: 0; transform: translate(-50%, 0.8rem) scale(0.2) rotate(-25deg); }
+  60% { opacity: 1; transform: translate(-50%, -0.2rem) scale(1.25) rotate(8deg); } 100% { transform: translateX(-50%); } }
+/* de treden die je voorbij ging: een stip in hun kleur onder de kaart op 3, 5, 10, 15, 20 en 30 */
+.tl-lap-tier { --st: var(--flame); position: absolute; left: 50%; top: calc(100% + 0.28rem); width: 0.42rem; height: 0.42rem; margin-left: -0.21rem; border-radius: 50%;
+  background: var(--st); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--st) 60%, transparent); }
+.tl-lap-tier[data-t="1"] { --st: var(--achv-bronze); }
+.tl-lap-tier[data-t="2"] { --st: var(--achv-silver); }
+.tl-lap-tier[data-t="3"] { --st: var(--achv-gold); }
+.tl-lap-tier[data-t="4"] { --st: var(--achv-plat); }
+.tl-lap-tier[data-t="5"] { --st: var(--achv-diamond); }
+.tl-lap-tier[data-t="6"] { --st: var(--achv-obsidian); }
+.tl-lap-tier.tl-in { animation: tl-pin 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.6) both; }
+/* swipen: de kaart onder je vinger komt omhoog (vanaf zijn onderkant, zodat hij niet wegschiet) met zijn jaartal erop */
+.tl-lap-c.tl-lift { z-index: 8; transform: rotate(var(--r)) translateY(-0.35rem) scale(1.6); transform-origin: 50% 100%; box-shadow: 0 8px 16px -6px rgba(0, 0, 0, 0.6);
+  transition: transform 0.12s ease-out; animation: none; }
+.tl-lap-c.tl-lift.best { box-shadow: 0 0 0 1.5px var(--achv-gold), 0 8px 16px -6px rgba(0, 0, 0, 0.6); }
+.tl-lap-yr { position: absolute; left: var(--x, 50%); bottom: 1.35rem; z-index: 9;   /* op het onderste deel van de opgetilde kaart: niets erboven verdwijnt */
+  padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.95rem;
+  font-weight: 800; line-height: 1.2; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--fg); background: var(--card); box-shadow: var(--shadow-pop), inset 0 0 0 1px var(--border);
+  transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity 0.15s ease-out; }
+.tl-lap-yr.on { opacity: 1; }
+.tl-lap-yr.bad { color: var(--red-text); }
+.tl-lap-yr small { margin-left: 0.2rem; font-size: 0.66rem; font-weight: 700; color: var(--muted); }
+/* op tafel: de kaart die je in de waaier aantikte licht even op */
+.tl-c.tl-hit { animation: tl-hit 1.8s ease-out both; }
+@keyframes tl-hit { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 75%, transparent); } 25%, 55% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); }
+  100% { box-shadow: 0 6px 14px -9px rgba(0, 0, 0, 0.55); } }
+@media (prefers-reduced-motion: reduce) {
+  .tl-end-n, .tl-end-fl, .tl-end-rec, .tl-lap-c, .tl-lap-mark, .tl-lap-tier { animation: none !important; }
+  .tl-lap-c.tl-lift { transition: none; }
+  .tl-c.tl-hit { animation: none; outline: 2px solid var(--accent); outline-offset: 2px; }
+}
 `;
 
-  window.JaardleTimeline = { T, fits, rightIdx, shareText, endBand, SUIT, CSS, open, setLang, tierOf, isStep, bubOf, bubN, chaseMarks, chaseNext,
+  window.JaardleTimeline = { T, fits, rightIdx, shareText, endBand, SUIT, CSS, open, setLang, tierOf, isStep, bubOf, bubN, chaseMarks, chaseNext, lapPlan,
     dayReplay, dayShareText, isDayMarks, swapTexts,
     ready: () => !!G,   // er ligt al een potje: de deur schuift er meteen heen, zonder laadscherm (game.js worldGo)
     restyle: () => { if (root && G) draw({}); },   // 🃏 db/240: een andere kaartstijl gekozen (game.js setCardStyle)
@@ -964,18 +1097,182 @@ body[data-tlhome] #mode-tabs { display: flex; }
     return `<div class="tl-tablewrap"><div class="tl-ends"><span>← ${esc(L.earlier)}</span><span>${esc(L.later)} →</span></div>` +
       `<div class="tl-row${s.phase !== "idle" ? " tl-busy" : ""}"><div class="tl-strip">` + line.map((c, i) => slot(i) + cardHtml(c, o)).join("") + slot(line.length) + `</div></div></div>`;
   }
-  // het eindscherm: getal (in de kleur van zijn trede) | wat het was, daaronder het bord, dan Deel en Nog een keer. Zolang de server je
-  // run natelt (recWait) staan de recordregel en de plek van het bord al klaar, zodat er niets verspringt.
+  // het eindscherm: getal (in de kleur van zijn trede) | wat het was, daaronder de ereronde (de waaier, G.lap.el: één element dat draw() terugzet),
+  // het bord, dan Deel en Nog een keer. Zolang de server je run natelt (recWait) staan de recordregel en de plek van het bord al klaar, zodat er
+  // niets verspringt. Tijdens de ereronde telt het getal op (lap.n) en wachten de recordregel en het vlammetje op hun moment.
   const endHtml = (s) => {
     if (s.daily) return dayEndHtml(s);
-    const st = tierOf(s.n);
-    const rec = s.recWait ? `<span class="tl-end-rec wait" aria-hidden="true">·</span>`
-      : s.rec ? `<span class="tl-end-rec">${esc(L.record)}</span>` : `<span class="tl-end-rec old">${esc(L.yourRec(s.prevRec))}</span>`;
-    return `<div class="tl-end" aria-live="polite">${s.deckDone ? `<span class="tl-end-l tl-end-all">${esc(L.deckDone)}</span>` : ""}` +
-      `<div class="tl-end-top"><span class="tl-end-n"${st ? ` data-t="${st}"` : ""}>${s.n}</span><span><span class="tl-end-l">${esc(L.placed(s.n))}</span>${rec}</span></div>` +
+    const lap = s.lap, on = !!(lap && lap.on), n = on ? lap.n : s.n, st = tierOf(n), tb = tierOf(s.best || 0);
+    const fire = `<img src="/emoji/fire.webp" alt="">`;   // je langste reeks: het pilletje uit de balk (de vlam = .flm sN uit style.css)
+    const fl = lap && (s.best || 0) >= 2 ? `<span class="tl-streak tl-end-fl${on && !lap.flShown ? " tl-hide" : ""}" data-t="${tb}" aria-label="${esc(L.streak(s.best))}">` +
+      `${tb ? `<span class="flm s${tb}">${fire}</span>` : fire}${s.best}</span>` : "";
+    return `<div class="tl-end${lap ? " tl-lapend" : ""}" aria-live="${on ? "off" : "polite"}">${s.deckDone ? `<span class="tl-end-l tl-end-all">${esc(L.deckDone)}</span>` : ""}` +
+      `<div class="tl-end-top"><span class="tl-end-nw"><span class="tl-end-n"${st ? ` data-t="${st}"` : ""}${lap ? ` style="min-width:${String(s.n).length}ch"` : ""}>${n}</span>${fl}</span>` +
+      `<span><span class="tl-end-l">${esc(L.placed(s.n))}</span>${recHtml(s, false)}</span></div>` +
       boardHtml(s) +
       `<div class="tl-end-acts"><button type="button" class="tl-share">${SHARE_SVG}<span>${esc(L.share)}</span></button><button type="button" class="tl-again">${esc(L.again)}</button></div></div>`;
   };
+  // de regel onder "kaarten goed gelegd": 🏆 Nieuw record!, of je beste van deze week (geen record, wel hoger dan je beste van vóór deze run),
+  // of je record. Ging de ereronde al over je record heen terwijl de server nog natelt, dan geldt je record op dit toestel tot hij antwoordt.
+  const wkBest = () => L.chSelf.charAt(0).toUpperCase() + L.chSelf.slice(1);
+  function recHtml(s, anim) {
+    const lap = s.lap, hide = !!(lap && lap.on && !lap.recShown), guess = s.recWait && lap && lap.recShown;
+    const cls = (x) => `tl-end-rec${x}${hide ? " tl-hide" : anim ? " tl-in" : ""}`;
+    if (s.recWait && !guess) return `<span class="tl-end-rec wait" aria-hidden="true">·</span>`;
+    if (s.rec || (guess && s.n > s.prevRec)) return `<span class="${cls("")}">${esc(L.record)}</span>`;
+    if (!s.recWait && s.prevWk >= 1 && s.n > s.prevWk) return `<span class="${cls(" wk")}">${esc(wkBest())}</span>`;
+    return `<span class="${cls(" old")}">${esc(L.yourRec(s.prevRec))}</span>`;
+  }
+
+  // ── 🎖️ de ereronde (lapPlan): de waaier als één element, het uitdelen met optellen, en swipen ──
+  function lapCardHtml(x, on) {
+    const c = x.c, mk = (m) => {
+      const st = ` style="--lv:${m.lv}"`, hid = on ? " tl-hide" : "";
+      if (m.kind === "star") return `<i class="tl-lap-mark star${hid}" aria-hidden="true"${st}>✨</i>`;
+      if (m.kind === "near") return `<i class="tl-lap-mark near${hid}" aria-hidden="true"${st}>😬</i>`;
+      if (m.kind === "rec") return `<i class="tl-lap-mark pass rec${hid}" aria-hidden="true"${st}>🏆</i>`;
+      const f = m.m.flair ? flairGlyph(m.m.flair) : "", ch = [...(m.m.name || "?")][0] || "?";
+      return f ? `<i class="tl-lap-mark pass${hid}" aria-hidden="true"${st}>${f}</i>` : `<i class="tl-lap-mark pass ini${hid}" aria-hidden="true"${st}>${esc(ch.toUpperCase())}</i>`;
+    };
+    const face = LVC ? `<span class="tl-lap-face" aria-hidden="true"><span class="tl-c tl-ill${x.bad ? " tl-bad" : ""}"${CX.attrs(cardSeed(c), c.c, LVC)}>` +
+      `<span class="tl-y">${yHtml(c.y)}</span><span class="tl-t">${CX.text(c.t, LVC)}</span></span></span>` : `<span class="tl-lap-s" aria-hidden="true">${suit(c.c)}</span>`;
+    const best = x.best ? (on ? " data-best" : "") : "";
+    return `<button type="button" class="tl-lap-c${x.bad ? " bad" : ""}${x.best && !on ? " best" : ""}${x.marks.some((m) => m.kind === "near") ? " near" : ""}${on ? " tl-wait" : ""}"` +
+      `${best}${x.ok ? " data-ok" : ""} data-k="${c.k}" data-y="${c.y}" style="--f:${x.f.toFixed(4)};--r:${x.r.toFixed(2)}deg" aria-label="${esc(yTxt(c.y))}">` +
+      face + x.marks.map(mk).join("") + (x.tier ? `<i class="tl-lap-tier${on ? " tl-hide" : ""}" data-t="${x.tier}" aria-hidden="true"></i>` : "") + `</button>`;
+  }
+  // final = meteen de eindstand (minder beweging, een andere kaartstijl na afloop)
+  function lapBuild(g, final) {
+    const on = !final && !reduced();
+    const p = lapPlan(g.line, { marks: g.chase || [], rec: g.prevRec, best: g.tight ? g.tight.k : null });
+    const el = document.createElement("div");
+    el.className = `tl-lap${p.dense ? " dense" : ""}${LVC ? " styled" : ""}`;
+    el.style.setProperty("--mk", String(p.top + 1));
+    el.style.setProperty("--n", String(p.cards.length));
+    el.innerHTML = p.cards.map((x) => lapCardHtml(x, on)).join("") + `<span class="tl-lap-yr" aria-hidden="true"></span>`;
+    return { el, lv: LVC, n: on ? 0 : g.n, on, recShown: !on, flShown: !on, recPlayed: false, climb: false, t: [] };
+  }
+  const lapShow = (el, anim) => { if (!el) return; el.classList.remove("tl-hide"); if (anim) el.classList.add("tl-in"); };
+  const lapBump = (el, cls) => { el.classList.remove("tl-tick", "tl-up"); void el.offsetWidth; el.classList.add(cls); };
+  // de vonken en de ring van de reeks (.tl-fxl, in het scherm), vanuit het getal; big = je record (gouden sterren, twee ringen)
+  function lapBurst(el, t, big) {
+    if (!el || !t || reduced()) return;
+    const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2, R = Math.random, N = big ? 18 : 10;
+    let html = `<i class="tl-ring" style="left:${cx.toFixed(0)}px;top:${cy.toFixed(0)}px;--dl:0s"></i>` +
+      (big ? `<i class="tl-ring" style="left:${cx.toFixed(0)}px;top:${cy.toFixed(0)}px;--dl:0.14s"></i>` : "");
+    for (let i = 0; i < N; i++) {
+      const a = (i * 360) / N + R() * 20 - 10, d = (big ? 56 : 38) + R() * (big ? 34 : 18), sz = (big ? 7 : 6) + R() * 5, star = big && i % 2;
+      html += `<i class="tl-spk${star ? " st" : ""}" style="left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;--a:${a.toFixed(0)}deg;--d:${d.toFixed(0)}px;` +
+        `--g:${(8 + R() * 16).toFixed(0)}px;--s:${(star ? sz * 1.4 : sz).toFixed(1)}px;--du:${(0.8 + R() * 0.5).toFixed(2)}s;--dl:${(R() * 0.08).toFixed(2)}s"></i>`;
+    }
+    const lay = document.createElement("div");
+    lay.className = "tl-fxl"; lay.dataset.t = t; lay.setAttribute("aria-hidden", "true");
+    lay.innerHTML = html;
+    document.body.appendChild(lay);
+    setTimeout(() => lay.remove(), 1800);
+  }
+  // uitdelen: kaart voor kaart (altijd ±1,8 s; bij 50 kaarten een snelle zwaai). Elke goede telt mee; bij een trede springt de kleur, over je
+  // record heen komt de 🏆 (en je beste van de week, als de server die al gaf); wie je inhaalt springt boven zijn kaart. Daarna ✨, 😬, het
+  // vlammetje, en je rij in het bord schuift omhoog.
+  function lapRun(g) {
+    const lap = g.lap;
+    if (!lap || !lap.on) return;
+    const at = (ms, f) => { lap.t.push(setTimeout(() => { if (G === g && lap.on) f(); }, ms)); };
+    const tiles = [...lap.el.querySelectorAll(".tl-lap-c")], dt = Math.max(26, Math.min(115, 1750 / Math.max(1, tiles.length))), t0 = 420;
+    let cnt = 0;
+    tiles.forEach((el, i) => at(t0 + i * dt, () => {
+      el.classList.remove("tl-wait"); el.classList.add("tl-deal");
+      lapShow(el.querySelector(".tl-lap-tier"), true);
+      const pass = [...el.querySelectorAll(".tl-lap-mark.pass")];
+      if (pass.length) at(110, () => { pass.forEach((m) => lapShow(m, true)); play("pass"); });
+      if (!el.hasAttribute("data-ok")) return;
+      cnt++; lap.n = cnt;
+      const nEl = root.querySelector(".tl-end-n"), t = tierOf(cnt);
+      if (nEl) {
+        nEl.textContent = cnt;
+        if (t !== tierOf(cnt - 1)) { nEl.dataset.t = t; lapBump(nEl, "tl-up"); lapBurst(nEl, t, false); play("streak", t); }
+        else lapBump(nEl, "tl-tick");
+      }
+      if (lap.recShown) return;
+      if (g.prevRec >= 1 && g.n > g.prevRec && cnt === g.prevRec + 1) {
+        lap.recShown = true; lap.recPlayed = true;
+        lapRec(g, true);
+        lapBurst(nEl, 3, true);
+        setTimeout(() => play("record"), 120);
+      } else if (!g.rec && !g.recWait && g.prevWk >= 1 && g.n > g.prevWk && cnt === g.prevWk + 1) {
+        lap.recShown = true;
+        lapRec(g, true);
+        setTimeout(() => play("pass"), 90);
+      }
+    }));
+    at(t0 + tiles.length * dt + 220, () => lapEnd(g, false));
+  }
+  const lapRec = (g, anim) => { const r = root && root.querySelector(".tl-end-rec"); if (r) r.outerHTML = recHtml(g, anim); };
+  // klaar (skip = een tik tijdens het uitdelen: meteen de eindstand, zonder animaties)
+  function lapEnd(g, skip) {
+    const lap = g.lap;
+    if (!lap) return;
+    lap.t.forEach(clearTimeout); lap.t = [];
+    if (!lap.on) return;
+    lap.on = false; lap.n = g.n;
+    const fresh = !lap.recShown;
+    lap.recShown = true; lap.flShown = true;
+    lap.el.querySelectorAll(".tl-lap-c").forEach((c) => c.classList.remove("tl-wait", "tl-deal"));
+    lap.el.querySelectorAll(".tl-lap-mark.pass, .tl-lap-tier").forEach((m) => lapShow(m, false));
+    const best = lap.el.querySelector("[data-best]");
+    if (skip) {
+      if (best) best.classList.add("best");
+      lap.el.querySelectorAll(".tl-lap-mark").forEach((m) => lapShow(m, false));
+      draw({});
+    } else {
+      if (best) best.classList.add("best", "tl-shine");
+      lap.el.querySelectorAll(".tl-lap-mark.star").forEach((m) => lapShow(m, true));
+      setTimeout(() => { if (G === g) lap.el.querySelectorAll(".tl-lap-mark.near").forEach((m) => lapShow(m, true)); }, 450);
+      const nEl = root.querySelector(".tl-end-n"), t = tierOf(g.n);
+      if (nEl) { nEl.textContent = g.n; if (t) nEl.dataset.t = t; }
+      if (fresh) lapRec(g, true);
+      lapShow(root.querySelector(".tl-end-fl"), true);
+      root.querySelector(".tl-end")?.setAttribute("aria-live", "polite");
+      setTimeout(() => { if (G === g && best) best.classList.remove("tl-shine"); }, 1200);
+    }
+    if (g.rec && !lap.recPlayed) { lap.recPlayed = true; play("record"); }
+    if (lap.climb) { lap.climb = false; climb(); }
+  }
+  // swipen over de waaier: de kaart onder je vinger (of de muis) komt omhoog met zijn jaartal erop; een tik = die kaart op tafel
+  function lapIdx(lap, x) {
+    const cs = lap.querySelectorAll(".tl-lap-c"), r = lap.getBoundingClientRect(), cw = cs[0] ? cs[0].offsetWidth : 30;
+    const f = (x - r.left - cw / 2) / Math.max(1, r.width - cw);
+    return Math.max(0, Math.min(cs.length - 1, Math.round(f * (cs.length - 1))));
+  }
+  function lapLift(lap, i, buzz) {
+    const cs = lap.querySelectorAll(".tl-lap-c"), c = cs[i], yr = lap.querySelector(".tl-lap-yr");
+    if (!c || c.classList.contains("tl-lift")) return;
+    clearTimeout(lap._drop);
+    lap.querySelectorAll(".tl-lap-c.tl-lift").forEach((x) => x.classList.remove("tl-lift"));
+    c.classList.remove("tl-deal", "tl-shine");
+    c.classList.add("tl-lift");
+    if (yr) {
+      yr.innerHTML = yHtml(+c.dataset.y);
+      yr.classList.toggle("bad", c.classList.contains("bad"));
+      yr.style.setProperty("--x", c.offsetLeft + c.offsetWidth / 2 + "px");
+      yr.classList.add("on");
+    }
+    if (buzz && navigator.vibrate) try { navigator.vibrate(6); } catch (e) {}
+  }
+  function lapDrop(lap, ms) {
+    clearTimeout(lap._drop);
+    lap._drop = setTimeout(() => {
+      lap.querySelectorAll(".tl-lap-c.tl-lift").forEach((x) => x.classList.remove("tl-lift"));
+      lap.querySelector(".tl-lap-yr")?.classList.remove("on");
+    }, ms);
+  }
+  function lapJump(k) {
+    const el = root.querySelector(`.tl-row .tl-c[data-k="${k}"]`);
+    if (!el) return;
+    ensureVisible(k);
+    el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduced() ? "auto" : "smooth" });
+    el.classList.remove("tl-hit"); void el.offsetWidth; el.classList.add("tl-hit");
+  }
   // 📅 klaar met de daily: 5/7 met je rijtje ernaast, je streak (één voor beide dailies, game.js telt hem), het bord van vandaag (ieders
   // rijtje), dan Deel en 🎲 Nieuw spel (naar een vrije run, zoals het schuifje)
   const dayEndHtml = (s) => `<div class="tl-end" aria-live="polite"><div class="tl-end-top"><span class="tl-end-n${s.n === 7 ? " tl-perfect" : ""}">${s.n}<small>/7</small></span>` +
@@ -1027,6 +1324,7 @@ body[data-tlhome] #mode-tabs { display: flex; }
   }
   // jij stijgt: je rij begint op je oude plek en schuift omhoog; wie je inhaalt zakt één rij
   function climb() {
+    root.querySelectorAll(".tl-tb .lb-row").forEach((r) => { r.style.transform = ""; });   // 🎖️ climbHold zette ze op hun oude plek; nu neemt de animatie het over
     const me = root.querySelector(".tl-tb .lb-row.tl-up");
     if (!me || reduced()) return;
     const rows = [...root.querySelectorAll(".tl-tb .lb-row")], i = rows.indexOf(me), h = me.offsetHeight + 3;
@@ -1037,6 +1335,16 @@ body[data-tlhome] #mode-tabs { display: flex; }
       passed.forEach((r) => r.animate([{ transform: `translateY(${-h}px)` }, { transform: "none" }], opt));
     } catch (e) {}
   }
+  // 🎖️ het bord kwam binnen tijdens de ereronde: je rij (en wie je inhaalde) alvast op de plek van vóór deze run, tot climb() ze laat schuiven
+  function climbHold() {
+    const me = root.querySelector(".tl-tb .lb-row.tl-up");
+    if (!me || reduced()) return;
+    const rows = [...root.querySelectorAll(".tl-tb .lb-row")], i = rows.indexOf(me), h = me.offsetHeight + 3;
+    const passed = rows.slice(i + 1, i + 1 + (+me.dataset.d || 0));
+    me.style.transform = `translateY(${h * passed.length}px)`;
+    passed.forEach((r) => { r.style.transform = `translateY(${-h}px)`; });
+  }
+
   const gameHtml = (s, o = {}) => `<div class="tl-game${LVC ? " tl-ill-on" : ""}${SH ? " tl-pre" : ""}"${o.el ? ` style="--el:${Math.round(o.el)}ms"` : ""}>${hudHtml(s, o)}${s.done ? endHtml(s) : handHtml(s, o)}${tableHtml(s, o)}</div>`;
   // 🃏 db/240: de kaartstijl die je in de kluis koos (H.cards: off/book/dragons/black, alleen ingelogd en verdiend). Het tekenen zit in /timeline-ill.js
   // (CX, lui via H.cardsFx): zolang dat laadt gewone kaarten, daarna één nieuwe draw. LVC = de tekenstand van deze draw (0 = gewoon).
@@ -1063,7 +1371,8 @@ body[data-tlhome] #mode-tabs { display: flex; }
     const pile = deck.cards.slice(), fi = pile.findIndex((c) => c.y > 1000 && c.y < 1950);   // een begin uit het midden: aan beide kanten ruimte
     const first = pile.splice(fi >= 0 ? fi : 0, 1)[0];
     return { pile, line: [first], cur: pile.shift(), lives: 3, n: 0, streak: 0, marks: [], done: false, deckDone: false, phase: "idle", rec: false, prevRec: REC,
-      deckId: deck.id, moves: [], fx: null, recWait: false, board: null, prevWk: null, chase: null, pass: null, wall: deck.wall || Date.now(), seen: false };
+      deckId: deck.id, moves: [], fx: null, recWait: false, board: null, prevWk: null, chase: null, pass: null, wall: deck.wall || Date.now(), seen: false,
+      best: 0, tight: null, lap: null };   // 🎖️ voor de ereronde: je langste reeks en het krapste gat dat je goed vulde
   }
   // 📅 een kaart van de daily leggen zonder animatie (een gespeelde of half gespeelde daily opnieuw opbouwen): goed in gat i, fout waar hij hoort
   function dayPlace(g, i, ok) {
@@ -1119,8 +1428,12 @@ body[data-tlhome] #mode-tabs { display: flex; }
     const html = G ? gameHtml(G, o) : SH && !o.error ? gameHtml(SHELL(), {}) : msgHtml(o.error ? L.error : L.loading, !!o.error);
     if (game) game.outerHTML = html; else root.insertAdjacentHTML("beforeend", html);
     fitHand();
+    if (G && G.done && G.lap) {   // 🎖️ de waaier terug onder je getal (één element: het uitdelen loopt door); een andere kaartstijl = opnieuw, in de eindstand
+      if (G.lap.lv !== LVC && !G.lap.on) G.lap = { ...lapBuild(G, true), recPlayed: G.lap.recPlayed };
+      root.querySelector(".tl-end-top")?.after(G.lap.el);
+    }
     if (LVC) CX.paint(root, keep);
-    if (G && G.done && G.achvBox && !G.achvBox.isConnected) root.querySelector(".tl-end-top")?.after(G.achvBox);
+    if (G && G.done && G.achvBox && !G.achvBox.isConnected) (root.querySelector(".tl-lap") || root.querySelector(".tl-end-top"))?.after(G.achvBox);
     if (G && G.done && G.play) placePlay(G);
     const row = root.querySelector(".tl-row");
     if (row) row.scrollLeft = left;
@@ -1273,7 +1586,7 @@ body[data-tlhome] #mode-tabs { display: flex; }
       const box = document.createElement("div");
       box.className = "tl-achv";
       g.achvBox = box;
-      root.querySelector(".tl-end-top")?.after(box);
+      (root.querySelector(".tl-lap") || root.querySelector(".tl-end-top"))?.after(box);
       H.tlAchv(box).catch(() => {});
     }
     if (g.board && !quiet) gc("timeline-daily-board-" + (g.board.team ? "team" : "bots"), "Timeline: daily board (" + (g.board.team ? "team" : "bots") + ")");
@@ -1493,7 +1806,8 @@ body[data-tlhome] #mode-tabs { display: flex; }
     G.marks.push(ok);
     G.moves.push(i);   // db/233: de server telt je run na uit deze zetten
     if (ok) {
-      G.n++; G.streak++;
+      G.n++; G.streak++; G.best = Math.max(G.best || 0, G.streak);
+      { const a = G.line[i - 1], b = G.line[i + 1]; if (a && b && (!G.tight || b.y - a.y < G.tight.g)) G.tight = { g: b.y - a.y, k: c.k }; }   // 🎖️ ✨ in de ereronde
       if (G.chase) {   // db/238: ingehaald? Het oude chipje schiet weg, het nieuwe komt eronder vandaan; het toontje na dat van de kaart
         const was = chaseNext(G.chase, G.n - 1), now = chaseNext(G.chase, G.n);
         if (chaseKey(was) !== chaseKey(now)) {
@@ -1520,10 +1834,11 @@ body[data-tlhome] #mode-tabs { display: flex; }
       draw({ reveal: c.k, breakIdx: bi, float: { k: c.k, cls: "bad", text: j < i ? L.goesEarlier : L.goesLater }, show: c.k, pip: G.daily ? G.marks.length - 1 : -1 });
       play("bam");
       await wait(1050);
-      // de kaart schuift naar waar hij hoort
+      // de kaart schuift naar waar hij hoort. 🎖️ Hoe ver ernaast: van het jaar tot de buur aan die kant van het gat (≤ 5 jaar = 😬 in de ereronde)
       const before = root.querySelector(`.tl-c[data-k="${c.k}"]`).getBoundingClientRect();
+      const miss = j < i ? G.line[i - 1].y - c.y : c.y - G.line[i + 1].y;
       G.line.splice(i, 1);
-      G.line.splice(j, 0, { ...c, ok: false });
+      G.line.splice(j, 0, { ...c, ok: false, near: miss <= 5 });
       draw({ breakIdx: bi, show: c.k });
       const el = root.querySelector(`.tl-c[data-k="${c.k}"]`), after = el.getBoundingClientRect();
       if (!reduced()) {
@@ -1557,10 +1872,12 @@ body[data-tlhome] #mode-tabs { display: flex; }
       const live = isLive(G);
       G.recWait = live;
       if (!live) { G.rec = G.n > REC; if (G.rec) { REC = G.n; ls(REC_KEY, REC); } }
+      G.lap = lapBuild(G);   // 🎖️ de ereronde: de waaier staat klaar (met minder beweging meteen in de eindstand)
       draw({});
       const row = root.querySelector(".tl-row");
       if (row) row.scrollLeft = 0;
-      if (!live && G.rec) play("record");
+      if (G.lap.on) lapRun(G);
+      else if (!live && G.rec) play("record");
       if (live) finishRun(G);
       gc("timeline-end-" + endBand(G.n), `Timeline: ended with ${endBand(G.n)} correct`);
       if (G.deckDone) gc("timeline-deck-op", "Timeline: placed the whole deck");
@@ -1592,14 +1909,19 @@ body[data-tlhome] #mode-tabs { display: flex; }
     keepBoard(g.board, performance.now());
     if (GF && GF !== g && !GF.done && g.board) GF.chase = chaseFor();   // al een nieuwe run: die jaagt voortaan op het verse bord (nooit de daily)
     if (G !== g) return;   // al een nieuw potje
-    draw({ climb: true });
-    if (g.rec) play("record");
+    // 🎖️ tijdens de ereronde: je rij in het bord blijft op zijn oude plek tot de waaier klaar is (lapEnd → climb); het record-geluid komt op
+    // het moment dat het getal eroverheen telt. Wist de server van een hoger record (ander toestel), dan geen 🏆 in de waaier.
+    const lap = g.lap;
+    if (lap && !g.rec) lap.el.querySelectorAll(".tl-lap-mark.rec").forEach((x) => x.remove());
+    if (lap && lap.on) { draw({}); lap.climb = true; climbHold(); }
+    else draw({ climb: true });
+    if (g.rec && !(lap && (lap.on || lap.recPlayed))) { if (lap) lap.recPlayed = true; play("record"); }
     // 🃏 db/240: Kroniekschrijver telt je goede kaarten; een nieuwe trede = het kaartje onder je getal (en op platina de pop-up met de kaartstijlen)
     if (res && H.tlAchv && H.user && H.user()) {
       const box = document.createElement("div");   // eerst op het scherm (leeg), dan vult game.js hem; een volgende draw zet hem terug (draw)
       box.className = "tl-achv";
       g.achvBox = box;
-      root.querySelector(".tl-end-top")?.after(box);
+      (root.querySelector(".tl-lap") || root.querySelector(".tl-end-top"))?.after(box);
       H.tlAchv(box).catch(() => {});
     }
     if (g.board) gc("timeline-board-" + (g.board.team ? "team" : "bots"), "Timeline: board on the end screen (" + (g.board.team ? "team" : "bots") + ")");
@@ -1780,8 +2102,50 @@ body[data-tlhome] #mode-tabs { display: flex; }
     root.addEventListener("pointerup", endPan);
     root.addEventListener("pointercancel", endPan);
     root.addEventListener("click", (e) => { if (panClick) { panClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    // 🎖️ swipen over de waaier van de ereronde: de kaart onder je vinger komt omhoog met zijn jaartal (een vinger: pas na 6 px opzij, zodat
+    // omhoog/omlaag de pagina blijft scrollen; touch-action: pan-y). Een muis tilt al op door erover te zweven. Loslaten = even blijven staan.
+    let scrub = null;
+    root.addEventListener("pointerdown", (e) => {
+      const lap = e.target.closest(".tl-lap");
+      if (!lap || !G || !G.lap || drag) return;
+      if (G.lap.on) lapEnd(G, true);
+      const cur = root.querySelector(".tl-lap") || lap;   // lapEnd tekende opnieuw: het element blijft hetzelfde
+      scrub = { lap: cur, id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false };
+    });
+    root.addEventListener("pointermove", (e) => {
+      if (scrub && e.pointerId === scrub.id) {
+        if (!scrub.on) {
+          const dx = Math.abs(e.clientX - scrub.x0), dy = Math.abs(e.clientY - scrub.y0);
+          if (dy > 10 && dy > dx) { scrub = null; return; }
+          if (dx < 6) return;
+          scrub.on = true;
+          try { scrub.lap.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        lapLift(scrub.lap, lapIdx(scrub.lap, e.clientX), e.pointerType !== "mouse");
+        return;
+      }
+      if (e.pointerType !== "mouse" || e.buttons || !G || !G.lap || G.lap.on) return;
+      const lap = e.target.closest && e.target.closest(".tl-lap");
+      if (lap) lapLift(lap, lapIdx(lap, e.clientX), false);
+    });
+    const endScrub = (e) => {
+      if (!scrub || e.pointerId !== scrub.id) return;
+      if (scrub.on) lapDrop(scrub.lap, 650);
+      scrub = null;
+    };
+    root.addEventListener("pointerup", endScrub);
+    root.addEventListener("pointercancel", endScrub);
+    root.addEventListener("pointerout", (e) => {
+      if (e.pointerType !== "mouse" || scrub) return;
+      const lap = e.target.closest && e.target.closest(".tl-lap");
+      if (lap && !(e.relatedTarget && lap.contains(e.relatedTarget))) lapDrop(lap, 120);
+    });
     root.addEventListener("click", async (e) => {
       if (SH) { shufSkip(); return; }   // 🃏 een tik tijdens het schudden: meteen gedeeld
+      // 🎖️ een kaart in de waaier = die kaart op tafel; een tik op het eindscherm tijdens het uitdelen = meteen de eindstand
+      const lc = e.target.closest(".tl-lap-c");
+      if (lc && G && G.lap) { if (G.lap.on) lapEnd(G, true); lapJump(lc.dataset.k); return; }
+      if (G && G.lap && G.lap.on && e.target.closest(".tl-end") && !e.target.closest("button, a")) { lapEnd(G, true); return; }
       const s = e.target.closest(".tl-slot");
       if (s) { place(+s.dataset.i); return; }
       if (e.target.closest(".tl-tofree")) { setMode("free"); return; }   // 📅 klaar met de daily: 🎲 Nieuw spel
