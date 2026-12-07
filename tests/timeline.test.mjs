@@ -77,8 +77,8 @@ test("de deeltekst: score, blokjes in speelvolgorde en het adres", () => {
 test("Timeline-pagina — de build schrijft /timeline/ in elke taal: vindbaar, in de sitemap, eigen kop, de deur gaat naar Jaardle", () => {
   const read = (f) => readFileSync(join(ROOT, f), "utf8");
   const pages = { "timeline/index.html": ["en", "/timeline/", "/"], "en/timeline/index.html": ["en", "/timeline/", "/"],
-    "nl/timeline/index.html": ["nl", "/nl/timeline/", "/nl"], "de/timeline/index.html": ["de", "/de/timeline/", "/de"],
-    "es/timeline/index.html": ["es", "/es/timeline/", "/es"], "pt/timeline/index.html": ["pt", "/pt/timeline/", "/pt"] };
+    "nl/timeline/index.html": ["nl", "/nl/timeline/", "/nl/"], "de/timeline/index.html": ["de", "/de/timeline/", "/de/"],
+    "es/timeline/index.html": ["es", "/es/timeline/", "/es/"], "pt/timeline/index.html": ["pt", "/pt/timeline/", "/pt/"] };
   const main = read("nl/index.html");
   for (const [f, [lang, url, home]] of Object.entries(pages)) {
     assert.ok(existsSync(join(ROOT, f)), `${f} bestaat (npm run build)`);

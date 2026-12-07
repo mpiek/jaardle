@@ -477,10 +477,10 @@ const I18N = {
       "2020": "Coronapandemie",
     },
     // SEO/meta — door tools/build-html.mjs in de <head> + het introblok gezet.
-    meta_title: "Jaardle — Wordle met jaartallen: raad het jaar",
+    meta_title: "Raad het jaar — Jaardle, de Wordle met jaartallen",
     meta_share_title: "Jaardle — raad het jaar van historische gebeurtenissen",
     meta_desc: "Jaardle (jaar + Wordle) is een gratis dagelijks jaartal-raadspel in de stijl van Wordle: raad in zes pogingen het jaar van een historische gebeurtenis. Dagelijkse puzzel of vrij spel.",
-    intro_h1: "Jaardle — het dagelijkse jaartal-raadspel",
+    intro_h1: "Jaardle — raad het jaar van een historische gebeurtenis, elke dag",
     intro_html: `Jaardle is een gratis puzzelspel in Wordle-stijl: je krijgt een historische gebeurtenis en raadt in een paar pogingen in welk jaar die plaatsvond. Speel elke dag dezelfde <strong>dagelijkse puzzel</strong> als iedereen, of oneindig <strong>vrij spel</strong>, vergelijk je score met vrienden en bouw je streak op.`,
     help_list: HELP_NL,
     // Uitleg-demo in de ❓-modal (howto*-functies): bijschriften, voorbeeldfeiten en labels.
@@ -841,10 +841,10 @@ const I18N = {
       "2020": "COVID-19 pandemic",
     },
     // SEO/meta — used by tools/build-html.mjs for the <head> + intro block.
-    meta_title: "Jaardle — Wordle for history: guess the year",
+    meta_title: "Guess the Year — Jaardle, the daily history Wordle",
     meta_share_title: "Jaardle — guess the year of historic events",
     meta_desc: "Jaardle is a free daily year-guessing game — a Yeardle for history, in the style of Wordle: guess the year of a historic event in six tries. Daily puzzle or endless free play.",
-    intro_h1: "Jaardle — the daily year-guessing game",
+    intro_h1: "Jaardle — guess the year of a historic event, every day",
     intro_html: `Jaardle is a free Wordle-style puzzle game: you get a historic event and guess the year it happened in a few tries. Play the same <strong>daily puzzle</strong> as everyone else, or endless <strong>free play</strong>, compare your score with friends and build your streak.`,
     help_list: HELP_EN,
     // Uitleg-demo in de ❓-modal (howto*-functies): bijschriften, voorbeeldfeiten en labels.
@@ -1199,10 +1199,10 @@ const I18N = {
       "1969": "Die Mondlandung", "1989": "Fall der Mauer", "2008": "Globale Finanzkrise",
       "2020": "COVID-19-Pandemie",
     },
-    meta_title: "Jaardle — Wordle mit Jahreszahlen: errate das Jahr",
+    meta_title: "Errate das Jahr — Jaardle, das Wordle mit Jahreszahlen",
     meta_share_title: "Jaardle — errate das Jahr historischer Ereignisse",
     meta_desc: "Jaardle ist ein kostenloses tägliches Jahreszahlen-Ratespiel — das Jahrdle der Geschichte, im Stil von Wordle: errate in sechs Versuchen das Jahr eines historischen Ereignisses. Tägliches Rätsel oder endloses freies Spiel.",
-    intro_h1: "Jaardle — das tägliche Jahreszahlen-Ratespiel",
+    intro_h1: "Jaardle — errate jeden Tag das Jahr eines historischen Ereignisses",
     intro_html: `Jaardle ist ein kostenloses Rätselspiel im Wordle-Stil: Du bekommst ein historisches Ereignis und errätst in wenigen Versuchen, in welchem Jahr es stattfand. Spiele jeden Tag dasselbe <strong>tägliche Rätsel</strong> wie alle anderen oder endloses <strong>freies Spiel</strong>, vergleiche deinen Punktestand mit Freunden und baue deine Serie auf.`,
     help_list: HELP_DE,
     // Uitleg-demo in de ❓-modal (howto*-functies): bijschriften, voorbeeldfeiten en labels.
@@ -1562,10 +1562,10 @@ const I18N = {
       "1969": "La llegada a la Luna", "1989": "Caída del Muro de Berlín", "2008": "Crisis financiera mundial",
       "2020": "Pandemia de COVID-19",
     },
-    meta_title: "Jaardle — Wordle de la historia: adivina el año",
+    meta_title: "Adivina el año — Jaardle, el Wordle de la historia",
     meta_share_title: "Jaardle — adivina el año de acontecimientos históricos",
     meta_desc: "Jaardle es un juego diario y gratuito de adivinar años — el Añodle de la historia, al estilo de Wordle: adivina en seis intentos el año de un acontecimiento histórico. Puzle diario o partida libre infinita.",
-    intro_h1: "Jaardle — el juego diario de adivinar años",
+    intro_h1: "Jaardle — adivina el año de un acontecimiento histórico, cada día",
     intro_html: `Jaardle es un juego de puzles gratuito al estilo Wordle: recibes un acontecimiento histórico y adivinas en pocos intentos en qué año ocurrió. Juega cada día el mismo <strong>puzle diario</strong> que todos los demás o disfruta de la <strong>partida libre</strong> infinita, compara tu puntuación con tus amigos y construye tu racha.`,
     help_list: HELP_ES,
     // Uitleg-demo in de ❓-modal (howto*-functies): bijschriften, voorbeeldfeiten en labels.
@@ -1925,10 +1925,10 @@ const I18N = {
       "1969": "A chegada à Lua", "1989": "Queda do Muro de Berlim", "2008": "Crise financeira mundial",
       "2020": "Pandemia de COVID-19",
     },
-    meta_title: "Jaardle — Wordle da história: adivinhe o ano",
+    meta_title: "Adivinhe o ano — Jaardle, o Wordle da história",
     meta_share_title: "Jaardle — adivinhe o ano de acontecimentos históricos",
     meta_desc: "Jaardle é um jogo diário e gratuito de adivinhar anos — o Anodle da história, no estilo de Wordle: adivinhe em seis tentativas o ano de um acontecimento histórico. Quebra-cabeça diário ou jogo livre infinito.",
-    intro_h1: "Jaardle — o jogo diário de adivinhar anos",
+    intro_h1: "Jaardle — adivinhe o ano de um acontecimento histórico, todo dia",
     intro_html: `Jaardle é um jogo de quebra-cabeças gratuito no estilo Wordle: você recebe um acontecimento histórico e adivinha em poucas tentativas em que ano ele aconteceu. Jogue todo dia o mesmo <strong>quebra-cabeça diário</strong> que todo mundo ou aproveite o <strong>jogo livre</strong> infinito, compare sua pontuação com seus amigos e construa sua sequência.`,
     help_list: HELP_PT,
     // Uitleg-demo in de ❓-modal (howto*-functies): bijschriften, voorbeeldfeiten en labels.
@@ -2024,10 +2024,11 @@ function applyLang() {
   if (em && !em.hidden) renderEventsModal();
 }
 
-// Het pad van een pagina in de huidige taal, zoals de build het in de HTML zet ({{href:…}}): "" → "/" of "/nl", "duels" → "/duels/" of "/nl/duels/".
+// Het pad van een pagina in de huidige taal, zoals de build het in de HTML zet ({{href:…}}): "" → "/" of "/nl/", "duels" → "/duels/" of "/nl/duels/".
+// Altijd met slash erachter: /nl zonder slash is bij GitHub Pages een 301 naar /nl/ (7/12/2026).
 function langHref(dir) {
   const p = LANGS[lang]?.path || "";
-  return dir ? "/" + (p ? p + "/" : "") + dir + "/" : "/" + p;
+  return "/" + (p ? p + "/" : "") + (dir ? dir + "/" : "");
 }
 // Een klik die de browser zelf in een nieuw tabblad of venster moet openen (op een echte link): dan niet onderscheppen.
 const newTabClick = (e) => !!(e && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button > 0));
@@ -2056,14 +2057,14 @@ function toggleLangMenu(force) {
 }
 
 // Kies een taal expliciet (uit de dropdown). Houdt de URL in lijn: "/" voor de
-// root-taal, "/en", "/de", … (query zoals ?p=... blijft behouden).
+// root-taal, "/nl/", "/de/", … (query zoals ?p=... blijft behouden).
 function setLang(code) {
   toggleLangMenu(false);
   if (!LANG_CODES.includes(code) || code === lang) return;
   lang = code;
   applyLang();
   const page = { d: "duels", t: "timeline" }[worldNow()] || "";   // de Duels- of Timeline-pagina: /nl/duels/ → /de/duels/
-  try { history.replaceState(null, "", page ? langHref(page) : "/" + LANGS[lang].path + location.search); }
+  try { history.replaceState(null, "", page ? langHref(page) : langHref("") + location.search); }
   catch (e) {}
   if (page === "duels" && window.Duel) window.Duel.openList(duelHost(), { keepTop: true });   // 21/11: 🌐 staat ook op de Duels-pagina
   if (page === "timeline") window.JaardleTimeline?.setLang?.(lang);   // 22/11: en op de Timeline-pagina

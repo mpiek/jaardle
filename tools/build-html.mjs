@@ -53,8 +53,10 @@ const escAttr = (s) => String(s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const urlFor = (path) => BASE_URL + "/" + path; // path "" → "https://jaardle.nl/"
-// De URL van een pagina in een taal: de hoofdpagina zoals altijd ("/", "/nl"), een subpagina met slash erachter ("/duels/", "/nl/duels/").
-const pageUrl = (langPath, dir) => urlFor(dir ? (langPath ? `${langPath}/` : "") + `${dir}/` : langPath);
+// De URL van een pagina in een taal, altijd met slash erachter: "/", "/nl/", "/duels/", "/nl/duels/". 7/12/2026: de hoofdpagina's van
+// de talen waren "/nl" zonder slash, maar GitHub Pages stuurt /nl met een 301 door naar /nl/. Canonical, hreflang en sitemap wezen
+// zo naar een doorstuuradres in plaats van naar de pagina zelf (een gemengd signaal voor Google).
+const pageUrl = (langPath, dir) => urlFor((langPath ? `${langPath}/` : "") + (dir ? `${dir}/` : ""));
 
 function hreflangBlock(LANGS, LANG_CODES, DEFAULT_LANG, dir = "") {
   const lines = LANG_CODES.map(

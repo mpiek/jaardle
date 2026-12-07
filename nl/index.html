@@ -30,9 +30,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://gc.zgo.at 'sha256-RSmbqXpWKV0L5gzX9dv6p8A4qv5PIjEcVZk35ISR4wU=' 'sha256-eRaV2FHVuC6rLgHcAKSdFXf7uu1OJ/mNMSywC2ALaL8=' 'sha256-8BRIjDWKCIo5PaxkrdtUz/o7BF/wLonVncP3hbevHJI=' 'sha256-sW1Y0Y9mm/369mkxwJaQr4OnZMZ12sSIpnOjjWjmVNw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googleusercontent.com https://cdn.discordapp.com https://jaardle.goatcounter.com https://jaardle-events.goatcounter.com; font-src 'self'; connect-src 'self' https://xyvvkxbhkijjwcvpojru.supabase.co wss://xyvvkxbhkijjwcvpojru.supabase.co https://jaardle.goatcounter.com https://jaardle-events.goatcounter.com">
 <!-- Laadroute (vanuit Australië kost elk retour 0,2–0,5 s): verbinding opwarmen, game.js alvast ophalen terwijl de parser bij het
-     synchrone Supabase-script staat, en de dagpuzzel vroeg vragen. /game.js?v=540 = de src van de game.js-tag onderaan (build). -->
+     synchrone Supabase-script staat, en de dagpuzzel vroeg vragen. /game.js?v=541 = de src van de game.js-tag onderaan (build). -->
 <link rel="preconnect" href="https://xyvvkxbhkijjwcvpojru.supabase.co" crossorigin>
-<link rel="preload" as="script" href="/game.js?v=540">
+<link rel="preload" as="script" href="/game.js?v=541">
 <script>
   // Supabase-gegevens: één plek, ook voor de bridge onderaan (publieke sleutel; beveiliging = RLS + SECURITY DEFINER-RPC's).
   window.sbConfig = { url: "https://xyvvkxbhkijjwcvpojru.supabase.co", key: "sb_publishable_eWAfRlKW7HCpZgyaYaxbbg__0DWxFsa" };
@@ -54,18 +54,18 @@
     } catch (e) { /* geen fetch/Intl/localStorage → gewoon het gewone pad */ }
   })();
 </script>
-<title>Jaardle — Wordle met jaartallen: raad het jaar</title>
+<title>Raad het jaar — Jaardle, de Wordle met jaartallen</title>
 <meta name="description" content="Jaardle (jaar + Wordle) is een gratis dagelijks jaartal-raadspel in de stijl van Wordle: raad in zes pogingen het jaar van een historische gebeurtenis. Dagelijkse puzzel of vrij spel.">
-<link rel="canonical" href="https://jaardle.com/nl">
-<link rel="alternate" hreflang="nl" href="https://jaardle.com/nl">
+<link rel="canonical" href="https://jaardle.com/nl/">
+<link rel="alternate" hreflang="nl" href="https://jaardle.com/nl/">
 <link rel="alternate" hreflang="en" href="https://jaardle.com/">
-<link rel="alternate" hreflang="de" href="https://jaardle.com/de">
-<link rel="alternate" hreflang="es" href="https://jaardle.com/es">
-<link rel="alternate" hreflang="pt" href="https://jaardle.com/pt">
+<link rel="alternate" hreflang="de" href="https://jaardle.com/de/">
+<link rel="alternate" hreflang="es" href="https://jaardle.com/es/">
+<link rel="alternate" hreflang="pt" href="https://jaardle.com/pt/">
 <link rel="alternate" hreflang="x-default" href="https://jaardle.com/">
 
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://jaardle.com/nl">
+<meta property="og:url" content="https://jaardle.com/nl/">
 <meta property="og:title" content="Jaardle — raad het jaar van historische gebeurtenissen">
 <meta property="og:description" content="Jaardle (jaar + Wordle) is een gratis dagelijks jaartal-raadspel in de stijl van Wordle: raad in zes pogingen het jaar van een historische gebeurtenis. Dagelijkse puzzel of vrij spel.">
 <meta property="og:locale" content="nl_NL">
@@ -80,13 +80,18 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Jaardle",
-  "url": "https://jaardle.com/nl",
+  "url": "https://jaardle.com/nl/",
   "applicationCategory": "GameApplication",
   "operatingSystem": "Web",
   "inLanguage": "nl-NL",
   "isAccessibleForFree": true,
   "description": "Jaardle (jaar + Wordle) is een gratis dagelijks jaartal-raadspel in de stijl van Wordle: raad in zes pogingen het jaar van een historische gebeurtenis. Dagelijkse puzzel of vrij spel."
 }
+</script>
+<!-- 7/12/2026: de naam van de site voor Google (de grijze regel boven het zoekresultaat). Sinds de titel met "Guess the Year" /
+     "Raad het jaar" begint, staat hier expliciet dat de site Jaardle heet. Google leest dit alleen op jaardle.com/ zelf. -->
+<script type="application/ld+json">
+{ "@context": "https://schema.org", "@type": "WebSite", "name": "Jaardle", "url": "https://jaardle.com/" }
 </script>
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
@@ -186,7 +191,7 @@
 <body>
   <main>
     <header class="site-intro sr-only">
-      <h1 data-i18n="intro_h1">Jaardle — het dagelijkse jaartal-raadspel</h1>
+      <h1 data-i18n="intro_h1">Jaardle — raad het jaar van een historische gebeurtenis, elke dag</h1>
       <p data-i18n-html="intro_html">Jaardle is een gratis puzzelspel in Wordle-stijl: je krijgt een historische gebeurtenis en raadt in een paar pogingen in welk jaar die plaatsvond. Speel elke dag dezelfde <strong>dagelijkse puzzel</strong> als iedereen, of oneindig <strong>vrij spel</strong>, vergelijk je score met vrienden en bouw je streak op.</p>
     </header>
     <nav id="mode-tabs">
@@ -707,7 +712,7 @@
       window.dispatchEvent(new Event("sb-ready"));
     })();
   </script>
-  <script src="/game.js?v=540"></script>
+  <script src="/game.js?v=541"></script>
   <!-- Bezoeken → jaardle, meetpunten (gcCount in game.js) → jaardle-events: zo blijft de herkomstlijst van de hoofdsite schoon. -->
   <script data-goatcounter="https://jaardle.goatcounter.com/count"
           data-goatcounter-events="https://jaardle-events.goatcounter.com/count"
