@@ -90,7 +90,7 @@ SUBSET_OPTS = [
     "--name-IDs=0,13,14",
     "--drop-tables+=DSIG",
 ]
-SCAN = [ROOT / "game.js", ROOT / "index.template.html", ROOT / "ko.js"]   # ko.js: de reacties (😂, 20/11)
+SCAN = [ROOT / "game.js", ROOT / "index.template.html", ROOT / "ko.js", *sorted(ROOT.glob("bot-*.js"))]   # ko.js: de reacties (😂, 20/11); bot-*.js: het gezicht van een gast met een emoji (🎅🏻, db/284)
 
 VS16 = 0xFE0F   # variatieselector-16: dwingt emoji-presentatie af
 ZWJ = 0x200D    # zero-width joiner: koppelt emoji tot één (bv. 🐦‍🔥)
@@ -132,6 +132,59 @@ def collect_codepoints() -> set[int]:
     return cps
 
 
+SKIN = range(0x1F3FB, 0x1F400)   # de vijf huidskleuren (Fitzpatrick 1-2 … 6)
+
+
+def collect_skin_pairs() -> set[tuple[int, int]]:
+    """De (emoji, huidskleur)-paren die echt in de bronbestanden staan, bv. 🎅🏻 (db/284)."""
+    pairs: set[tuple[int, int]] = set()
+    for path in SCAN:
+        text = path.read_text(encoding="utf-8")
+        for i in range(len(text) - 1):
+            if ord(text[i + 1]) in SKIN:
+                pairs.add((ord(text[i]), ord(text[i + 1])))
+    return pairs
+
+
+def pruned_source(tmp: Path) -> Path:
+    """Een kopie van SRC_FONT zonder de huidskleur-ligaturen die het spel niet gebruikt (7/12/2026).
+
+    Met één huidskleur in de cmap (🎅🏻: U+1F385 + U+1F3FB) houdt de subsetter elke
+    ligatuur van een emoji in de subset met die huidskleur, dus ook 👍🏻 💪🏻 👋🏻 ✌🏻 en
+    hun ZWJ-reeksen: ±14 KB aan iPhone-plaatjes die nergens staan. Hier gaan alle
+    ligaturen met een huidskleur eruit, behalve de paren uit collect_skin_pairs();
+    daarna laat de subsetter de glyphs vallen die niet meer bereikbaar zijn. Andere
+    ligaturen (ZWJ zonder huidskleur, vlaggen) blijven ongemoeid."""
+    from fontTools.ttLib import TTFont
+    pairs = collect_skin_pairs()
+    font = TTFont(SRC_FONT)
+    cp_of = {g: c for c, g in font.getBestCmap().items()}
+    dropped = 0
+    for lk in font["GSUB"].table.LookupList.Lookup:
+        for st in lk.SubTable:
+            kind = lk.LookupType
+            if kind == 7:
+                st, kind = st.ExtSubTable, st.ExtensionLookupType
+            if kind != 4:
+                continue
+            for first in list(st.ligatures):
+                keep = []
+                for lig in st.ligatures[first]:
+                    skin = [cp_of[g] for g in lig.Component if cp_of.get(g) in SKIN]
+                    if skin and first in cp_of and (cp_of[first], skin[0]) not in pairs:
+                        dropped += 1
+                        continue
+                    keep.append(lig)
+                if keep:
+                    st.ligatures[first] = keep
+                else:
+                    del st.ligatures[first]
+    out = tmp / "src-pruned.ttf"
+    font.save(out)
+    print(f"→ huidskleur-ligaturen: {dropped} eruit, gehouden {sorted(chr(a) + chr(b) for a, b in pairs)}", file=sys.stderr)
+    return out
+
+
 def fmt_unicode_range(cps: set[int]) -> str:
     """Compacte CSS unicode-range: losse punten samengevoegd tot ranges."""
     out, i = [], 0
@@ -148,7 +201,7 @@ def fmt_unicode_range(cps: set[int]) -> str:
     return ", ".join(out)
 
 
-def build_svg_font(unicodes: str, cps: set[int]) -> None:
+def build_svg_font(unicodes: str, cps: set[int], src: Path = SRC_FONT) -> None:
     """Dezelfde subset als OpenType-SVG (zie de module-docstring). Drie stappen:
     subset als TTF, maximum_color voegt de SVG-tabel toe, daarna COLR en CPAL
     eruit en opnieuw subsetten, zodat ook de losse laag-glyphs verdwijnen die
@@ -172,7 +225,7 @@ def build_svg_font(unicodes: str, cps: set[int]) -> None:
         tmp = Path(tmp)
         sub, both = tmp / "sub.ttf", tmp / "both.ttf"
         subprocess.run(
-            [str(NANO_BIN / "pyftsubset"), str(SRC_FONT), f"--unicodes={unicodes}", *SUBSET_OPTS, "--notdef-outline", f"--output-file={sub}"],
+            [str(NANO_BIN / "pyftsubset"), str(src), f"--unicodes={unicodes}", *SUBSET_OPTS, "--notdef-outline", f"--output-file={sub}"],
             check=True, env=env,
         )
         print("→ maximum_color (COLRv1 → SVG, ±1 minuut)…", file=sys.stderr)
@@ -383,8 +436,10 @@ def main() -> int:
     cps = collect_codepoints()
     unicodes = ",".join(f"U+{cp:X}" for cp in sorted(cps))
     OUT.parent.mkdir(exist_ok=True)
+    tmpd = tempfile.TemporaryDirectory(prefix="jaardle-emoji-src-")
+    src = pruned_source(Path(tmpd.name))
     cmd = [
-        "pyftsubset", str(SRC_FONT),
+        "pyftsubset", str(src),
         f"--unicodes={unicodes}",
         *SUBSET_OPTS,
         "--flavor=woff2",
@@ -394,7 +449,8 @@ def main() -> int:
     subprocess.run(cmd, check=True)
     kb = OUT.stat().st_size / 1024
     print(f"✓ {OUT.name}: {kb:.0f} KB, {len(cps)} codepoints", file=sys.stderr)
-    build_svg_font(unicodes, cps)
+    build_svg_font(unicodes, cps, src)
+    tmpd.cleanup()
     build_sbix_font()
     update_ranges(cps)
     return 0

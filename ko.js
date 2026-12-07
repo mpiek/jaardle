@@ -453,6 +453,41 @@ html[data-theme="light"] .ko-life { --op: hsl(var(--h, 30) 62% 38%); --opl: hsl(
   30% { transform: translateY(var(--dy)) rotate(var(--rot)); animation-timing-function: ease-out; }
   34% { transform: translateY(calc(var(--dy) - 0.3rem)) rotate(calc(var(--rot) + 25deg)); animation-timing-function: ease-in; }
   38%, 100% { transform: translateY(var(--dy)) rotate(calc(var(--rot) + 35deg)); } }
+/* 🎁 Sneeuwbal (nr. 8, mockup "Santa in Duels"): de tekening (.rxs) schudt even in de bubbel en op het prijsmoment (3 s, zoals .rxp), in de rij
+   stil; bij de ander vliegt hij naar jou. De worp (sbFx, 2 s): de bal vliegt 0,12–0,56 s, de plets springt op en plakt, glijdt vanaf 1,16 s
+   van de balk; om 1,85 s is alles weg. JS zet --x0/--y0 (bubbel), --x1/--y1 (inslag), --dx/--dy, --s (richting) en per brokje --kx/--ky. */
+.rxs { overflow: visible; }   /* de streepjes rekken uit buiten het vak */
+.rxs .rxs-v, .rxs .rxs-b, .rxs .rxs-f { transform-box: fill-box; transform-origin: 50% 50%; animation: rxs-b 3s ease-in-out infinite; }
+.rxs .rxs-v { transform-origin: 100% 50%; animation-name: rxs-v; }
+.rxs .rxs-f { animation-name: rxs-f; }
+.rxs.rx-still .rxs-v, .rxs.rx-still .rxs-b, .rxs.rx-still .rxs-f { animation: none; }
+.ko-side.op .ko-bub .rxs, .ko-bub.op .rxs { transform: scaleX(-1); }
+@keyframes rxs-v { 0%, 4%, 44%, 100% { transform: none; opacity: 1; } 12% { transform: scaleX(1.35); opacity: 0.7; } 20% { transform: scaleX(0.85); }
+  28% { transform: scaleX(1.2); opacity: 0.85; } 36% { transform: scaleX(0.95); } }
+@keyframes rxs-b { 0%, 4%, 44%, 100% { transform: none; } 12% { transform: translate(10px, -5px); } 20% { transform: translate(-3px, 2px); }
+  28% { transform: translate(6px, -3px); } 36% { transform: translate(-1px, 0); } }
+@keyframes rxs-f { 0%, 40% { transform: none; } 58% { transform: rotate(50deg) scale(1.25); } 72%, 100% { transform: rotate(60deg); } }
+.rx-sb { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.rx-sb > b { position: absolute; left: var(--x0); top: var(--y0); width: 1.6rem; height: 1.6rem; margin: -0.8rem 0 0 -0.8rem; animation: rx-sbx 2s linear both; }
+.rx-sb > b > i { display: block; width: 100%; height: 100%; animation: rx-sby 2s both; }
+.rx-sb svg { display: block; width: 100%; height: 100%; overflow: visible; transform: scaleX(var(--s, 1)); }
+.rx-sb .rxs-f { display: none; }
+.rx-sb > em { position: absolute; left: var(--x1); top: var(--y1); width: 3.4rem; height: 2.1rem; margin: -1.05rem 0 0 -1.7rem; transform-origin: 50% 45%; animation: rx-sbp 2s both; }
+.rx-sb .sbd { transform-box: fill-box; transform-origin: 50% 0; animation: rx-sbd 2s both; }
+.rx-sb > i { position: absolute; left: var(--x1); top: var(--y1); width: 0.36rem; height: 0.36rem; margin: -0.18rem 0 0 -0.18rem; border-radius: 50%;
+  background: #f6fafd; box-shadow: 0 0 0 1px #7896b4; animation: rx-sbk 2s both; }
+@keyframes rx-sbx { 0%, 6% { opacity: 0; transform: none; } 6.5% { opacity: 1; } 28% { opacity: 1; transform: translateX(var(--dx)); } 28.5%, 100% { opacity: 0; transform: translateX(var(--dx)); } }
+@keyframes rx-sby { 0%, 6% { transform: translateY(0) scale(0.6) rotate(calc(var(--s, 1) * -22deg)); animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); }
+  13% { transform: translateY(-0.3rem) scale(1) rotate(calc(var(--s, 1) * -6deg)); animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.5); }
+  28%, 100% { transform: translateY(var(--dy)) scale(1) rotate(calc(var(--s, 1) * 28deg)); } }
+@keyframes rx-sbp { 0%, 27.9% { opacity: 0; transform: scale(0.3); } 28% { opacity: 1; transform: scale(0.55, 0.4); animation-timing-function: ease-out; }
+  31% { transform: scale(1.16, 0.9); } 35% { transform: scale(0.95, 1.05); } 39%, 58% { transform: none; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
+  84% { opacity: 1; } 92.5%, 100% { opacity: 0; transform: translateY(1rem) scale(0.92, 1.12); } }
+@keyframes rx-sbd { 0%, 40% { transform: scaleY(0); } 56% { transform: scaleY(1); } 92.5%, 100% { transform: scaleY(1.6); } }
+@keyframes rx-sbk { 0%, 27.9% { opacity: 0; transform: none; } 28% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  38% { transform: translate(calc(var(--kx) * 0.75), var(--ky)); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  46% { opacity: 1; } 56%, 100% { opacity: 0; transform: translate(var(--kx), calc(var(--ky) + 1.1rem)); } }
+@media (prefers-reduced-motion: reduce) { .rxs .rxs-v, .rxs .rxs-b, .rxs .rxs-f { animation: none; } .rx-sb { display: none; } }
 /* na een zege op een bot met een prijs: het chipje "+1 · k/5" (onder de uitleg, waar anders "Eerste zege op …" staat), of zonder account één regel */
 p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0; }
 .sx-chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1rem 0.5rem 0.1rem 0.2rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; line-height: 1.25;
@@ -678,6 +713,13 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     want: (b, at = 0) => { A.ring(b, at, 2349, 0.09); A.ring(b, at + 0.09, 2794, 0.08); },   // de ander wil revanche: belletje
     rx: (b) => A.ring(b, 0, 1568, 0.06),   // een reactie van de ander: een zacht tikje
     pn: (b) => { A.ring(b, 0, 1568, 0.05); for (const [at, f, g] of [[0.22, 3200, 0.05], [0.28, 2600, 0.04], [0.35, 3600, 0.045], [0.42, 2900, 0.035], [0.52, 3300, 0.03]]) A.tick(b, at, f, g, 0.025); },   // 🎁 db/244: Pepernoten van de ander: het tikje, dan nootjes die op je balk vallen
+    sb: (b) => {   // 🎁 db/284 Sneeuwbal: het tikje, een zachte zwiep van hem naar jou terwijl hij vliegt, een doffe pof op je balk en twee knispertjes
+      A.ring(b, 0, 1568, 0.05);
+      A.swish(b, 0.12, 0.42, 700, 2200, 0.06, 0.75, 0.4, -0.3);
+      A.thud(b, 0.56, 190, 80, 0.14, 0.09);   // zacht, geen klap: er gaat niets van je levens af
+      A.swish(b, 0.56, 0.16, 2400, 450, 0.09, 0.1, -0.35, -0.35);
+      A.tick(b, 0.62, 4600, 0.025, 0.02); A.tick(b, 0.69, 3900, 0.02, 0.02);
+    },
     cry: (b, bot) => A.cry?.(b, bot, 0.3),   // 🐣 29/11: de bot zegt hallo (3-2-1-scherm): zijn kreetje als de bubbel staat, tussen de piep van 3 en van 2
   };
   function sfx(key, kind, ...a) {   // true = dit moment is nieuw (ook met het geluid uit; dan blijft het gewoon stil)
@@ -872,6 +914,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
       old.querySelector("i")?.remove();
       old.insertAdjacentHTML("beforeend", `<i class="bump">×${n}</i>`);
       old.style.animation = "none"; void old.offsetWidth; old.style.animation = "";
+      if (K.rxe?.[i]?.k === "sb" && !end) sbFx(who, i);   // 🎁 db/284: nog een worp
       return;
     }
     old?.remove();
@@ -882,6 +925,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     if (e) b.innerHTML = K.rxeIco(i, false); else b.textContent = RX[i];
     host.appendChild(b);
     if (e && e.k === "pn" && !end) pnFx(who);
+    if (e && e.k === "sb" && !end) sbFx(who, i);   // 🎁 db/284
     setTimeout(() => { if (+b.dataset.t + RXLIFE <= Date.now() + 30) b.remove(); }, RXLIFE + 50);
   }
 
@@ -902,6 +946,28 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     }).join("");
     vs.appendChild(fx);
     setTimeout(() => fx.remove(), 3400);
+  }
+
+  // 🎁 db/284 Sneeuwbal bij de ander (mockup "Santa in Duels", zijn "lgtm"): uit de bubbel vliegt één sneeuwbal in een boog naar de levensstrook
+  // van de ander, spat daar uiteen (de plets blijft even op zijn balk plakken, vijf brokjes spatten weg) en glijdt er na 1,2 s af; na ±1,85 s is
+  // alles weg. Eén laag per worp: tik je nog eens (×2), dan vliegt er een tweede, die ernaast landt. De CSS doet de boog (.rx-sb).
+  const SBP = `<svg viewBox="0 0 58 36" aria-hidden="true"><g fill="#7896b4"><rect class="sbd" x="20.2" y="20.2" width="7.6" height="11.6" rx="3.8"/><rect class="sbd" x="33.7" y="20.2" width="6.6" height="9.6" rx="3.3"/><ellipse cx="29" cy="18" rx="13.3" ry="8.9"/><ellipse cx="17" cy="17.7" rx="8.8" ry="4.4" transform="rotate(2 17 17.7)"/><ellipse cx="20.5" cy="13.2" rx="7.3" ry="4.2" transform="rotate(42 20.5 13.2)"/><ellipse cx="28.6" cy="11.2" rx="6.7" ry="4.3" transform="rotate(88 28.6 11.2)"/><ellipse cx="36.6" cy="12.6" rx="7.3" ry="4.1" transform="rotate(132 36.6 12.6)"/><ellipse cx="41" cy="17.5" rx="9.1" ry="4.5" transform="rotate(176 41 17.5)"/><ellipse cx="37.7" cy="22" rx="6.3" ry="3.9" transform="rotate(36 37.7 22)"/><ellipse cx="19.8" cy="21.6" rx="6.7" ry="4" transform="rotate(148 19.8 21.6)"/><circle cx="3.5" cy="12" r="3.2"/><circle cx="54.5" cy="10" r="3"/><circle cx="50" cy="30" r="2.8"/><circle cx="9" cy="29" r="2.7"/></g><g fill="#f6fafd"><rect class="sbd" x="21.5" y="21.5" width="5" height="9" rx="2.5"/><rect class="sbd" x="35" y="21.5" width="4" height="7" rx="2"/><ellipse cx="29" cy="18" rx="12" ry="7.6"/><ellipse cx="17" cy="17.7" rx="7.5" ry="3.1" transform="rotate(2 17 17.7)"/><ellipse cx="20.5" cy="13.2" rx="6" ry="2.9" transform="rotate(42 20.5 13.2)"/><ellipse cx="28.6" cy="11.2" rx="5.4" ry="3" transform="rotate(88 28.6 11.2)"/><ellipse cx="36.6" cy="12.6" rx="6" ry="2.8" transform="rotate(132 36.6 12.6)"/><ellipse cx="41" cy="17.5" rx="7.8" ry="3.2" transform="rotate(176 41 17.5)"/><ellipse cx="37.7" cy="22" rx="5" ry="2.6" transform="rotate(36 37.7 22)"/><ellipse cx="19.8" cy="21.6" rx="5.4" ry="2.7" transform="rotate(148 19.8 21.6)"/><circle cx="3.5" cy="12" r="1.9"/><circle cx="54.5" cy="10" r="1.7"/><circle cx="50" cy="30" r="1.5"/><circle cx="9" cy="29" r="1.4"/></g><ellipse fill="#dde9f3" cx="32" cy="21" rx="8" ry="3.4"/></svg>`;   // de plets (.sbd = twee druppels die groeien terwijl hij plakt)
+  const SB = { at: [0.4, 0.26, 0.52], k: [[15, -16], [26, -7], [-8, -15], [22, 6], [4, -22]] };   // waar hij landt (deel van de balk vanaf het midden van de strook); per brokje de sprong in px (x in de vliegrichting)
+  let sbN = 0;
+  function sbFx(who, i) {
+    const vs = document.querySelector("#duel-vs.ko"), bub = vs?.querySelector(`.ko-side.${who} .ko-bub`), bar = vs?.querySelector(`.ko-side.${who === "me" ? "op" : "me"} .ko-bar`);
+    if (!vs || !bub || !bar || reduced()) return;
+    const o = vs.getBoundingClientRect(), b = bub.getBoundingClientRect(), t = bar.getBoundingClientRect(), k = vs.querySelector(".ko-rx-btn")?.getBoundingClientRect();
+    const s = who === "me" ? 1 : -1, a = SB.at[sbN++ % SB.at.length], x0 = b.left + b.width / 2 - o.left, y0 = b.top + b.height / 2 - o.top;
+    let x1 = s > 0 ? t.left + a * t.width : t.right - a * t.width;
+    if (s > 0 && k) x1 = Math.min(x1, k.left - 0.7 * k.width);   // rechts onder de balk staat het knopje ☺: de plets blijft ervan af (ook op 320 px)
+    x1 -= o.left;
+    const y1 = t.top + t.height / 2 - o.top, fx = document.createElement("div");
+    fx.className = "rx-sb"; fx.setAttribute("aria-hidden", "true");
+    fx.style.cssText = `--x0:${x0.toFixed(1)}px;--y0:${y0.toFixed(1)}px;--x1:${x1.toFixed(1)}px;--y1:${y1.toFixed(1)}px;--dx:${(x1 - x0).toFixed(1)}px;--dy:${(y1 - y0).toFixed(1)}px;--s:${s}`;
+    fx.innerHTML = `<b><i>${K.rxeIco(i)}</i></b><em>${SBP}</em>` + SB.k.map(([x, y]) => `<i style="--kx:${s * x}px;--ky:${y}px"></i>`).join("");
+    vs.appendChild(fx);
+    setTimeout(() => fx.remove(), 2100);
   }
 
   // ── 🤖 db/226: wat de bot zegt (de zinnen staan in BOT_TXT). Nooit iets over het jaar of het tijdvak vóór de uitslag; tijdens het
@@ -1542,7 +1608,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
       if (cur && cur.code !== p.code && cur.state === "live" && st?.duel?.ko && st.duel.code === cur.code) return;   // je speelt nu: niet storen
       if (p.replayed && p.k !== "invite" && !(cur && cur.code === p.code)) return;   // nageleverd over een ander (oud) spel: niets mee doen
       if (p.k === "rx") {   // een reactie van de ander (db/214): alleen een bubbel; nageleverd (replay) of over een ander spel: niets
-        if (!p.replayed && cur && cur.code === p.code && rxKnown(p.i)) { bubble("op", p.i); sfx(`rx:${p.code}:${Date.now()}`, p.i >= RX.length ? "pn" : "rx"); }   // db/244: ook een verdiende reactie (een onbekend nummer: niets)
+        if (!p.replayed && cur && cur.code === p.code && rxKnown(p.i)) { bubble("op", p.i); sfx(`rx:${p.code}:${Date.now()}`, (p.i >= RX.length && SFX[K.rxe?.[p.i]?.k]) ? K.rxe[p.i].k : "rx"); }   // db/244: ook een verdiende reactie, met zijn eigen geluid (pn, sb); een onbekend nummer: niets
         return;
       }
       if (p.k === "g") {   // de ander gokte: alleen de stipjes

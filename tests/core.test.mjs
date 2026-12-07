@@ -4468,7 +4468,7 @@ test("emoji op Safari/iOS — het SVG-font staat als tweede bron naast het COLRv
     "de COLRv1/SVG-@font-face (met de range-markers) staat binnen @supports not (-webkit-touch-callout: none): niet op iOS");
   assert.ok(!/emoji=svg/.test(tpl) && !/new FontFace\(/.test(tpl), "de proef-tak (?emoji=svg) is weg");
   const build = readFileSync(join(root, "tools", "build-emoji-font.py"), "utf8");
-  assert.match(build, /build_svg_font\(unicodes, cps\)/, "het bouwscript maakt beide fonts in één run, uit dezelfde codepoints");
+  assert.match(build, /build_svg_font\(unicodes, cps(, src)?\)/, "het bouwscript maakt beide fonts in één run, uit dezelfde codepoints");
   assert.match(build, /--notdef-outline/, "zonder omtrek in .notdef is de glyf-tabel leeg en weigeren Firefox en Chrome het font");
   assert.match(readFileSync(join(root, "LICENSE"), "utf8"), /fonts\/jaardle-emoji\.woff2 and fonts\/jaardle-emoji-svg\.woff2/, "de OFL-vermelding noemt beide bestanden");
 });

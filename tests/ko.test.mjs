@@ -205,9 +205,9 @@ const FW_SHELLS = [{ launch: 0, burst: 0.8, kind: "bright", fx: 0.3 }, { launch:
   { launch: 2.1, burst: 2.9, kind: "bright", final: true, fx: 0.2 }, { launch: 2.2, burst: 3.0, kind: "dark", final: true, fx: 0.8 }];
 const ARGS = { tick: [3], hit: [26, true], ko: [true], want: [0], power: [3], fw: [0.016, FW_SHELLS], cry: ["pip"] };
 
-test("ko.js — knock-out-geluid: zeventien klanken (21/11: + de zap bij ⚡ en de power-up van de verdubbelaar; 25/11: + 🎆 het vuurwerk van een 100; 29/11: + 🐣 het kreetje van een bot, + 🎁 Pepernoten), stil en zonder fout zonder vinkje of zonder Web Audio, elk moment één keer", () => {
+test("ko.js — knock-out-geluid: achttien klanken (21/11: + de zap bij ⚡ en de power-up van de verdubbelaar; 25/11: + 🎆 het vuurwerk van een 100; 29/11: + 🐣 het kreetje van een bot, + 🎁 Pepernoten; 7/12: + 🎁 Sneeuwbal), stil en zonder fout zonder vinkje of zonder Web Audio, elk moment één keer", () => {
   const { KO: K1, log } = loadAudio(true);
-  assert.deepEqual([...Object.keys(K1._.SFX)].sort(), ["bam", "clash", "clock", "count", "cry", "draw", "fw", "go", "hit", "invite", "ko", "pn", "power", "rx", "tick", "want", "zap"]);   // 29/11: + 🎁 Pepernoten van de ander (db/244)
+  assert.deepEqual([...Object.keys(K1._.SFX)].sort(), ["bam", "clash", "clock", "count", "cry", "draw", "fw", "go", "hit", "invite", "ko", "pn", "power", "rx", "sb", "tick", "want", "zap"]);   // 29/11: + 🎁 Pepernoten van de ander (db/244); 7/12: + 🎁 de Sneeuwbal (db/284)
   for (const k of Object.keys(K1._.SFX)) {
     const n = log.src.length;
     assert.equal(K1._.sfx(`t:${k}`, k, ...(ARGS[k] || [])), true);
@@ -456,7 +456,7 @@ test("ko.js — reacties (db/214): zes vaste, een reactie van de ander geeft een
   if (existsSync(f218)) assert.match(readFileSync(f218, "utf8"), /p_i < 0 or p_i > 6/, "db/218: zeven reacties");
   for (const l of K9.langs()) assert.equal(K9.copy(l).rxL.split("|").length, 7, `${l}: zeven labels`);
   // 😂 zit in het eigen emoji-lettertype (ko.js wordt gescand)
-  assert.match(read("tools/build-emoji-font.py"), /SCAN = \[ROOT \/ "game\.js", ROOT \/ "index\.template\.html", ROOT \/ "ko\.js"\]/);
+  assert.match(read("tools/build-emoji-font.py"), /SCAN = \[ROOT \/ "game\.js", ROOT \/ "index\.template\.html", ROOT \/ "ko\.js", \*sorted\(ROOT\.glob\("bot-\*\.js"\)\)\]/);
   assert.match(read("style.css"), /U\+1F602/i, "😂 in de unicode-range");
 });
 

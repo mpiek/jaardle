@@ -13,6 +13,7 @@ const dir = dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(join(dir, "..", f), "utf8");
 const DUEL = read("duel.js"), KOSRC = read("ko.js"), GAME = read("game.js");
 const PACKS = readdirSync(join(dir, "..")).filter((f) => /^bot-[a-z0-9]+\.js$/.test(f));
+const EMOJI_SCAN = (read("tools/build-emoji-font.py").match(/^SCAN = .*$/m) || [""])[0];   // 🎅 db/284: welke bestanden de fontbouwer leest
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
 // ── een nep-AudioContext (zoals tests/ko.test.mjs): currentTime = 10, elke bron wordt gelogd met start/stop/offset ──
@@ -105,10 +106,15 @@ test("🤖 bot-*.js — elk pakket: vijf talen, de vaste momenten, geen jaartall
       }
     }
     // het gezichtje: één SVG met een eigen klasse, geen scripts of verwijzingen; zijn tint is niet die van Pip, Robo of Prof
-    assert.equal((P.face.match(/<svg /g) || []).length, 1, `${f}: één SVG`);
-    assert.match(P.face, /^<svg class="emoji-anim [a-z0-9]+" viewBox="0 0 128 128" aria-hidden="true">/, `${f}: emoji-anim + eigen klasse`);
-    assert.ok(!/<script|href=|\sid=|url\(|<image/i.test(P.face), `${f}: geen scripts, ids of verwijzingen`);
-    assert.ok(P.css && !/[<>]/.test(P.css), `${f}: CSS voor de beweging`);
+    if (P.face) {
+      assert.equal((P.face.match(/<svg /g) || []).length, 1, `${f}: één SVG`);
+      assert.match(P.face, /^<svg class="emoji-anim [a-z0-9]+" viewBox="0 0 128 128" aria-hidden="true">/, `${f}: emoji-anim + eigen klasse`);
+      assert.ok(!/<script|href=|\sid=|url\(|<image/i.test(P.face), `${f}: geen scripts, ids of verwijzingen`);
+      assert.ok(P.css && !/[<>]/.test(P.css), `${f}: CSS voor de beweging`);
+    } else {   // 🎅 db/284: een gast met een gewone emoji als gezicht (bots.flair); die moet in het emoji-font (SCAN leest bot-*.js)
+      assert.ok(typeof P.emoji === "string" && P.emoji && !/[\x00-\x7f]/.test(P.emoji), `${f}: zonder getekend gezicht een emoji`);
+      assert.ok(EMOJI_SCAN.includes("bot-*.js"), `${f}: de fontbouwer leest bot-*.js`);
+    }
     assert.ok(!builtinHues.includes(faceHue(P.name)), `${f}: eigen tint (${P.name} = ${faceHue(P.name)})`);
   }
   assert.equal(faceHue("Sint"), 190, "Sint is turkoois (Sinterklaas was 28, dezelfde als Prof)");
@@ -261,8 +267,9 @@ test("🎁 de tweede reactieregel: alleen met de prijs (g.rx van de server, tege
   // tegen een bot: geen reacties (zoals altijd), dus ook geen tweede regel
   assert.doesNotMatch(KO._.stripHtml(h, { ...g, bot: "sint", rx: [7] }), /ko-rx/);
   // de ander stuurt 7: een bubbel met zijn tekening + de pepernoten (alleen als deze app hem kent: rxKnown); oude clients negeerden hem al
-  assert.match(KOSRC, /if \(!p\.replayed && cur && cur\.code === p\.code && rxKnown\(p\.i\)\) \{ bubble\("op", p\.i\); sfx\(`rx:\$\{p\.code\}:\$\{Date\.now\(\)\}`, p\.i >= RX\.length \? "pn" : "rx"\); \}/);
+  assert.match(KOSRC, /if \(!p\.replayed && cur && cur\.code === p\.code && rxKnown\(p\.i\)\) \{ bubble\("op", p\.i\); sfx\(`rx:\$\{p\.code\}:\$\{Date\.now\(\)\}`, \(p\.i >= RX\.length && SFX\[K\.rxe\?\.\[p\.i\]\?\.k\]\) \? K\.rxe\[p\.i\]\.k : "rx"\); \}/);
   assert.match(KOSRC, /if \(e && e\.k === "pn" && !end\) pnFx\(who\);/, "Pepernoten strooien over de strook van de ander");
+  assert.match(KOSRC, /if \(e && e\.k === "sb" && !end\) sbFx\(who, i\);/, "🎅 db/284: de Sneeuwbal vliegt naar de strook van de ander");
   assert.match(KOSRC, /const RX = \["😂", "🤯", "🔥", "😬", "gg", "g2g", "😭"\], RXGAP = 2000, RXMAX = 6, RXLIFE = 2500, RXO = \[0, 1, 2, 3, 6, 4, 5\];/, "de gewone zeven blijven precies gelijk");
 });
 
