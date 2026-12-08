@@ -234,7 +234,7 @@ const I18N = {
     fun_q: "Leuk potje?", fun_up: "Leuk", fun_down: "Niet leuk", fun_thanks: "Bedankt!", fun_why: "Wat kon beter?",
     fun_r: { too_hard: "Te moeilijk", too_easy: "Te makkelijk", boring: "Saai", unclear: "Onduidelijk" },
     menu_leaderboard: "🏆 Leaderboard", lb_title: "🏆 Leaderboard",
-    door_duels: "Duels",   // de deur naar Duels naast 🌐 (aria-label)
+    door_duels: "Duels",   // de naam van Duels in het lijstje naast 🌐 (en het label van die knop op Duels)
     lb_daily: "Daily", lb_overall: "Aller tijden",
     lb_tab_podium: "Weekpodium", lb_tab_stats: "Stats", lb_tab_aria: "Kies bord", lb_pool_switch: "Wissel van team",
     lb_wk_title: "Weekpodium", lb_wk_prev: "Vorige week", lb_wk_next: "Volgende week", lb_wk_recap: "Recap van vorige week",
@@ -600,7 +600,7 @@ const I18N = {
     fun_q: "Fun round?", fun_up: "Fun", fun_down: "Not fun", fun_thanks: "Thanks!", fun_why: "What could be better?",
     fun_r: { too_hard: "Too hard", too_easy: "Too easy", boring: "Boring", unclear: "Unclear" },
     menu_leaderboard: "🏆 Leaderboard", lb_title: "🏆 Leaderboard",
-    door_duels: "Duels",   // de deur naar Duels naast 🌐 (aria-label)
+    door_duels: "Duels",   // de naam van Duels in het lijstje naast 🌐 (en het label van die knop op Duels)
     lb_daily: "Daily", lb_overall: "All-time",
     lb_tab_podium: "Podium", lb_tab_stats: "Stats", lb_tab_aria: "Choose board", lb_pool_switch: "Switch team",
     lb_wk_title: "Week podium", lb_wk_prev: "Previous week", lb_wk_next: "Next week", lb_wk_recap: "Last week's recap",
@@ -959,7 +959,7 @@ const I18N = {
     fun_q: "Hat's Spaß gemacht?", fun_up: "Spaß", fun_down: "Kein Spaß", fun_thanks: "Danke!", fun_why: "Was könnte besser sein?",
     fun_r: { too_hard: "Zu schwer", too_easy: "Zu leicht", boring: "Langweilig", unclear: "Unklar" },
     menu_leaderboard: "🏆 Bestenliste", lb_title: "🏆 Bestenliste",
-    door_duels: "Duelle",   // de deur naar Duels naast 🌐 (aria-label)
+    door_duels: "Duelle",   // de naam van Duels in het lijstje naast 🌐 (en het label van die knop op Duels)
     lb_daily: "Daily", lb_overall: "Allzeit",
     lb_tab_podium: "Podest", lb_tab_stats: "Werte", lb_tab_aria: "Tabelle wählen", lb_pool_switch: "Team wechseln",
     lb_wk_title: "Wochenpodest", lb_wk_prev: "Vorige Woche", lb_wk_next: "Nächste Woche", lb_wk_recap: "Rückblick auf die letzte Woche",
@@ -1322,7 +1322,7 @@ const I18N = {
     fun_q: "¿Ronda divertida?", fun_up: "Divertida", fun_down: "Poco divertida", fun_thanks: "¡Gracias!", fun_why: "¿Qué podría mejorar?",
     fun_r: { too_hard: "Muy difícil", too_easy: "Muy fácil", boring: "Aburrida", unclear: "Poco claro" },
     menu_leaderboard: "🏆 Clasificación", lb_title: "🏆 Clasificación",
-    door_duels: "Duelos",   // de deur naar Duels naast 🌐 (aria-label)
+    door_duels: "Duelos",   // de naam van Duels in het lijstje naast 🌐 (en het label van die knop op Duels)
     lb_daily: "Diario", lb_overall: "Histórico",
     lb_tab_podium: "Podio", lb_tab_stats: "Datos", lb_tab_aria: "Elegir tabla", lb_pool_switch: "Cambiar de equipo",
     lb_wk_title: "Podio semanal", lb_wk_prev: "Semana anterior", lb_wk_next: "Semana siguiente", lb_wk_recap: "Resumen de la semana pasada",
@@ -1685,7 +1685,7 @@ const I18N = {
     fun_q: "Rodada divertida?", fun_up: "Divertida", fun_down: "Pouco divertida", fun_thanks: "Obrigado!", fun_why: "O que poderia melhorar?",
     fun_r: { too_hard: "Muito difícil", too_easy: "Muito fácil", boring: "Chata", unclear: "Pouco claro" },
     menu_leaderboard: "🏆 Classificação", lb_title: "🏆 Classificação",
-    door_duels: "Duelos",   // de deur naar Duels naast 🌐 (aria-label)
+    door_duels: "Duelos",   // de naam van Duels in het lijstje naast 🌐 (en het label van die knop op Duels)
     lb_daily: "Diário", lb_overall: "Geral",
     lb_tab_podium: "Pódio", lb_tab_stats: "Dados", lb_tab_aria: "Escolher tabela", lb_pool_switch: "Trocar de equipe",
     lb_wk_title: "Pódio da semana", lb_wk_prev: "Semana anterior", lb_wk_next: "Próxima semana", lb_wk_recap: "Resumo da semana passada",
@@ -2054,6 +2054,7 @@ function toggleLangMenu(force) {
   const open = force !== undefined ? force : pop.hidden;
   pop.hidden = !open;
   btn.setAttribute("aria-expanded", String(open));
+  if (!open) peekResume();   // het lijstje met de spellen wachtte misschien op dit menu (doorPeek)
 }
 
 // Kies een taal expliciet (uit de dropdown). Houdt de URL in lijn: "/" voor de
@@ -5174,33 +5175,62 @@ function openDuels(src = "menu") {   // de deur naast 🌐 of de nieuws-balk →
 // Naar het Duels-scherm (de deur, de nieuwsbalk, het ⚔️-stuk op het eindscherm): kent /duel.js de lijst al (listed), dan de schuif van
 // altijd; anders het laadscherm met de DU/EL-tegel tot de lijst er staat (worldGo).
 function goDuels() { return worldGo("d", loadDuel, (D) => D.openList(duelHost(), {}), () => window.Duel?.listed?.()); }
-// De deur naast 🌐 (22/11/2026, zijn "switchen met die knop van time -> jaardle -> duels … klein carousel achtige hint"): één deur op
-// alle drie de schermen, rond Jaardle → Duels → Timeline → Jaardle. Elke tik schuift één verder ("in": de inhoud gaat naar links, zoals
-// een carrousel). syncDoor zet data-at (style.css zet daarmee de tegel van waar je bent voor, als logo, en het stipje aan), en de link
-// en het label van de volgende.
-const DOOR_NEXT = { j: "duels", d: "timeline", t: "" };
+// De knop naast 🌐 (8/12/2026, zijn "switchen tussen games beter … zeker als we ooit 4e doen, wellicht gewoon iets dat uitklapt en je kan
+// klikken"; mockup https://claude.ai/artifact/1iNxgQqZ7sgYCA2w7EBfBs): hij klapt uit tot een lijstje met alle spellen (#world-pop, zoals 🌐),
+// een tik op een regel brengt je erheen (worldTap). Eerst (22/11) ging hij rond, Jaardle → Duels → Timeline → Jaardle: naar Timeline was dat
+// twee tikken langs een ladend Duels-scherm, met een 4e spel drie. syncDoor zet data-at op de knop (style.css zet daarmee de tegel van waar je
+// bent voor) en zijn label, en in het lijstje de tegels (een kopie uit de knop), de links in de taal van nu en ✓ (aria-current) waar je bent.
+// Een nieuw spel: een tegel in de knop en een regel in #world-pop (index.template.html), plus WORLD_DIR, worldNow, worldName en worldTap.
+const WORLD_DIR = { j: "", d: "duels", t: "timeline" };
 function worldNow() { const b = document.body; return b.hasAttribute("data-tlhome") ? "t" : b.hasAttribute("data-duelshome") ? "d" : "j"; }
+function worldName(w) { return w === "d" ? t("door_duels") : w === "t" ? "Timeline" : "Jaardle"; }
 function syncDoor() {
   const d = document.getElementById("world-door");
   if (!d) return;
-  const at = worldNow(), label = at === "j" ? t("door_duels") : at === "d" ? "Timeline" : "Jaardle";
+  const at = worldNow(), label = worldName(at);
   d.dataset.at = at;
-  d.setAttribute("href", langHref(DOOR_NEXT[at]));
   d.setAttribute("aria-label", label); d.title = label;
-  // het Jaardle-icoontje van de skin (de template heeft het gewone; jlIconSrc)
-  const jt = d.querySelector('.kw-tile[data-w="j"] img'), ic = jlIconSrc();
-  if (jt && ic && jt.getAttribute("src") !== ic) jt.setAttribute("src", ic);
-  if (ic) document.querySelectorAll(".acct-promise-logo").forEach((im) => { if (im.getAttribute("src") !== ic) im.setAttribute("src", ic); });   // "Gratis, voor altijd"
+  document.querySelectorAll("#world-pop .wd-item").forEach((a) => {
+    const w = a.dataset.w, tile = a.querySelector(".wd-tile");
+    if (tile && !tile.firstChild) tile.innerHTML = d.querySelector(`.kw-tile[data-w="${w}"]`)?.innerHTML || "";
+    a.setAttribute("href", langHref(WORLD_DIR[w] || ""));
+    if (w === at) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  // het Jaardle-icoontje van de skin (de template heeft het gewone; jlIconSrc): in de knop, in het lijstje en op "Gratis, voor altijd"
+  const ic = jlIconSrc();
+  if (ic) document.querySelectorAll('#world-wrap [data-w="j"] img, .acct-promise-logo').forEach((im) => { if (im.getAttribute("src") !== ic) im.setAttribute("src", ic); });
 }
-// ── De deur waaiert uit (26/11/2026, zijn "denk de waaier"; mockup https://claude.ai/artifact/EDtLYSWGPUN3vE83xwYB4e): van de ±270
-// daily-spelers per week vonden er 10 Timeline, alleen via deze deur. Dus waaieren na je daily de drie tegels (JA/AR · DU/EL · TI/ME) even
-// onder de deur uit en klappen weer in: zo zie je dat er meer achter zit, zonder knop of tekst. Hooguit PEEK_DAYS dagen, één keer per
-// dag, alleen als de deur in beeld is en er geen paneel open staat. Nooit voor wie Duels of Timeline al kent (ooit geopend, een duel,
-// een Timeline-run), niet in een duelronde of inhaal-daily, niet met minder beweging. Meetpunt door-peek (gcCountDaily).
-const PEEK_KEY = "jaardle:door-peek", PEEK_DAYS = 3, PEEK_DELAY = 1200;
+// Het lijstje open of dicht (de knop, een tik ernaast, Esc, de peek hieronder). Opent met een korte val (style.css .wd-in).
+let worldPeekTimer = 0;
+function toggleWorldMenu(force) {
+  const pop = document.getElementById("world-pop"), btn = document.getElementById("world-door");
+  if (!pop || !btn) return;
+  const open = force !== undefined ? !!force : pop.hidden;
+  clearTimeout(worldPeekTimer); delete pop.dataset.peek;
+  if (open === !pop.hidden) return;
+  if (open) syncDoor();
+  pop.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+  pop.classList.remove("wd-in");
+  if (open) { void pop.offsetWidth; pop.classList.add("wd-in"); }
+}
+// Een regel in het lijstje: naar dat spel, langs dezelfde wegen als de nieuwsbalk (meetpunten duel-list (door) en timeline-door).
+function worldTap(w) {
+  if (w === worldNow()) return;   // daar ben je al
+  if (w === "d") { newsSeen("duels"); openDuels("door"); }
+  else if (w === "t") openTimeline("door");
+  else goJaardle();
+}
+// ── Het lijstje gaat één keer vanzelf open (8/12/2026; daarvoor, 26/11, waaierden de drie tegels even onder de deur uit: zijn "denk de
+// waaier", mockup https://claude.ai/artifact/EDtLYSWGPUN3vE83xwYB4e). Van de ±270 daily-spelers per week vonden er eind november 10 Timeline,
+// alleen via deze knop. Dus gaat na je daily het lijstje met de spellen (#world-pop) even vanzelf open en weer dicht: zo zie je wat er nog
+// meer is, met naam. Wie erin wijst of het aanraakt, houdt het open. Hooguit PEEK_DAYS dagen, één keer per dag, alleen als de knop in beeld
+// is en er geen paneel of menu open staat. Nooit voor wie Duels of Timeline al kent (ooit geopend, een duel, een Timeline-run, of het
+// lijstje zelf al eens opengetikt), niet in een duelronde of inhaal-daily, niet met minder beweging. Meetpunt door-peek (gcCountDaily).
+const PEEK_KEY = "jaardle:door-peek", PEEK_DAYS = 3, PEEK_DELAY = 1200, PEEK_SHOW = 3000;
 function peekRec() { try { return JSON.parse(localStorage.getItem(PEEK_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function peekSave(r) { try { localStorage.setItem(PEEK_KEY, JSON.stringify(r)); } catch (e) {} }
-function peekOff() { const r = peekRec(); if (!r.off) peekSave({ ...r, off: 1 }); }   // een wereld geopend: nooit meer
+function peekOff() { const r = peekRec(); if (!r.off) peekSave({ ...r, off: 1 }); }   // een wereld geopend of het lijstje opengetikt: nooit meer
 function worldsKnown() {
   try { return duelKnown() || localStorage.getItem("jaardle:timeline:rec") != null || !!localStorage.getItem("jaardle:duel-name"); } catch (e) { return false; }
 }
@@ -5213,13 +5243,15 @@ function doorPeekSoon() {   // het eindscherm van de daily staat er net (renderR
   peekWait = false; peekFx = 0;
   peekTimer = setTimeout(doorPeek, PEEK_DELAY);
 }
-// Na een gewonnen daily gaat eerst de recap open (en soms een beloning): de waaier wacht tot dat dicht is (closeModal, toggleMenu).
+// Na een gewonnen daily gaat eerst de recap open (en soms een beloning): het lijstje wacht tot dat dicht is (closeModal, toggleMenu,
+// toggleLangMenu).
 function peekResume() { if (!peekWait) return; peekWait = false; clearTimeout(peekTimer); peekTimer = setTimeout(doorPeek, 600); }
 function doorPeek() {
   const d = document.getElementById("world-door");
   if (!d || worldNow() !== "j" || !state || !state.done || state.mode !== "daily" || state.duel || isMakeup(state)) return;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  if (!noPanelOpen() || document.getElementById("menu-pop")?.hidden === false) { peekWait = true; return; }   // recap, beloning of menu open: peekResume
+  if (!noPanelOpen() || document.getElementById("menu-pop")?.hidden === false || document.getElementById("lang-pop")?.hidden === false
+    || document.getElementById("world-pop")?.hidden === false) { peekWait = true; return; }   // recap, beloning of een menu open: peekResume
   if (fxBox && ++peekFx <= 30) { peekTimer = setTimeout(doorPeek, 700); return; }   // eerst de viering (vuurwerk, confetti: runFx) uit laten spelen
   const box = d.getBoundingClientRect();
   if (!d.offsetParent) return;
@@ -5236,30 +5268,12 @@ function doorPeek() {
   const today = eventToday(), rec = peekRec();
   if (!doorPeekDue(rec, today, worldsKnown())) return;
   peekSave({ n: (rec.n || 0) + 1, day: today });
-  gcCountDaily("door-peek", "Door: the three worlds fanned out once");
-  d.querySelector(".kw-fan")?.remove();
-  const fan = document.createElement("span");
-  fan.className = "kw-fan"; fan.setAttribute("aria-hidden", "true");
-  fan.innerHTML = ["j", "d", "t"].map((w) => `<span class="kw-ft${w === "j" ? " on" : ""}">${d.querySelector(`.kw-tile[data-w="${w}"]`)?.innerHTML || ""}</span>`).join("");
-  d.append(fan);
-  const ease = "cubic-bezier(0.22, 0.8, 0.24, 1)", kids = [...fan.children], off = (i) => `translateX(${(1 - i) * 34}px) scale(0.7)`;   // vanuit het midden
-  const shut = [{ opacity: 0, transform: "translate(-50%, -8px) scale(0.6)" }, { opacity: 1, transform: "translate(-50%, 0) scale(1)" }];
-  try {
-    fan.animate(shut, { duration: 240, easing: ease, fill: "both" });
-    kids.forEach((c, i) => c.animate([{ opacity: 0, transform: off(i) }, { opacity: 1, transform: "none" }], { duration: 300, delay: 60 + i * 70, easing: ease, fill: "both" }));
-    setTimeout(() => {
-      kids.forEach((c, i) => c.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: off(i) }], { duration: 220, easing: "ease-in", fill: "both" }));
-      fan.animate([...shut].reverse(), { duration: 240, delay: 60, easing: "ease-in", fill: "both" });
-    }, 2300);
-  } catch (e) {}
-  setTimeout(() => fan.remove(), 2620);
-}
-function doorTap() {
-  document.querySelector("#world-door .kw-fan")?.remove();
-  const at = worldNow();
-  if (at === "j") { newsSeen("duels"); openDuels("door"); }
-  else if (at === "d") openTimeline("door");
-  else goJaardle();
+  gcCountDaily("door-peek", "Door: the game menu opened by itself once");
+  toggleWorldMenu(true);
+  const pop = document.getElementById("world-pop");
+  if (!pop) return;
+  pop.dataset.peek = "1";   // een tik ernaast sluit het gewoon; wie erin wijst, houdt het open (init: pointerenter/focusin)
+  worldPeekTimer = setTimeout(() => { if (pop.dataset.peek) toggleWorldMenu(false); }, PEEK_SHOW);
 }
 // Het JA/AR-icoontje van de skin (de deur, en de Jaardle-kaart op het eindscherm van de Timeline-daily). Uit data-season en niet uit het
 // favicon: Duels en Timeline hebben sinds 28/11 een eigen favicon. Zelfde naam als de laadtegel in style.css (/favicon-<skin>.svg?v=2).
@@ -5267,8 +5281,11 @@ function jlIconSrc() {
   const sk = document.documentElement?.dataset?.season;
   return sk && SEASONS[sk]?.icon ? `${SEASONS[sk].icon}.svg?v=2` : "/favicon.svg?v=2";
 }
-// Timeline → Jaardle (de deur, en sinds 28/11 de Jaardle-kaart op het eindscherm van de Timeline-daily); de daily laadt altijd mee
-function goJaardle() { return worldGo("j", () => Promise.resolve(null), () => { closeModal(TL_PAGE); return firstGameP; }, () => firstGameDone); }
+// Naar Jaardle (het lijstje naast 🌐, en sinds 28/11 de Jaardle-kaart op het eindscherm van de Timeline-daily); de daily laadt altijd mee
+function goJaardle() {
+  const show = () => { APP_PAGES.forEach((id) => { if (document.getElementById(id)?.hidden === false) closeModal(id); }); return firstGameP; };   // van Duels of Timeline (8/12: het lijstje kan van elk spel naar elk spel)
+  return worldGo("j", () => Promise.resolve(null), show, () => firstGameDone);
+}
 // Het JAARDLE-logo echt in het midden van de kop als er ruimte is (23/11/2026), zoals DUELS (centerLogo in /duel.js) en TIMELINE: de flex
 // zet het tussen de deur en de schakelaar 📅|🎲, dit schuift het naar het midden van de hele kop, maar nooit dichter dan 6 px bij die
 // twee. Opnieuw bij elke maatwissel (ResizeObserver in init: de kop, de menuknop met je naam, het logo dat terugkomt na Duels/Timeline).
@@ -5397,10 +5414,10 @@ async function tlStreakHtml(fresh) {
   if (s.currentStreak < 1) return "";
   return `<div class="streak-line">${withAnimEmoji(t("streak_won")(s.currentStreak), streakFlameHtml(s.currentStreak))}</div>`;
 }
-// de deur op de Duels-pagina (meetpunt timeline-door) of de nieuwsbalk; ligt er al een potje (ready), dan de schuif, anders het laadscherm
+// het lijstje naast 🌐 (meetpunt timeline-door; tot 8/12 de deur op Duels) of de nieuwsbalk; ligt er al een potje (ready), dan de schuif, anders het laadscherm
 // met de TI/ME-tegel tot de kaarten er liggen (worldGo). Het adres /timeline/ opent hem in init.
 function openTimeline(src) {
-  if (src === "door") gcCount("timeline-door", "Timeline: opened via the door on Duels");
+  if (src === "door") gcCount("timeline-door", "Timeline: opened via the game menu");
   return worldGo("t", loadTl, (TL) => TL.open(tlHost()), () => window.JaardleTimeline?.ready?.());
 }
 function duelNews() { try { return Number(localStorage.getItem("jaardle:duel-news")) || 0; } catch (e) { return 0; } }
@@ -15428,6 +15445,7 @@ function closeAllModals() {
   for (const id of APP_PAGES) appPageSet(id, false);   // de Duels- of Timeline-pagina ging mee dicht: weer het adres van de daily
   setModalUrl(null);
   retryDeferredPopups();   // beloning/kroning die voor dit scherm moest wijken (bv. de recap)
+  peekResume();   // het lijstje met de spellen wachtte op de recap (doorPeek); ✕, de achtergrond en Esc komen hier, niet in closeModal (8/12)
 }
 
 async function doAuth(mode, e) {
@@ -16253,15 +16271,33 @@ async function init() {
   document.getElementById("menu-wrap").hidden = false;
   const menuBtn = document.getElementById("menu-btn");
   const menuPop = document.getElementById("menu-pop");
-  menuBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleLangMenu(false); toggleMenu(); });
-  // De deur naast 🌐 (21/11/2026 naar Duels, daarvoor ⋮ → Duels; 22/11 rond: Jaardle → Duels → Timeline → Jaardle, zie doorTap). Een
-  // echte link (voor Google): een gewone tik blijft in de app, Ctrl/⌘/Shift-klik of middelklik laat de browser een nieuw tabblad openen.
-  document.getElementById("world-door")?.addEventListener("click", (e) => {
-    if (newTabClick(e)) return;
-    e.preventDefault();
-    toggleMenu(false); toggleLangMenu(false);
-    doorTap();
-  });
+  menuBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleLangMenu(false); toggleWorldMenu(false); toggleMenu(); });
+  // De knop naast 🌐 (21/11/2026 als deur naar Duels, daarvoor ⋮ → Duels; 22/11 rond; 8/12 een lijstje, zie syncDoor): een tik klapt het
+  // lijstje uit of in, een regel brengt je naar dat spel (worldTap). De regels zijn echte links (voor Google): Ctrl/⌘/Shift-klik of
+  // middelklik laat de browser een nieuw tabblad openen. Ging het lijstje na je daily vanzelf open (doorPeek), dan houdt een tik op de knop
+  // of erin wijzen het open. Meetpunt world-menu: het lijstje opengetikt.
+  const worldWrap = document.getElementById("world-wrap"), worldPop = document.getElementById("world-pop"), worldBtn = document.getElementById("world-door");
+  if (worldWrap && worldPop && worldBtn) {
+    worldBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMenu(false); toggleLangMenu(false);
+      if (worldPop.dataset.peek) { toggleWorldMenu(true); peekOff(); return; }   // vanzelf open: deze tik houdt het open
+      const open = worldPop.hidden;
+      toggleWorldMenu(open);
+      if (open) { peekOff(); gcCount("world-menu", "Door: game menu opened"); }
+    });
+    const keep = () => clearTimeout(worldPeekTimer);   // even kijken: het vanzelf geopende lijstje blijft staan
+    worldWrap.addEventListener("pointerenter", keep);
+    worldWrap.addEventListener("focusin", keep);
+    worldPop.addEventListener("click", (e) => {
+      const a = e.target.closest(".wd-item");
+      if (!a || newTabClick(e)) return;
+      e.preventDefault();
+      toggleWorldMenu(false);
+      worldTap(a.dataset.w);
+    });
+    document.addEventListener("click", (e) => { if (!worldPop.hidden && !worldWrap.contains(e.target)) toggleWorldMenu(false); });
+  }
   menuPop.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
@@ -16354,7 +16390,7 @@ async function init() {
   // outside-patroon als het ⋮-menu. Lijst komt uit LANGS (zie renderLangMenu).
   const langBtn = document.getElementById("lang-btn");
   const langPop = document.getElementById("lang-pop");
-  langBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMenu(false); toggleLangMenu(); });
+  langBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleMenu(false); toggleWorldMenu(false); toggleLangMenu(); });
   langPop.addEventListener("click", (e) => {
     const item = e.target.closest("[data-lang]");
     if (item) setLang(item.dataset.lang);
@@ -16386,6 +16422,13 @@ async function init() {
   document.getElementById("help-btn")?.addEventListener("click", () => openModal("modal-help"));
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    const wp = document.getElementById("world-pop");   // het lijstje met de spellen: alleen dat dicht
+    if (wp && !wp.hidden) {
+      const inside = document.getElementById("world-wrap")?.contains(document.activeElement);
+      toggleWorldMenu(false);
+      if (inside) document.getElementById("world-door")?.focus();
+      return;
+    }
     const rw = document.getElementById("modal-rewards");
     if (rewardsReturnTo && rw && !rw.hidden) { rewardsReturn(); return; }
     if (!document.getElementById("modal-login").hidden) dropTeamIntent();

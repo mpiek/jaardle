@@ -74,7 +74,7 @@ test("de deeltekst: score, blokjes in speelvolgorde en het adres", () => {
   assert.deepEqual([0, 4, 5, 9, 10, 19, 20, 55].map(endBand), ["0-4", "0-4", "5-9", "5-9", "10-19", "10-19", "20+", "20+"]);
 });
 
-test("Timeline-pagina — de build schrijft /timeline/ in elke taal: vindbaar, in de sitemap, eigen kop, de deur gaat naar Jaardle", () => {
+test("Timeline-pagina — de build schrijft /timeline/ in elke taal: vindbaar, in de sitemap, eigen kop, het lijstje naast 🌐 linkt naar Jaardle", () => {
   const read = (f) => readFileSync(join(ROOT, f), "utf8");
   const pages = { "timeline/index.html": ["en", "/timeline/", "/"], "en/timeline/index.html": ["en", "/timeline/", "/"],
     "nl/timeline/index.html": ["nl", "/nl/timeline/", "/nl/"], "de/timeline/index.html": ["de", "/de/timeline/", "/de/"],
@@ -88,7 +88,8 @@ test("Timeline-pagina — de build schrijft /timeline/ in elke taal: vindbaar, i
     assert.match(h, new RegExp(`<link rel="canonical" href="https://jaardle\\.com${url}">`), f);
     assert.match(h, /<title>Jaardle Timeline[^<]*<\/title>/, f);
     assert.match(h, /<header class="site-intro sr-only">\n\s+<h1>Jaardle Timeline[^<]*<\/h1>/, `${f}: eigen kop zonder data-i18n`);
-    assert.match(h, new RegExp(`<a id="world-door" class="kop-door kop-wheel" data-at="t" href="${home}" aria-label="Jaardle"`), `${f}: de deur gaat naar Jaardle`);
+    assert.match(h, /<button id="world-door" class="kop-door kop-wheel" type="button" data-at="t" aria-haspopup="menu" aria-expanded="false" aria-controls="world-pop" aria-label="Timeline"/, `${f}: de knop zegt Timeline`);
+    assert.match(h, new RegExp(`<a class="wd-item" role="menuitem" data-w="j" href="${home}">`), `${f}: het lijstje linkt naar Jaardle in dezelfde taal`);
     assert.ok(!/<script[^>]+timeline\.js/.test(h), `${f}: timeline.js laadt lui (game.js)`);
     assert.equal(h.match(/content="(default-src[^"]*)"/)[1], main.match(/content="(default-src[^"]*)"/)[1], `${f}: zelfde CSP als de hoofdpagina`);
   }
@@ -99,9 +100,13 @@ test("Timeline-pagina — de build schrijft /timeline/ in elke taal: vindbaar, i
   for (const f of Object.keys(pages)) assert.equal(ldName(f), "Jaardle Timeline", `${f}: ld+json-naam`);
   for (const [f, n] of [["index.html", "Jaardle"], ["nl/index.html", "Jaardle"], ["duels/index.html", "Jaardle Duels"], ["nl/duels/index.html", "Jaardle Duels"],
     ["de/duels/index.html", "Jaardle Duelle"], ["es/duels/index.html", "Jaardle Duelos"], ["pt/duels/index.html", "Jaardle Duelos"]]) assert.equal(ldName(f), n, `${f}: ld+json-naam`);
-  // de deur op Duels gaat naar Timeline, op Jaardle naar Duels
-  assert.match(read("nl/duels/index.html"), /<a id="world-door" class="kop-door kop-wheel" data-at="d" href="\/nl\/timeline\/" aria-label="Timeline"/);
-  assert.match(main, /<a id="world-door" class="kop-door kop-wheel" data-at="j" href="\/nl\/duels\/"/);
+  // de knop zegt waar je bent; het lijstje erachter is op elke pagina hetzelfde (alle spellen, in de taal van de pagina)
+  assert.match(read("nl/duels/index.html"), /<button id="world-door" class="kop-door kop-wheel" type="button" data-at="d" [^>]*aria-label="Duels"/);
+  assert.match(main, /<button id="world-door" class="kop-door kop-wheel" type="button" data-at="j" [^>]*aria-label="Jaardle"/);
+  const list = (h) => h.match(/<div id="world-pop" class="wd-pop" role="menu" hidden>[^]*?<\/div>/)[0];
+  assert.equal(list(read("nl/duels/index.html")), list(main));
+  assert.equal(list(read("nl/timeline/index.html")), list(main));
+  assert.match(list(main), /data-w="j" href="\/nl\/"[^]*data-w="d" href="\/nl\/duels\/"[^]*data-w="t" href="\/nl\/timeline\/"/);
 });
 
 test("timeline.js — lui geladen door game.js, een pagina zoals /duels/ (één tegelijk), de kop in #mode-tabs, 🗓️-laadscherm", () => {
@@ -133,23 +138,40 @@ test("timeline.js — lui geladen door game.js, een pagina zoals /duels/ (één 
   assert.ok(!/\btl-kop\b|HOME\[/.test(SRC), "geen eigen kop of terugknop meer");
 });
 
-test("de deur naast 🌐 gaat rond: Jaardle → Duels → Timeline → Jaardle; de tegel is waar je bent (logo), het stipje ook", () => {
+test("de knop naast 🌐 klapt uit tot een lijstje met de spellen (8/12; was de rondgaande deur van 22/11); de tegel is waar je bent", () => {
   const GAME = readFileSync(join(ROOT, "game.js"), "utf8"), CSS = readFileSync(join(ROOT, "style.css"), "utf8");
   const TPL = readFileSync(join(ROOT, "index.template.html"), "utf8");
-  assert.match(GAME, /const DOOR_NEXT = \{ j: "duels", d: "timeline", t: "" \};/);
-  assert.match(GAME, /if \(at === "j"\) \{ newsSeen\("duels"\); openDuels\("door"\); \}\n\s+else if \(at === "d"\) openTimeline\("door"\);\n\s+else goJaardle\(\);/);
-  assert.match(GAME, /function goJaardle\(\) \{ return worldGo\("j", \(\) => Promise\.resolve\(null\), \(\) => \{ closeModal\(TL_PAGE\); return firstGameP; \}, \(\) => firstGameDone\); \}/, "Timeline → Jaardle (de deur en de Jaardle-kaart op het eindscherm van de daily)");
+  assert.ok(!/DOOR_NEXT|doorTap|kw-dots|kw-fan/.test(GAME + CSS + TPL), "niets meer van het rondgaan, de stipjes of de waaier");
+  assert.match(GAME, /const WORLD_DIR = \{ j: "", d: "duels", t: "timeline" \};/);
+  assert.match(GAME, /function worldTap\(w\) \{\n\s+if \(w === worldNow\(\)\) return;[^\n]*\n\s+if \(w === "d"\) \{ newsSeen\("duels"\); openDuels\("door"\); \}\n\s+else if \(w === "t"\) openTimeline\("door"\);\n\s+else goJaardle\(\);/, "elk spel rechtstreeks, langs de wegen van de nieuwsbalk");
+  assert.match(GAME, /function goJaardle\(\) \{\n\s+const show = \(\) => \{ APP_PAGES\.forEach\(\(id\) => \{ if \(document\.getElementById\(id\)\?\.hidden === false\) closeModal\(id\); \}\); return firstGameP; \};/, "naar Jaardle vanaf Duels én Timeline");
   assert.match(GAME, /function worldNow\(\) \{ const b = document\.body; return b\.hasAttribute\("data-tlhome"\) \? "t" : b\.hasAttribute\("data-duelshome"\) \? "d" : "j"; \}/);
-  assert.match(GAME, /function appPageSet\(id, on\) \{[^]*?syncDoor\(\);\n\}/, "elke wissel van pagina zet de deur goed");
-  // de drie tegels in de deur; per plek de eigen tegel voor (22/11 avond, zijn "logo verwacht van waar je nu bent") en het eigen stipje aan
+  assert.match(GAME, /function appPageSet\(id, on\) \{[^]*?syncDoor\(\);\n\}/, "elke wissel van pagina zet de knop en het lijstje goed");
+  // syncDoor: de tegels in het lijstje zijn een kopie uit de knop, de links in de taal van nu, ✓ (aria-current) waar je bent
+  assert.match(GAME, /if \(tile && !tile\.firstChild\) tile\.innerHTML = d\.querySelector\(`\.kw-tile\[data-w="\$\{w\}"\]`\)\?\.innerHTML \|\| "";/);
+  assert.match(GAME, /a\.setAttribute\("href", langHref\(WORLD_DIR\[w\] \|\| ""\)\);\n\s+if \(w === at\) a\.setAttribute\("aria-current", "page"\); else a\.removeAttribute\("aria-current"\);/);
+  // open en dicht: de knop, een tik ernaast, Esc; ⋮ en 🌐 sluiten elkaar en het lijstje
+  assert.match(GAME, /pop\.hidden = !open;\n\s+btn\.setAttribute\("aria-expanded", String\(open\)\);\n\s+pop\.classList\.remove\("wd-in"\);/);
+  assert.match(GAME, /document\.addEventListener\("click", \(e\) => \{ if \(!worldPop\.hidden && !worldWrap\.contains\(e\.target\)\) toggleWorldMenu\(false\); \}\);/);
+  assert.match(GAME, /const wp = document\.getElementById\("world-pop"\);[^\n]*\n\s+if \(wp && !wp\.hidden\) \{/, "Esc sluit eerst het lijstje");
+  assert.match(GAME, /toggleLangMenu\(false\); toggleWorldMenu\(false\); toggleMenu\(\);/);
+  assert.match(GAME, /toggleMenu\(false\); toggleWorldMenu\(false\); toggleLangMenu\(\);/);
+  // de template: de knop met alle tegels en ▾, daarna het lijstje met een regel per spel
   for (const w of ["j", "d", "t"]) assert.match(TPL, new RegExp(`<span class="kw-tile" data-w="${w}">`));
-  assert.match(TPL, /<span class="kw-dots" aria-hidden="true"><i data-w="j"><\/i><i data-w="d"><\/i><i data-w="t"><\/i><\/span>/);
+  assert.match(TPL, /<\/span><\/span><span class="wd-caret" aria-hidden="true">▾<\/span><\/button>\n\s+<div id="world-pop" class="wd-pop" role="menu" hidden>/);
+  assert.match(TPL, /<a class="wd-item" role="menuitem" data-w="j" href="\{\{href:\}\}">[^\n]*<span class="wd-name">Jaardle<\/span><\/a>/);
+  assert.match(TPL, /<a class="wd-item" role="menuitem" data-w="t" href="\{\{href:timeline\}\}">[^\n]*<span class="wd-name">Timeline<\/span><\/a>/);
+  // CSS: in het vak van de oude deur (2.5rem), de tegel van waar je bent voor, het lijstje zoals 🌐
+  assert.match(CSS, /\.kop-door \{[^}]*width: 2\.5rem;\n\s+height: 2\.5rem;/);
   assert.match(CSS, /\.kop-wheel\[data-at="j"\] \.kw-tile\[data-w="j"\], \.kop-wheel\[data-at="d"\] \.kw-tile\[data-w="d"\], \.kop-wheel\[data-at="t"\] \.kw-tile\[data-w="t"\] \{ opacity: 1; transform: none;/);
-  assert.match(CSS, /\.kop-wheel\[data-at="j"\] \.kw-tile\[data-w="d"\], \.kop-wheel\[data-at="d"\] \.kw-tile\[data-w="t"\], \.kop-wheel\[data-at="t"\] \.kw-tile\[data-w="j"\] \{ transform: translateX\(12px\) scale\(0\.86\); \}/, "de volgende staat rechts klaar");
-  assert.match(CSS, /\.kop-wheel\[data-at="j"\] \.kw-dots i\[data-w="j"\], \.kop-wheel\[data-at="d"\] \.kw-dots i\[data-w="d"\], \.kop-wheel\[data-at="t"\] \.kw-dots i\[data-w="t"\] \{ width: 11px; opacity: 1; \}/);
+  assert.match(CSS, /\.kop-wheel\[aria-expanded="true"\] \.wd-caret \{ transform: rotate\(180deg\); \}/);
+  assert.match(CSS, /#lang-pop, #world-pop \{\n\s+position: absolute;/, "dezelfde pop als de taalkeuze");
+  assert.match(CSS, /\.wd-item\[aria-current="page"\] \.wd-name::after \{ content: " ✓"; \}/, "✓ waar je bent, zoals bij de talen");
+  assert.match(CSS, /\.wd-item \{[^}]*min-height: 2\.75rem;/, "rijen van 44 px");
   assert.match(CSS, /\.kop-wheel\.has-new::after \{ display: none; \}/, "niet het algemene deur-stipje: dat staat in de hoek van de knop, niet van de tegel");
   assert.match(CSS, /\.kop-wheel\.has-new:not\(\[data-at="d"\]\) \.kw-face::after \{[^}]*top: -3px; right: -3px;[^}]*background: var\(--achv-new, #e5484d\);/, "jouw beurt: rood stipje rechtsboven op de tegel (niet op Duels zelf)");
-  assert.doesNotMatch(CSS, /\.kop-wheel\.has-new[^{]*\.kw-dots/, "de drie stipjes eronder blijven gewoon de carrousel-hint");
+  assert.match(CSS, /#world-door\.has-new:not\(\[data-at="d"\]\) ~ #world-pop \.wd-item\[data-w="d"\] \.wd-tile::after \{/, "en op de Duels-regel");
+  assert.match(CSS, /@media \(prefers-reduced-motion: no-preference\) \{\n\s+#world-pop\.wd-in \{ animation: wd-pop/, "de val alleen zonder minder beweging");
   // de TI/ME-tegel: blauw, met de tijdlijnen erachter (make_time_icon.py)
   assert.match(TPL, /<span class="kw-tile" data-w="t"><svg class="kd-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="128" fill="#1e88e5"\/><g fill="#1565c0">/);
 });

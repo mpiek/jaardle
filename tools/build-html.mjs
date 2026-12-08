@@ -74,9 +74,9 @@ function hreflangBlock(LANGS, LANG_CODES, DEFAULT_LANG, dir = "") {
 // subpagina haalt de build de data-i18n-attributen van die twee weg, anders zet applyLang() er bij het laden de tekst van de
 // hoofdpagina overheen (Google draait de JS ook). Gevolg: na een taalwissel op de pagina zelf blijft die verborgen intro in de
 // oude taal staan, tot de volgende keer laden.
-// at/next/label (22/11/2026): de deur naast 🌐 gaat rond Jaardle → Duels → Timeline → Jaardle. at = deze pagina (data-at op #world-door,
-// style.css kiest daarmee tegel en stipje), next = de pagina achter de deur (de echte link), label = de naam daarvan (aria-label; voor
-// Duels de vertaling door_duels uit I18N). noindex: de pagina staat niet in de sitemap en krijgt <meta name="robots" content="noindex">.
+// at (22/11/2026; 8/12 uitklappen i.p.v. rondgaan): het spel van deze pagina, voor de knop naast 🌐 (data-at op #world-door: style.css
+// kiest daarmee de tegel; de naam is het aria-label, voor Duels de vertaling door_duels uit I18N). De links in het lijstje erachter zijn
+// {{href:}}, {{href:duels}} en {{href:timeline}}. noindex: de pagina staat niet in de sitemap en krijgt <meta name="robots" content="noindex">.
 // icon (28/11/2026): het eigen favicon van de pagina (de tegel uit de deur: DU/EL, TI/ME), als /favicon-<naam>.svg, -96.png en -192.png.
 // listdle.com (en Google's favicon-dienst) nemen het favicon van de pagina, geen og:image, dus kreeg /timeline/ daar het groene JA/AR
 // (zijn "als ik daar /timeline indien zie ik het normale groen logo ipv het blauwe"). Geen deelplaatje: een groot plaatje bij een
@@ -84,9 +84,9 @@ function hreflangBlock(LANGS, LANG_CODES, DEFAULT_LANG, dir = "") {
 // ldName (24/11/2026): de naam in de structured data (ld+json), zodat Google /duels/ en /timeline/ als eigen spel ziet en niet als
 // nog een "Jaardle". Krijgt get(key) voor een vertaling; zonder ldName is het "Jaardle".
 const PAGES = [
-  { dir: "", at: "j", next: "duels", strings: null },
+  { dir: "", at: "j", strings: null },
   // aliases: extra adressen die alleen doorsturen (22/11, zijn "ja doe maar": wie jaardle.com/duel intikt, belandt niet op een 404).
-  { dir: "duels", at: "d", next: "timeline", label: "Timeline", aliases: ["duel"], image: "/og-duel.jpg", icon: "/favicon-duels",
+  { dir: "duels", at: "d", aliases: ["duel"], image: "/og-duel.jpg", icon: "/favicon-duels",
     ldName: (get) => `Jaardle ${get("door_duels")}`, strings: {
     nl: { meta_title: "Jaardle Duels — daag een vriend uit: wie raadt het jaar het best?",
       meta_share_title: "⚔️ Jaardle-duel: daag een vriend uit",
@@ -117,7 +117,7 @@ const PAGES = [
   // 🗓️ Timeline (22/11/2026): eerst een losse alpha-pagina, nu een pagina van de app (zijn "zelfde bovenscherm als duels dat je ook profiel
   // enzo hebt want is 1 account"). Titel en kop per taal met het eigen woord voor tijdlijn. Eerst alpha met noindex; sinds 24/11 vindbaar
   // en in de sitemap (Search Console: "Excluded by 'noindex' tag").
-  { dir: "timeline", at: "t", next: "", label: "Jaardle", icon: "/favicon-timeline", ldName: () => "Jaardle Timeline", strings: {
+  { dir: "timeline", at: "t", icon: "/favicon-timeline", ldName: () => "Jaardle Timeline", strings: {
     nl: { meta_title: "Jaardle Timeline — leg de geschiedenis op volgorde (tijdlijn-spel)",
       meta_share_title: "🗓️ Jaardle Timeline: leg de geschiedenis op volgorde",
       meta_desc: "Leg historische gebeurtenissen op de goede plek in je tijdlijn. Elke kaart draait om en laat het jaar zien. Drie fouten en je bent af. Gratis, zonder account.",
@@ -228,10 +228,9 @@ function render(template, code, mod, csp, gameSrc, page = PAGES[0]) {
     .replace(/\{\{manifestHref\}\}/g, meta.path ? `/${meta.path}/manifest.webmanifest` : "/manifest.webmanifest")
     .replace(/\{\{html\}\}/g, meta.html)
     .replace(/\{\{url\}\}/g, pageUrl(meta.path, page.dir))
-    // de deur naast 🌐: waar je bent, waar hij heen gaat en hoe die pagina heet (zie PAGES)
+    // de knop naast 🌐: waar je bent en hoe dat spel heet (zie PAGES)
     .replace(/\{\{doorAt\}\}/g, page.at)
-    .replace(/\{\{doorLabel\}\}/g, () => escAttr(page.label || get("door_duels")))
-    .replace(/\{\{href:next\}\}/g, () => pageUrl(meta.path, page.next).slice(BASE_URL.length))
+    .replace(/\{\{doorLabel\}\}/g, () => escAttr({ j: "Jaardle", d: get("door_duels"), t: "Timeline" }[page.at]))
     // {{href:duels}} → het pad van een pagina in deze taal ("/nl/duels/", "/duels/"): echte links voor crawlers.
     .replace(/\{\{href:([\w-]*)\}\}/g, (_, dir) => {
       if (dir && !PAGES.some((p) => p.dir === dir)) throw new Error(`{{href:${dir}}}: geen pagina /${dir}/ in PAGES`);
@@ -303,7 +302,7 @@ for (const page of PAGES) {
 }
 
 for (const page of PAGES) {
-  if (!["j", "d", "t"].includes(page.at) || !PAGES.some((p) => p.dir === page.next)) throw new Error(`Pagina /${page.dir}/: at of next klopt niet`);
+  if (!["j", "d", "t"].includes(page.at)) throw new Error(`Pagina /${page.dir}/: at klopt niet`);
 }
 
 let count = 0;

@@ -141,19 +141,20 @@ test("game.js ↔ duel.js — lui geladen, de deur naast 🌐, link, duelronde g
   assert.ok(!/<script[^>]+duel\.js/.test(TPL), "duel.js staat niet in de pagina: alleen lui");
   // 21/11: geen menu-regel meer, maar de deur naast 🌐 (het Duels-icoon in de vorm van het Jaardle-icoontje: DU/EL, zwaarden erachter)
   assert.ok(!/data-action="duels"/.test(TPL), "geen ⚔️ Duels meer in het ⋮-menu");
-  // 22/11: de deur gaat rond (Jaardle → Duels → Timeline → Jaardle): één #world-door met de drie tegels; de build zet per pagina waar je
-  // bent (data-at), waar hij heen gaat (href) en hoe dat heet; de DU/EL-tegel is dezelfde als eerst
-  assert.match(TPL, /<\/div>\n\s+<!--[^]*?-->\n\s+<a id="world-door" class="kop-door kop-wheel" data-at="\{\{doorAt\}\}" href="\{\{href:next\}\}" aria-label="\{\{doorLabel\}\}" title="\{\{doorLabel\}\}">/, "direct na 🌐, vóór de tabs");
+  // 22/11: de deur ging rond (Jaardle → Duels → Timeline → Jaardle); 8/12: een knop met de tegel van waar je bent die uitklapt tot een
+  // lijstje met alle spellen (#world-pop, zoals 🌐). De build zet per pagina waar je bent (data-at) en hoe dat heet; de DU/EL-tegel is dezelfde
+  assert.match(TPL, /<\/div>\n\s+<!--[^]*?-->\n\s+<div id="world-wrap" class="wd-wrap">\n\s+<button id="world-door" class="kop-door kop-wheel" type="button" data-at="\{\{doorAt\}\}" aria-haspopup="menu" aria-expanded="false" aria-controls="world-pop" aria-label="\{\{doorLabel\}\}" title="\{\{doorLabel\}\}">/, "direct na 🌐, vóór de tabs");
   assert.ok(TPL.indexOf('id="world-door"') > TPL.indexOf('id="lang-wrap"') && TPL.indexOf('id="world-door"') < TPL.indexOf('class="tab" data-mode="daily"'));
   assert.match(TPL, /<span class="kw-tile" data-w="d"><svg class="kd-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="128" fill="#e8794a"\/>/, "de DU/EL-tegel");
   assert.ok(!/menu_duels|menu_login_short/.test(GAME), "oude teksten weg");
   assert.equal((GAME.match(/door_duels: "Duel(s|le|os)",/g) || []).length, 5, "de deur in vijf talen");
   assert.match(GAME, /else if \(action === "duels"\) openDuels\(\);/, "de nieuws-balk opent Duels nog steeds");
-  assert.match(GAME, /document\.getElementById\("world-door"\)\?\.addEventListener\("click", \(e\) => \{\n[^]*?if \(newTabClick\(e\)\) return;\n\s+e\.preventDefault\(\);[^}]*?doorTap\(\);/);
-  assert.match(GAME, /if \(at === "j"\) \{ newsSeen\("duels"\); openDuels\("door"\); \}/, "op Jaardle gaat de deur naar Duels");
-  // 22/11: de deur is een echte link (Google vindt /duels/ via de hoofdpagina), in elke taal naar de eigen /…/duels/
-  assert.match(TPL, /<i data-w="t"><\/i><\/span><\/a>\n\s+<!-- Het logo in het midden/, "de deur sluit als link; daarna het logo (23/11)");
-  assert.match(GAME, /  syncDoor\(\);   \/\/ de link en het label van de deur in de nieuwe taal/, "taalwissel: de link gaat mee");
+  assert.match(GAME, /worldPop\.addEventListener\("click", \(e\) => \{\n\s+const a = e\.target\.closest\("\.wd-item"\);\n\s+if \(!a \|\| newTabClick\(e\)\) return;\n\s+e\.preventDefault\(\);\n\s+toggleWorldMenu\(false\);\n\s+worldTap\(a\.dataset\.w\);/, "een regel: in de app; Ctrl/⌘-klik = nieuw tabblad");
+  assert.match(GAME, /if \(w === "d"\) \{ newsSeen\("duels"\); openDuels\("door"\); \}/, "de Duels-regel gaat naar Duels");
+  // de regels zijn echte links (Google vindt /duels/ en /timeline/ via elke pagina), in elke taal naar de eigen /…/duels/
+  assert.match(TPL, /<a class="wd-item" role="menuitem" data-w="d" href="\{\{href:duels\}\}"><span class="wd-tile" aria-hidden="true"><\/span><span class="wd-name" data-i18n="door_duels">\{\{i18n:door_duels\}\}<\/span><\/a>/);
+  assert.match(TPL, /<\/div>\n\s+<\/div>\n\s+<!-- Het logo in het midden/, "het lijstje sluit; daarna het logo (23/11)");
+  assert.match(GAME, /  syncDoor\(\);   \/\/ de link en het label van de deur in de nieuwe taal/, "taalwissel: de links gaan mee");
   assert.match(GAME, /document\.getElementById\("world-door"\)\?\.classList\?\.toggle\("has-new", duel\);/, "het stipje voor een duel staat op de deur");
   assert.match(GAME, /const has = achvNewLoad\(\)\.length > 0 \|\| podiumHasNew\(\) \|\| eventHasNew\(\);/, "⋮ zonder duel-stipje");
   assert.match(GAME, /"modal-leaderboard", "modal-recap", "modal-login"\];/, "één paneel tegelijk; de Duels-pagina is geen paneel (die blijft eronder staan)");
@@ -795,9 +796,10 @@ test("Duels-pagina — de build schrijft /duels/ in elke taal met een eigen tite
     assert.ok(mi, `${f}: eigen intro zonder data-i18n`);
     assert.match(mi[1], /Duel/, `${f}: de kop gaat over duels`);
     assert.match(mi[2], /<strong>[^<]+<\/strong>[^]*<strong>[^<]+<\/strong>/, `${f}: beide vormen genoemd`);
-    assert.match(h, new RegExp(`<a id="world-door" class="kop-door kop-wheel" data-at="d" href="${url.slice("https://jaardle.com".length).replace(/duels\/$/, "timeline/")}" aria-label="Timeline"`), `${f}: de deur gaat naar Timeline`);
-    // verder precies de hoofdpagina (zelfde scripts, CSP, game.js-versie): alleen de <head>-teksten, de intro en de deur verschillen
-    const body = (x) => x.slice(x.indexOf("<body>")).replace(/<header class="site-intro sr-only">[^]*?<\/header>/, "").replace(/<a id="world-door"[^>]*>/, "");
+    assert.match(h, /<button id="world-door" class="kop-door kop-wheel" type="button" data-at="d" aria-haspopup="menu" aria-expanded="false" aria-controls="world-pop" aria-label="Duel(s|le|os)"/, `${f}: de knop zegt Duels`);
+    assert.match(h, new RegExp(`<a class="wd-item" role="menuitem" data-w="t" href="${url.slice("https://jaardle.com".length).replace(/duels\/$/, "timeline/")}">`), `${f}: het lijstje linkt naar Timeline in dezelfde taal`);
+    // verder precies de hoofdpagina (zelfde scripts, CSP, game.js-versie): alleen de <head>-teksten, de intro en de knop verschillen
+    const body = (x) => x.slice(x.indexOf("<body>")).replace(/<header class="site-intro sr-only">[^]*?<\/header>/, "").replace(/<button id="world-door"[^>]*>/, "");
     if (lang === "nl") assert.equal(body(h), body(main), "zelfde <body> als /nl/ (op de intro na)");
     assert.equal(h.match(/content="(default-src[^"]*)"/)[1], main.match(/content="(default-src[^"]*)"/)[1], `${f}: zelfde CSP`);
   }
@@ -806,8 +808,9 @@ test("Duels-pagina — de build schrijft /duels/ in elke taal met een eigen tite
   assert.match(read("sitemap.xml"), /<loc>https:\/\/jaardle\.com\/nl\/duels\/<\/loc>/);
   // de hoofdpagina houdt de vertaalbare intro, en linkt naar de Duels-pagina in de eigen taal
   assert.match(main, /<h1 data-i18n="intro_h1">/);
-  assert.match(main, /<a id="world-door" class="kop-door kop-wheel" data-at="j" href="\/nl\/duels\/" aria-label="Duels"/);
-  assert.match(read("index.html"), /<a id="world-door" class="kop-door kop-wheel" data-at="j" href="\/duels\/"/);
+  assert.match(main, /<button id="world-door" class="kop-door kop-wheel" type="button" data-at="j" aria-haspopup="menu" aria-expanded="false" aria-controls="world-pop" aria-label="Jaardle"/);
+  assert.match(main, /<a class="wd-item" role="menuitem" data-w="d" href="\/nl\/duels\/">/);
+  assert.match(read("index.html"), /<a class="wd-item" role="menuitem" data-w="d" href="\/duels\/">/);
 });
 
 test("Duels-pagina — /duel/ (enkelvoud) stuurt in elke taal door naar /…/duels/, met ?query; noindex en niet in de sitemap", () => {
@@ -1682,7 +1685,7 @@ test("Eigen favicon voor Duels en Timeline — de <link>-regels per pagina, de J
   assert.match(TPL, /n = h\.replace\(\/\^\\\/favicon\(\?=\\\.svg\|-\\d\)\/, s\.icon\);/);
   assert.match(GAME, /n = on \? h\.replace\(\/\^\\\/favicon\(\?=\\\.svg\|-\\d\)\/, icon\) : h\.replace\(icon, "\/favicon"\);/);
   assert.match(GAME, /const sk = document\.documentElement\?\.dataset\?\.season;\n\s+return sk && SEASONS\[sk\]\?\.icon \? `\$\{SEASONS\[sk\]\.icon\}\.svg\?v=2` : "\/favicon\.svg\?v=2";/, "jlIconSrc");
-  assert.match(GAME, /const jt = d\.querySelector\('\.kw-tile\[data-w="j"\] img'\), ic = jlIconSrc\(\);/, "de JA/AR-tegel in de deur (en de Jaardle-kaart op het eindscherm van de Timeline-daily)");
+  assert.match(GAME, /const ic = jlIconSrc\(\);\n\s+if \(ic\) document\.querySelectorAll\('#world-wrap \[data-w="j"\] img, \.acct-promise-logo'\)/, "de JA/AR-tegel in de knop en in het lijstje (en de Jaardle-kaart op het eindscherm van de Timeline-daily)");
   // zo gedraagt het season-script zich op /timeline/ met de kerst-skin: Jaardle-iconen worden kerst, het Timeline-icoon blijft
   const swap = (h, icon) => h.replace(/^\/favicon(?=\.svg|-\d)/, icon);
   assert.equal(swap("/favicon-96.png?v=2", "/favicon-kerst"), "/favicon-kerst-96.png?v=2");

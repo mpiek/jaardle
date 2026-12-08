@@ -5683,8 +5683,8 @@ test("NEWS — elke rij is sluitend: id, datums, kleur, menu-actie en tekst in a
     assert.match(n.from, /^\d{4}-\d\d-\d\d$/); assert.match(n.to, /^\d{4}-\d\d-\d\d$/); assert.ok(n.from <= n.to);
     assert.equal(n.tint.length, 2); for (const c of n.tint) assert.match(c, /^#[0-9a-f]{6}$/i);
     if (n.url) assert.match(n.url, /^https:\/\/[a-z0-9.-]+(\/|$)/, `${n.id}: een link naar een ander spel van ons`);
-    else assert.ok(new RegExp(`class="menu-item" role="menuitem" data-action="${n.action}"`).test(tmpl) || (typeof T.NEWS_OPEN[n.action] === "function" && /<a id="world-door"/.test(tmpl)),
-      "de actie is een scherm in het ⋮-menu, of een wereld achter de deur naast 🌐 die de balk zelf opent (NEWS_OPEN: Duels, Timeline)");
+    else assert.ok(new RegExp(`class="menu-item" role="menuitem" data-action="${n.action}"`).test(tmpl) || (typeof T.NEWS_OPEN[n.action] === "function" && /<button id="world-door"/.test(tmpl)),
+      "de actie is een scherm in het ⋮-menu, of een spel uit het lijstje naast 🌐 dat de balk zelf opent (NEWS_OPEN: Duels, Timeline)");
     if (n.svg) assert.match(T.NEWS_SVG[n.svg] || "", /^<svg class="kd-logo" viewBox="0 0 100 100"[\s\S]*<\/svg>$/, `${n.id}: het icoon staat in NEWS_SVG`);
     if (n.tile) assert.match(tmpl, new RegExp(`class="kw-tile" data-w="${n.tile}"`), `${n.id}: de tegel staat in de deur`);
     for (const k of Object.keys(T.LANGS)) {
@@ -5781,7 +5781,7 @@ test("NEWS — Birdaoke (3/12): twee weken, een link naar birdaoke.com in een ni
   assert.ok(!/[?&]ref=/.test(n.url), "geen ?ref aan de link");
 });
 
-test("De deur waaiert uit (26/11): hooguit PEEK_DAYS dagen, één keer per dag, nooit voor wie een wereld kent", () => {
+test("Het lijstje met de spellen gaat na je daily één keer vanzelf open (8/12; was de waaier van 26/11): hooguit PEEK_DAYS dagen, één keer per dag, nooit voor wie een wereld kent", () => {
   const day = "2026-11-26";
   assert.equal(T.PEEK_DAYS, 3);
   assert.equal(T.doorPeekDue({}, day, false), true, "nieuw toestel");
@@ -5801,9 +5801,14 @@ test("De deur waaiert uit (26/11): hooguit PEEK_DAYS dagen, één keer per dag, 
   assert.match(GAME, /renderNx\(true\);\n\s+doorPeekSoon\(\);/, "na het tekenen van het eindscherm");
   assert.match(GAME, /if \(on\) \{ newsSeen\(id === TL_PAGE \? "timeline" : "duels"\); peekOff\(\); \}/, "een wereld openen = nooit meer waaieren");
   assert.match(GAME, /function doorPeek\(\) \{[\s\S]*?prefers-reduced-motion: reduce[\s\S]*?box\.top < 0 \|\| box\.bottom > innerHeight/, "niet met minder beweging, alleen als de deur in beeld is");
-  assert.match(CSS, /\.kw-fan \{ position: absolute;[^}]*pointer-events: none; \}/, "de waaier is alleen een plaatje");
+  assert.doesNotMatch(CSS, /\.kw-fan|\.kw-ft/, "de waaier is weg");
+  assert.match(GAME, /gcCountDaily\("door-peek", "Door: the game menu opened by itself once"\);\n\s+toggleWorldMenu\(true\);/, "het echte lijstje, zelfde meetpunt");
+  assert.match(GAME, /worldPeekTimer = setTimeout\(\(\) => \{ if \(pop\.dataset\.peek\) toggleWorldMenu\(false\); \}, PEEK_SHOW\);/, "en na PEEK_SHOW weer dicht");
+  assert.match(GAME, /worldWrap\.addEventListener\("pointerenter", keep\);/, "wie erin wijst, houdt het open");
+  assert.match(GAME, /if \(open\) \{ peekOff\(\); gcCount\("world-menu", "Door: game menu opened"\); \}/, "zelf opengetikt = nooit meer vanzelf");
   assert.match(GAME, /retryDeferredPopups\(\);[^\n]*\n\s+peekResume\(\);/, "na een gewonnen daily staat de recap open: de waaier wacht tot die dicht is");
   assert.match(GAME, /if \(!open\) peekResume\(\);/, "of tot het menu dicht is");
+  assert.match(GAME, /function closeAllModals\(\) \{[^]*?retryDeferredPopups\(\);[^\n]*\n\s+peekResume\(\);[^\n]*\n\}/, "ook als de recap dichtgaat met ✕, de achtergrond of Esc (closeAllModals)");
   assert.match(GAME, /if \(fxBox && \+\+peekFx <= 30\) \{ peekTimer = setTimeout\(doorPeek, 700\); return; \}/, "niet door de winviering heen");
 });
 

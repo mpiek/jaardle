@@ -30,9 +30,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://gc.zgo.at 'sha256-RSmbqXpWKV0L5gzX9dv6p8A4qv5PIjEcVZk35ISR4wU=' 'sha256-eRaV2FHVuC6rLgHcAKSdFXf7uu1OJ/mNMSywC2ALaL8=' 'sha256-8BRIjDWKCIo5PaxkrdtUz/o7BF/wLonVncP3hbevHJI=' 'sha256-sW1Y0Y9mm/369mkxwJaQr4OnZMZ12sSIpnOjjWjmVNw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.googleusercontent.com https://cdn.discordapp.com https://jaardle.goatcounter.com https://jaardle-events.goatcounter.com; font-src 'self'; connect-src 'self' https://xyvvkxbhkijjwcvpojru.supabase.co wss://xyvvkxbhkijjwcvpojru.supabase.co https://jaardle.goatcounter.com https://jaardle-events.goatcounter.com">
 <!-- Laadroute (vanuit Australië kost elk retour 0,2–0,5 s): verbinding opwarmen, game.js alvast ophalen terwijl de parser bij het
-     synchrone Supabase-script staat, en de dagpuzzel vroeg vragen. /game.js?v=543 = de src van de game.js-tag onderaan (build). -->
+     synchrone Supabase-script staat, en de dagpuzzel vroeg vragen. /game.js?v=544 = de src van de game.js-tag onderaan (build). -->
 <link rel="preconnect" href="https://xyvvkxbhkijjwcvpojru.supabase.co" crossorigin>
-<link rel="preload" as="script" href="/game.js?v=543">
+<link rel="preload" as="script" href="/game.js?v=544">
 <script>
   // Supabase-gegevens: één plek, ook voor de bridge onderaan (publieke sleutel; beveiliging = RLS + SECURITY DEFINER-RPC's).
   window.sbConfig = { url: "https://xyvvkxbhkijjwcvpojru.supabase.co", key: "sb_publishable_eWAfRlKW7HCpZgyaYaxbbg__0DWxFsa" };
@@ -192,7 +192,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jaardle">
-<link rel="stylesheet" href="/style.css?v=276">
+<link rel="stylesheet" href="/style.css?v=277">
 </head>
 <body>
   <main>
@@ -244,18 +244,25 @@
         <button id="lang-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Taal kiezen / Choose language"><span class="lang-globe">🌐</span></button>
         <div id="lang-pop" role="menu" hidden></div>
       </div>
-      <!-- De deur naar de andere werelden (21/11/2026 als deur naar Duels; 22/11 rond, zijn "dat je … kan switchen met die knop van time ->
-           jaardle -> duels … (wellicht ook makkelijk duidelijk te maken als je naast logo klein carousel achtige hint ziet?)"; mockup
-           https://claude.ai/artifact/4f3dCFfBmN2X4iQ9cRguoo). Eén deur op dezelfde plek op alle drie de schermen, de ronde is
-           Jaardle → Duels → Timeline → Jaardle. data-at = waar je nu bent (de build per pagina, game.js syncDoor bij elke wissel); style.css
-           zet daarmee de tegel van deze plek voor, als logo (22/11 avond, zijn "ik had eigenlijk toch logo verwacht van waar je nu bent"),
-           en het stipje van deze plek aan (de carrousel-hint eronder). Een tik (de link) brengt je naar de volgende. De tegels: JA/AR = het
-           Jaardle-icoontje van de skin (game.js zet de src), DU/EL in de duelkleur met de zwaarden erachter
+      <!-- Wisselen tussen de spellen (8/12/2026, zijn "switchen tussen games beter … zeker als we ooit 4e doen, wellicht gewoon iets dat
+           uitklapt en je kan klikken"; mockup https://claude.ai/artifact/1iNxgQqZ7sgYCA2w7EBfBs). Eerst (22/11) ging deze knop rond, Jaardle →
+           Duels → Timeline → Jaardle: Timeline lag zo twee tikken ver, langs een ladend Duels-scherm, en met een 4e spel drie. Nu klapt hij
+           uit tot een lijstje zoals 🌐 ernaast: elk spel met tegel en naam, vet met ✓ waar je bent. De knop zelf toont de tegel van waar je
+           bent (data-at: de build per pagina, game.js syncDoor bij elke wissel; style.css) met ▾ zoals bij je profiel, in het vak van de oude
+           deur. De tegels: JA/AR = het Jaardle-icoontje van de skin (game.js zet de src), DU/EL in de duelkleur met de zwaarden erachter
            (jaardle-tools/mockups/duel/icon/make_icon.py), TI/ME in blauw met twee tijdlijnen erachter (jaardle-tools/mockups/kop-carrousel/
-           icons/make_time_icon.py). Voor iedereen, ook zonder account; /duel.js en /timeline.js laden pas bij een tik. Jouw beurt of een
-           nieuwe uitslag in een duel (renderMenuDot): een rood stipje rechtsboven op de tegel. Een echte link (<a href>, voor Google); game.js
-           onderschept de gewone tik, Ctrl/⌘-klik of middelklik opent een nieuw tabblad. -->
-      <a id="world-door" class="kop-door kop-wheel" data-at="d" href="/de/timeline/" aria-label="Timeline" title="Timeline"><span class="kw-face" aria-hidden="true"><span class="kw-tile" data-w="j"><img class="kd-logo" src="/favicon.svg?v=2" alt=""></span><span class="kw-tile" data-w="d"><svg class="kd-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="128" fill="#e8794a"/><g fill="#b9532a"><g transform="translate(256 256) rotate(45)"><path d="M0 -236L24 -196V112H-24V-196Z"/><rect x="-84" y="112" width="168" height="34" rx="17"/><rect x="-15" y="146" width="30" height="66" rx="6"/><circle cy="232" r="26"/></g><g transform="translate(256 256) rotate(-45)"><path d="M0 -236L24 -196V112H-24V-196Z"/><rect x="-84" y="112" width="168" height="34" rx="17"/><rect x="-15" y="146" width="30" height="66" rx="6"/><circle cy="232" r="26"/></g></g><g fill="#fff"><path transform="translate(128 128) scale(0.110007 -0.110007) translate(-765 -704.5)" d="M1393 715Q1393 497 1307.5 334.5Q1222 172 1065.5 86Q909 0 707 0H137V1409H647Q1003 1409 1198 1229.5Q1393 1050 1393 715ZM1096 715Q1096 942 978 1061.5Q860 1181 641 1181H432V228H682Q872 228 984 359Q1096 490 1096 715Z"/><path transform="translate(384 128) scale(0.110007 -0.110007) translate(-738.5 -694.5)" d="M723 -20Q432 -20 277.5 122Q123 264 123 528V1409H418V551Q418 384 497.5 297.5Q577 211 731 211Q889 211 974 301.5Q1059 392 1059 561V1409H1354V543Q1354 275 1188.5 127.5Q1023 -20 723 -20Z"/><path transform="translate(128 384) rotate(180) scale(0.110007 -0.110007) translate(-711.5 -704.5)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0Z"/><path transform="translate(384 384) rotate(180) scale(0.110007 -0.110007) translate(-662.5 -704.5)" d="M137 0V1409H432V228H1188V0Z"/></g></svg></span><span class="kw-tile" data-w="t"><svg class="kd-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="128" fill="#1e88e5"/><g fill="#1565c0"><g transform="translate(256 256) rotate(45)"><rect x="-232" y="-17" width="464" height="34" rx="17"/><circle cx="-168" r="31"/><circle cx="-84" r="31"/><circle cx="84" r="31"/><circle cx="168" r="31"/></g><g transform="translate(256 256) rotate(-45)"><rect x="-232" y="-17" width="464" height="34" rx="17"/><circle cx="-168" r="31"/><circle cx="-84" r="31"/><circle cx="84" r="31"/><circle cx="168" r="31"/></g></g><g fill="#fff"><path transform="translate(128 128) scale(0.110007 -0.110007) translate(-626.0 -704.5)" d="M773 1181V0H478V1181H23V1409H1229V1181Z"/><path transform="translate(384 128) scale(0.110007 -0.110007) translate(-284.5 -704.5)" d="M137 0V1409H432V0Z"/><path transform="translate(128 384) rotate(180) scale(0.110007 -0.110007) translate(-853.0 -704.5)" d="M1307 0V854Q1307 883 1307.5 912.0Q1308 941 1317 1161Q1246 892 1212 786L958 0H748L494 786L387 1161Q399 929 399 854V0H137V1409H532L784 621L806 545L854 356L917 582L1176 1409H1569V0Z"/><path transform="translate(384 384) rotate(180) scale(0.110007 -0.110007) translate(-711.5 -704.5)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0Z"/></g></svg></span></span><span class="kw-dots" aria-hidden="true"><i data-w="j"></i><i data-w="d"></i><i data-w="t"></i></span></a>
+           icons/make_time_icon.py); de regels in het lijstje krijgen een kopie (syncDoor). Een nieuw spel = een tegel in de knop + een regel
+           in #world-pop (en WORLD_DIR, worldNow, worldName, worldTap in game.js). Jouw beurt of een nieuwe uitslag in een duel
+           (renderMenuDot): een rood stipje op de tegel in de knop en op de Duels-regel. De regels zijn echte links (voor Google: elke pagina
+           linkt naar alle spellen); game.js onderschept de gewone tik, Ctrl/⌘-klik opent een nieuw tabblad. -->
+      <div id="world-wrap" class="wd-wrap">
+        <button id="world-door" class="kop-door kop-wheel" type="button" data-at="d" aria-haspopup="menu" aria-expanded="false" aria-controls="world-pop" aria-label="Duelle" title="Duelle"><span class="kw-face" aria-hidden="true"><span class="kw-tile" data-w="j"><img class="kd-logo" src="/favicon.svg?v=2" alt=""></span><span class="kw-tile" data-w="d"><svg class="kd-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="128" fill="#e8794a"/><g fill="#b9532a"><g transform="translate(256 256) rotate(45)"><path d="M0 -236L24 -196V112H-24V-196Z"/><rect x="-84" y="112" width="168" height="34" rx="17"/><rect x="-15" y="146" width="30" height="66" rx="6"/><circle cy="232" r="26"/></g><g transform="translate(256 256) rotate(-45)"><path d="M0 -236L24 -196V112H-24V-196Z"/><rect x="-84" y="112" width="168" height="34" rx="17"/><rect x="-15" y="146" width="30" height="66" rx="6"/><circle cy="232" r="26"/></g></g><g fill="#fff"><path transform="translate(128 128) scale(0.110007 -0.110007) translate(-765 -704.5)" d="M1393 715Q1393 497 1307.5 334.5Q1222 172 1065.5 86Q909 0 707 0H137V1409H647Q1003 1409 1198 1229.5Q1393 1050 1393 715ZM1096 715Q1096 942 978 1061.5Q860 1181 641 1181H432V228H682Q872 228 984 359Q1096 490 1096 715Z"/><path transform="translate(384 128) scale(0.110007 -0.110007) translate(-738.5 -694.5)" d="M723 -20Q432 -20 277.5 122Q123 264 123 528V1409H418V551Q418 384 497.5 297.5Q577 211 731 211Q889 211 974 301.5Q1059 392 1059 561V1409H1354V543Q1354 275 1188.5 127.5Q1023 -20 723 -20Z"/><path transform="translate(128 384) rotate(180) scale(0.110007 -0.110007) translate(-711.5 -704.5)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0Z"/><path transform="translate(384 384) rotate(180) scale(0.110007 -0.110007) translate(-662.5 -704.5)" d="M137 0V1409H432V228H1188V0Z"/></g></svg></span><span class="kw-tile" data-w="t"><svg class="kd-logo" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><rect width="512" height="512" rx="128" fill="#1e88e5"/><g fill="#1565c0"><g transform="translate(256 256) rotate(45)"><rect x="-232" y="-17" width="464" height="34" rx="17"/><circle cx="-168" r="31"/><circle cx="-84" r="31"/><circle cx="84" r="31"/><circle cx="168" r="31"/></g><g transform="translate(256 256) rotate(-45)"><rect x="-232" y="-17" width="464" height="34" rx="17"/><circle cx="-168" r="31"/><circle cx="-84" r="31"/><circle cx="84" r="31"/><circle cx="168" r="31"/></g></g><g fill="#fff"><path transform="translate(128 128) scale(0.110007 -0.110007) translate(-626.0 -704.5)" d="M773 1181V0H478V1181H23V1409H1229V1181Z"/><path transform="translate(384 128) scale(0.110007 -0.110007) translate(-284.5 -704.5)" d="M137 0V1409H432V0Z"/><path transform="translate(128 384) rotate(180) scale(0.110007 -0.110007) translate(-853.0 -704.5)" d="M1307 0V854Q1307 883 1307.5 912.0Q1308 941 1317 1161Q1246 892 1212 786L958 0H748L494 786L387 1161Q399 929 399 854V0H137V1409H532L784 621L806 545L854 356L917 582L1176 1409H1569V0Z"/><path transform="translate(384 384) rotate(180) scale(0.110007 -0.110007) translate(-711.5 -704.5)" d="M137 0V1409H1245V1181H432V827H1184V599H432V228H1286V0Z"/></g></svg></span></span><span class="wd-caret" aria-hidden="true">▾</span></button>
+        <div id="world-pop" class="wd-pop" role="menu" hidden>
+          <a class="wd-item" role="menuitem" data-w="j" href="/de/"><span class="wd-tile" aria-hidden="true"></span><span class="wd-name">Jaardle</span></a>
+          <a class="wd-item" role="menuitem" data-w="d" href="/de/duels/"><span class="wd-tile" aria-hidden="true"></span><span class="wd-name" data-i18n="door_duels">Duelle</span></a>
+          <a class="wd-item" role="menuitem" data-w="t" href="/de/timeline/"><span class="wd-tile" aria-hidden="true"></span><span class="wd-name">Timeline</span></a>
+        </div>
+      </div>
       <!-- Het logo in het midden, zoals DUELS en TIMELINE op hun pagina (23/11/2026, zijn "dacht logo net zoals duels en timeline" → logo 1
            "Thumbnail": het groene deelplaatje in het klein, wit JAARDLE in Comfortaa 700; mockup https://claude.ai/artifact/5TSiCuSARfUq5RdLhJpaUR).
            De letters zijn paden (jaardle-tools/mockups/kop-logo/mklogo.py), dus geen extra lettertype om te laden. Echt in het midden als er
@@ -718,7 +725,7 @@
       window.dispatchEvent(new Event("sb-ready"));
     })();
   </script>
-  <script src="/game.js?v=543"></script>
+  <script src="/game.js?v=544"></script>
   <!-- Bezoeken → jaardle, meetpunten (gcCount in game.js) → jaardle-events: zo blijft de herkomstlijst van de hoofdsite schoon. -->
   <script data-goatcounter="https://jaardle.goatcounter.com/count"
           data-goatcounter-events="https://jaardle-events.goatcounter.com/count"
