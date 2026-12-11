@@ -254,6 +254,7 @@ const I18N = {
     login_why: "Een team heeft een account nodig, zo bewaren we je scores en vrienden.",
     lb_wk_live_note: "Tussenstand — sluit over",
     lb_wk_formula: "Score = som van je dagscores + 25 bonuspunten per dagzege.",
+    lb_wk_tiebreak: "Gelijk? Minder pogingen wint.",   // alleen bij gelijke score + dagzeges (db/285)
     aw_title: "Weekprijzen", aw_title_live: "Weekprijzen tot nu toe",
     aw_stijger: "Stijger", aw_stijger_d: (d) => `${d.pct}% boven het eigen gemiddelde (${d.baseline} → ${d.week_score})`,
     aw_streak: (n) => `${n} dagen gespeeld op rij`, aw_streak_d: "verlies en inhaalpotjes tellen mee",
@@ -620,6 +621,7 @@ const I18N = {
     login_why: "A team needs an account, so we can keep your scores and friends.",
     lb_wk_live_note: "Live standings — locks in",
     lb_wk_formula: "Score = sum of your daily scores + 25 bonus points per daily win.",
+    lb_wk_tiebreak: "Tied? Fewer guesses wins.",   // alleen bij gelijke score + dagzeges (db/285)
     aw_title: "Weekly awards", aw_title_live: "Weekly awards so far",
     aw_stijger: "Climber", aw_stijger_d: (d) => `${d.pct}% above their own average (${d.baseline} → ${d.week_score})`,
     aw_streak: (n) => `${n} days played in a row`, aw_streak_d: "losses and makeups count",
@@ -979,6 +981,7 @@ const I18N = {
     login_why: "Ein Team braucht ein Konto, damit wir deine Ergebnisse und Freunde speichern können.",
     lb_wk_live_note: "Zwischenstand — schließt in",
     lb_wk_formula: "Punktzahl = Summe deiner Tagesscores + 25 Bonuspunkte pro Tagessieg.",
+    lb_wk_tiebreak: "Gleichstand? Weniger Versuche gewinnen.",   // alleen bij gelijke score + dagzeges (db/285)
     aw_title: "Wochenpreise", aw_title_live: "Wochenpreise bisher",
     aw_stijger: "Aufsteiger", aw_stijger_d: (d) => `${d.pct} % über dem eigenen Schnitt (${d.baseline} → ${d.week_score})`,
     aw_streak: (n) => `${n} Tage in Folge gespielt`, aw_streak_d: "Niederlagen und Nachholspiele zählen mit",
@@ -1342,6 +1345,7 @@ const I18N = {
     login_why: "Un equipo necesita una cuenta para guardar tus puntuaciones y amigos.",
     lb_wk_live_note: "Clasificación en curso — se cierra en",
     lb_wk_formula: "Puntuación = suma de tus puntuaciones diarias + 25 puntos extra por victoria diaria.",
+    lb_wk_tiebreak: "¿Empate? Gana quien usó menos intentos.",   // alleen bij gelijke score + dagzeges (db/285)
     aw_title: "Premios de la semana", aw_title_live: "Premios de la semana hasta ahora",
     aw_stijger: "Escalador", aw_stijger_d: (d) => `${d.pct} % por encima de su propia media (${d.baseline} → ${d.week_score})`,
     aw_streak: (n) => `${n} días jugados seguidos`, aw_streak_d: "las derrotas y las partidas de recuperación cuentan",
@@ -1705,6 +1709,7 @@ const I18N = {
     login_why: "Uma equipe precisa de uma conta para guardar suas pontuações e amigos.",
     lb_wk_live_note: "Parcial — fecha em",
     lb_wk_formula: "Pontuação = soma das suas pontuações diárias + 25 pontos extras por vitória diária.",
+    lb_wk_tiebreak: "Empate? Vence quem usou menos tentativas.",   // alleen bij gelijke score + dagzeges (db/285)
     aw_title: "Prêmios da semana", aw_title_live: "Prêmios da semana até agora",
     aw_stijger: "Em ascensão", aw_stijger_d: (d) => `${d.pct}% acima da própria média (${d.baseline} → ${d.week_score})`,
     aw_streak: (n) => `${n} dias jogados seguidos`, aw_streak_d: "derrotas e partidas de recuperação contam",
@@ -8166,6 +8171,13 @@ function podiumParts(rows, isLive, awards, noFormula, ghosts) {
     return { all: `<div class="lb-wk-msg"><div class="lb-wk-msg-i">🏟️</div>` +
       `<h4>${escHtml(t("lb_wk_empty_h"))}</h4><p>${escHtml(t("lb_wk_empty_p"))}</p></div>` };
   }
+  // Gelijke score + dagzeges: de rang hangt dan aan de minste pogingen (3e tiebreak van de RPC, week_attempts sinds db/285).
+  // Alleen dan tonen we 🎯 n bij die spelers en de regel eronder; rijen zonder week_attempts (bots, oude cache) doen niet mee.
+  const tieKey = (r) => `${r.week_score}|${r.daily_wins}`;
+  const tied = new Set(rows.filter((r) => Number.isFinite(r.week_attempts) &&
+    rows.some((o) => o !== r && tieKey(o) === tieKey(r) && Number.isFinite(o.week_attempts) && o.week_attempts !== r.week_attempts)));
+  const tieTitle = escHtml(t("lb_wk_tiebreak"));
+  const tieHtml = (r, cls) => tied.has(r) ? `<span class="${cls}" title="${tieTitle}">🎯 ${r.week_attempts}</span>` : "";
   const top = rows.slice(0, 3);
   const cls = ["gold", "silver", "bronze"];
   // Sokkel-volgorde links→rechts: 2e · 1e · 3e (past zich aan bij 1 of 2 winnaars).
@@ -8183,7 +8195,7 @@ function podiumParts(rows, isLive, awards, noFormula, ghosts) {
       `<div class="lb-pod-flair">${flairDance(r.flair)}</div>` +
       `<div class="lb-pod-block"><div class="lb-pod-medal">${medal}</div>` +
       `<div class="lb-pod-count"><span class="lb-pod-n">${r.week_score}</span>` +
-      `<span class="lb-pod-u">${escHtml(t("lb_wk_punten"))}</span></div>${winsHtml}</div></div>`;
+      `<span class="lb-pod-u">${escHtml(t("lb_wk_punten"))}</span></div>${winsHtml}${tieHtml(r, "lb-pod-tie")}</div></div>`;
   }).join("");
   // Eén speler (pop-up zonder team): gestippelde plekken ernaast, net als het teamvoorproefje op het eindscherm. Niets verzonnen.
   const ghostSpot = (rank, dim) => `<div class="lb-pod-spot lb-pod-${rank === 2 ? "silver" : "bronze"} lb-pod-ghost${dim ? " dim" : ""}" data-rank="${rank}" aria-hidden="true">` +
@@ -8193,7 +8205,8 @@ function podiumParts(rows, isLive, awards, noFormula, ghosts) {
   const rest = rows.slice(top.length);
   // Compact: "0 dagzeges" drukte de naam weg ("Ma…" op 390px); trofeetjes alleen bij ≥1, zoals op de sokkels.
   const restStat = (r) => `${r.week_score} ${escHtml(t("lb_wk_punten"))} · ${escHtml(t("lb_games_short")(r.played))}` +
-    (r.daily_wins > 0 ? ` · <span title="${escHtml(t("lb_wk_n_dagzeges")(r.daily_wins))}">${wkWinTrophies(r.daily_wins)}</span>` : "");
+    (r.daily_wins > 0 ? ` · <span title="${escHtml(t("lb_wk_n_dagzeges")(r.daily_wins))}">${wkWinTrophies(r.daily_wins)}</span>` : "") +
+    (tied.has(r) ? ` · ${tieHtml(r, "lb-wk-tie")}` : "");
   const restHtml = rest.length ? `<div class="lb-wk-rest">` + rest.map((r) =>
     `<div class="lb-wk-restrow${r.is_me ? " lb-me" : ""}" data-pn="${escHtml(r.display_name)}">` +
     `<span class="lb-wk-rk">${r.rank}</span>` +
@@ -8204,8 +8217,10 @@ function podiumParts(rows, isLive, awards, noFormula, ghosts) {
   const liveLine = isLive
     ? `<p>${escHtml(t("lb_wk_live_note"))} <span class="lb-wk-countdown"></span></p>` : "";
   // In de maandag-pop-up (afgeronde week) blijft de scoreformule weg: dat scheelt een regel boven de weekprijzen.
+  const tieLine = tied.size ? `<p>🎯 ${tieTitle}</p>` : "";   // ook in de maandag-pop-up (zonder formule): daar telt de uitslag
   const note = ghosts ? `<div class="lb-wk-note"><p>${escHtml(t("recap_team_cap"))}</p></div>`
-    : isLive || !noFormula ? `<div class="lb-wk-note">${liveLine}<p>${escHtml(t("lb_wk_formula"))}</p></div>` : "";
+    : isLive || !noFormula ? `<div class="lb-wk-note">${liveLine}<p>${escHtml(t("lb_wk_formula"))}</p>${tieLine}</div>`
+    : tieLine ? `<div class="lb-wk-note">${tieLine}</div>` : "";
   return { stage: `<div class="lb-pod-stage">${stageHtml}</div>`, note, awards: awardsHtml(spotlightAwards(awards, rows), isLive), rest: restHtml };
 }
 
