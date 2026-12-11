@@ -121,9 +121,10 @@ test("ko.js — rondes, levensverloop en het eindscherm (A): schade, de klap van
 test("db/208 + 210 + 214 + 218 ↔ ko.js — elke RPC die ko.js aanroept bestaat, met de juiste argumentnamen", { skip: !existsSync(join(dir, "..", "..", "jaardle-tools", "db", "218_ko_bot.sql")) }, () => {
   // de laatste definitie telt (db/210 maakt ko_submit opnieuw: jaar + hints in plaats van een score; db/218 + p_client met default)
   const rd = (f) => readFileSync(join(dir, "..", "..", "jaardle-tools", "db", f), "utf8");
-  const old = ["208_ko.sql", "210_ko_one_guess.sql", "214_ko_react.sql"].map(rd).join("\n"), sql = old + "\n" + rd("218_ko_bot.sql") + "\n" + rd("225_duel_rating.sql") + "\n" + rd("239_ko_theme.sql");   // db/225: ko_invite(p_k, p_rated); db/239: + p_theme (ook ko_bot_start)
+  const old = ["208_ko.sql", "210_ko_one_guess.sql", "214_ko_react.sql"].map(rd).join("\n"), sql = old + "\n" + rd("218_ko_bot.sql") + "\n" + rd("225_duel_rating.sql") + "\n" + rd("239_ko_theme.sql") +
+    (existsSync(join(dir, "..", "..", "jaardle-tools", "db", "286_ko_2v2.sql")) ? "\n" + rd("286_ko_2v2.sql") : "");   // db/286: ko_team_start (⚡ 2v2)   // db/225: ko_invite(p_k, p_rated); db/239: + p_theme (ook ko_bot_start)
   const calls = [...KOSRC.matchAll(/call\("(ko_[a-z_]+)", \{([^}]*)\}/g)].map((m) => [m[1], [...m[2].matchAll(/(p_[a-z]+):/g)].map((x) => x[1])]);
-  assert.deepEqual([...new Set(calls.map((c) => c[0]))].sort(), ["ko_answer", "ko_bot_start", "ko_cancel", "ko_get", "ko_invite", "ko_react", "ko_rematch", "ko_submit"]);
+  assert.deepEqual([...new Set(calls.map((c) => c[0]))].sort(), ["ko_answer", "ko_bot_start", "ko_cancel", "ko_get", "ko_invite", "ko_react", "ko_rematch", "ko_submit", "ko_team_start"]);
   for (const [fn, args] of calls) {
     const defs = [...sql.matchAll(new RegExp(`create (?:or replace )?function public\\.${fn}\\(([^)]*)\\)`, "gi"))], def = defs[defs.length - 1];
     assert.ok(def, `${fn} bestaat niet in db/208–218`);
@@ -131,7 +132,7 @@ test("db/208 + 210 + 214 + 218 ↔ ko.js — elke RPC die ko.js aanroept bestaat
     for (const a of args) assert.ok(ps.some((p) => p.n === a), `${fn}: ${a} bestaat niet`);
     for (const p of ps) if (!p.opt && p.n !== "p_client") assert.ok(args.includes(p.n), `${fn}: ${p.n} ontbreekt`);
   }
-  assert.match(KOSRC, /if \(!H\.loggedIn && \/\^ko_\(get\|submit\|bot_start\)\$\/\.test\(fn\)\) args = \{ \.\.\.args, p_client: H\.clientId\?\.\(\) \|\| null \};/, "anoniem: het speler-id mee");
+  assert.match(KOSRC, /if \(!H\.loggedIn && \/\^ko_\(get\|submit\|bot_start\|team_start\)\$\/\.test\(fn\)\) args = \{ \.\.\.args, p_client: H\.clientId\?\.\(\) \|\| null \};/, "anoniem: het speler-id mee (ook ⚡ 2v2)");
   assert.match(sql, /grant execute on function public\.ko_invite[\s\S]*to authenticated;/);
   assert.doesNotMatch(old, /to anon/, "anoniem mag niets met een mens");
   // db/218: anoniem alleen ophalen, insturen en een bot-spel starten
@@ -153,9 +154,9 @@ test("game.js / duel.js / live.js ↔ ko.js — lui geladen, rondes en seintjes 
   assert.match(DUEL, /if \(st\?\.duel\?\.ko\) \{ H\.ko\?\.\(\)\.then\(\(K\) => K\.sync\(H\)\)/);
   assert.match(DUEL, /if \(dl\.ko\) return H\.ko\?\.\(\)\.then\(\(K\) => K\.roundDone\(H, st\)\)/);
   // db/239: ⚡ Knock-out in de pop-up van een vriend (de strook), ook als die niet online is: dan één regel onder de knop
-  assert.match(DUEL, /o\("m", "k", botMode, T\.koTag, "⚡"\)/, "⚡ Knock-out in de strook");
+  assert.match(DUEL, /o\("m", "k", cm, T\.koTag, "⚡"\)/, "⚡ Knock-out in de strook");
   assert.match(DUEL, /\(ko && !isOn\(t\.k\) \? `<p class="dk-note">\$\{esc\(T\.liveOff\(t\.name\)\)\}<\/p>` : ""\)/, "niet online: seintje + 1 minuut");
-  assert.match(DUEL, /if \(botMode === "k"\) return H\.ko\?\.\(\)\.then\(\(K\) => K\.invite\(H, t\.k, t\.name, \{ rated: ratedOn, theme: pickedTheme\(\) \}\)\)/);
+  assert.match(DUEL, /if \(vsMode\(\) === "k"\) return H\.ko\?\.\(\)\.then\(\(K\) => K\.invite\(H, t\.k, t\.name, \{ rated: ratedOn, theme: pickedTheme\(\) \}\)\)/);
   assert.match(LIVE, /replay: \{ since: Date\.now\(\) - 60000/, "een uitnodiging van de laatste minuut komt bij het openen alsnog binnen");
   assert.match(LIVE, /\.on\("broadcast", \{ event: "ko" \}/);
   assert.ok(!/ko\.js/.test(read("index.template.html")), "ko.js staat niet in de pagina zelf (lui)");
@@ -203,11 +204,11 @@ function loadAudio(on, withAudio = true) {
 }
 const FW_SHELLS = [{ launch: 0, burst: 0.8, kind: "bright", fx: 0.3 }, { launch: 0.2, burst: 1.0, kind: "bright", fx: 0.7 }, { launch: 0.4, burst: 1.25, kind: "dark", fx: 0.5 },
   { launch: 2.1, burst: 2.9, kind: "bright", final: true, fx: 0.2 }, { launch: 2.2, burst: 3.0, kind: "dark", final: true, fx: 0.8 }];
-const ARGS = { tick: [3], hit: [26, true], ko: [true], want: [0], power: [3], fw: [0.016, FW_SHELLS], cry: ["pip"] };
+const ARGS = { tick: [3], hit: [26, true], ko: [true], want: [0], power: [3], fw: [0.016, FW_SHELLS], cry: ["pip"], cry2: ["robo", "prof"] };
 
 test("ko.js — knock-out-geluid: achttien klanken (21/11: + de zap bij ⚡ en de power-up van de verdubbelaar; 25/11: + 🎆 het vuurwerk van een 100; 29/11: + 🐣 het kreetje van een bot, + 🎁 Pepernoten; 7/12: + 🎁 Sneeuwbal), stil en zonder fout zonder vinkje of zonder Web Audio, elk moment één keer", () => {
   const { KO: K1, log } = loadAudio(true);
-  assert.deepEqual([...Object.keys(K1._.SFX)].sort(), ["bam", "clash", "clock", "count", "cry", "draw", "fw", "go", "hit", "invite", "ko", "pn", "power", "rx", "sb", "tick", "want", "zap"]);   // 29/11: + 🎁 Pepernoten van de ander (db/244); 7/12: + 🎁 de Sneeuwbal (db/284)
+  assert.deepEqual([...Object.keys(K1._.SFX)].sort(), ["bam", "clash", "clock", "count", "cry", "cry2", "draw", "fw", "go", "hit", "invite", "ko", "pn", "power", "rx", "sb", "tick", "want", "zap"]);   // 11/12: + ⚡ cry2 (2v2: je maatje en een bot van het duo zeggen hallo)   // 29/11: + 🎁 Pepernoten van de ander (db/244); 7/12: + 🎁 de Sneeuwbal (db/284)
   for (const k of Object.keys(K1._.SFX)) {
     const n = log.src.length;
     assert.equal(K1._.sfx(`t:${k}`, k, ...(ARGS[k] || [])), true);
@@ -825,7 +826,7 @@ test("ko.js ↔ db/239 — 📻 1900+ ook voor knock-outs: de jaren gaan mee bij
   assert.match(KOSRC, /K\.create\(H, \{ forK: g\.opp, forName: n, theme: g\.theme \|\| null \}\);/, "terugval naar om de beurt: dezelfde jaren");
   assert.match(KOSRC, /showLate\(\{ state: why\[0\], opp: k, opp_name: name, rated: o\.rated !== false, theme: o\.theme \|\| null \}\)/);
   assert.match(KOSRC, /`<h2>\$\{esc\(T\.invH\(oppName\(g\)\)\)\}<\/h2>` \+ K\.thHtml\(\{ theme: g\.theme \}\)/, "de uitnodiging: het 📻-pilletje");
-  assert.match(KOSRC, /<span class="dl-th">⚡ \$\{m \? `\$\{m\.ico\} \$\{esc\(m\.label\)\}` : esc\(T\.tag\)\}<\/span>/, "de kop van de ronde: ⚡ 📻 1900+");
+  assert.match(KOSRC, /<span class="dl-th">⚡ \$\{T2\(g\) \? `2v2\$\{m \? ` \$\{m\.ico\}` : ""\}` : m \? `\$\{m\.ico\} \$\{esc\(m\.label\)\}` : esc\(T\.tag\)\}<\/span>/, "de kop van de ronde: ⚡ 📻 1900+ (2v2: ⚡ 2v2)");
   assert.match(KOSRC, /if \(inp\) \{ if \(era\) inp\.dataset\.ph = dt\.eraPh\(era\.from\); else delete inp\.dataset\.ph; \}/, "\"1900 – nu\" in het lege invoervak");
   const K = W.Duel.kit;
   assert.equal(K.thHtml({ theme: "1900" }), `<span class="dl-th"><span aria-hidden="true">📻</span>1900+</span>`);

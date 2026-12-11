@@ -506,6 +506,70 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
 .ko-prize .ko-rx > span { height: 2.4rem; display: grid; place-items: center; border-radius: 10px; font-size: 1.25rem; line-height: 1; color: var(--fg); background: var(--card); }
 .ko-prize .ko-rx > span.w { font-size: 0.84rem; font-weight: 800; letter-spacing: 0.02em; }
 .ko-rx .new { box-shadow: inset 0 0 0 2px var(--green); animation: ko-pop 0.34s ease-out 0.6s both; }
+/* ═══ ⚡ 2v2 (db/286, mockup ko-2v2 11/12/2026, src/t2.css): jij + een bot-maatje tegen een bot-duo. Alles hergebruikt wat er is (de band, de
+   strook, de laag, het K.O.-scherm); hier alleen wat er voor vier spelers bij moet. Jij en je maatje blauw, het duo de tint van zijn eerste bot. ═══ */
+/* de band met vier: per kant twee gezichtjes met hun naam eronder; links jij (buiten) en je maatje, rechts het duo (de eerste bot bij de naad) */
+.vbf.t2 .vb-in { padding: 0 0.7rem; }
+.vbf.t2 .vb-side { flex-direction: row; align-items: flex-start; gap: 0.5rem; }
+.vbf.t2 .vb-side.op { flex-direction: row-reverse; }
+.t2-m { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; min-width: 0; }
+.vbf.t2 .vb-av { width: 2.6rem; height: 2.6rem; font-size: 1.3rem; }
+.vbf.t2 .t2-m b { font-size: 0.7rem; max-width: 4.2rem; }
+/* het K.O.-scherm: de naad schuift minder ver op; bij wie verloor worden de gezichtjes en namen grijs (niet de sterretjes), de winnaars juichen */
+.vb.t2.ko-end { --p: 53%; }
+.vb.t2.ko-end.lost { --p: 47%; }
+.vb.t2.ko-end:not(.lost) .vb-side.op, .vb.t2.ko-end.lost .vb-side.me { filter: none; opacity: 1; }
+.vb.t2.ko-end:not(.lost) .vb-side.op .vb-av, .vb.t2.ko-end:not(.lost) .vb-side.op b, .vb.t2.ko-end.lost .vb-side.me .vb-av, .vb.t2.ko-end.lost .vb-side.me b { filter: grayscale(1); opacity: 0.6; }
+.vb.t2.ko-end:not(.lost) .vb-side.me .vb-av, .vb.t2.ko-end.lost .vb-side.op .vb-av { animation: t2-cheer 0.9s ease-out 0.5s both; }
+.vb.t2.ko-end:not(.lost) .vb-side.me .t2-m + .t2-m .vb-av, .vb.t2.ko-end.lost .vb-side.op .t2-m + .t2-m .vb-av { animation-delay: 0.62s; }
+@keyframes t2-cheer { 0%, 100% { transform: none; } 30% { transform: translateY(-0.45rem) scale(1.08); } 55% { transform: translateY(0.05rem) scale(0.98, 1.02); } }
+/* knock-out: drie sterretjes draaien rond het hoofd van wie eruit ligt */
+.t2-dz { position: absolute; z-index: 1; left: 50%; top: -0.62rem; width: 3rem; height: 1.15rem; margin-left: -1.5rem; pointer-events: none; }
+.t2-dz i { position: absolute; left: 0; top: 0; width: 0.64rem; height: 0.64rem; background: #ffd54f; offset-path: path("M3 9 A21 5.5 0 1 1 45 9 A21 5.5 0 1 1 3 9");
+  offset-rotate: 0deg; clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); animation: t2-dz 1.7s linear infinite; }
+.t2-dz i:nth-child(2) { width: 0.5rem; height: 0.5rem; offset-distance: 33%; animation-delay: -0.57s; }
+.t2-dz i:nth-child(3) { offset-distance: 67%; animation-delay: -1.13s; }
+@keyframes t2-dz { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+/* het aftellen en het K.O.-scherm: de bubbels onder de band, elk aan zijn kant (je maatje links, het duo rechts); een derde zin krijgt een eigen
+   regel over de hele breedte, rechts. Het gezichtje in de bubbel zegt wie het zegt; het staartje wijst naar hem in de band (t2Tails) */
+.ko-bandw .t2-says { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 0.45rem 0.5rem; margin-top: -0.25rem; }
+.t2-says .ko-bub.say.stay { position: relative; inset: auto; align-self: start; max-width: 100%; margin: 0; font-size: 0.82rem; }
+.t2-says .ko-bub.say.stay.me { justify-self: start; --col: var(--duel-me); }
+.t2-says .ko-bub.say.stay.op { justify-self: end; }
+.t2-says .ko-bub.say.stay.wide { grid-column: 1 / -1; max-width: 80%; }
+.t2-says .ko-bub.say.stay.wide::after { display: none; }
+.t2-says .ko-bub.say.stay.me::after { left: var(--tl, 3.1rem); right: auto; }
+.t2-says .ko-bub.say.stay.op::after { right: var(--tr, 1.1rem); }
+.ko-bub .t2-bf { flex: none; align-self: flex-start; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; margin: -0.05rem 0.05rem -0.05rem -0.25rem; border-radius: 50%;
+  font-size: 0.86rem; font-weight: 400; background: var(--card-soft); box-shadow: inset 0 0 0 1.5px var(--col); }
+.ko-bub .t2-bf svg, .ko-bub .t2-bf img { width: 1.1rem; height: 1.1rem; }
+/* de strook in een ronde: per kant de twee gezichtjes (✓ = heeft gegokt), de levens en de balk */
+#duel-vs.ko .t2-avs { display: inline-flex; align-items: center; flex: none; }
+.t2-avs > .db-av { position: relative; }
+.t2-avs > .db-av + .db-av { margin-left: -0.15rem; box-shadow: inset 0 0 0 2px var(--col), 0 0 0 2px var(--card); }
+.t2-ok { position: absolute; z-index: 2; right: -0.26rem; bottom: -0.24rem; display: grid; place-items: center; width: 0.82rem; height: 0.82rem; border-radius: 50%;
+  background: var(--green); box-shadow: 0 0 0 1.5px var(--card); }
+.t2-ok svg { width: 0.56rem; height: 0.56rem; }
+/* de uitslag (de laag), A "twee kaartjes" met het gemiddelde: per kant de twee gokken onder elkaar (jij boven, je maatje eronder; bij het duo de
+   eerste bot boven) met het gezichtje erin; onder de teamscore hun twee scores als chips, die samen het gemiddelde worden */
+.ks-g.t2-g { flex-direction: column; align-items: center; gap: 0.45rem; }
+.t2-c { --col: var(--duel-me); display: inline-flex; align-items: center; gap: 0.35rem; padding-left: 0.28rem; }
+.ks-g.op .t2-c { --col: var(--op); padding-left: 0.7rem; padding-right: 0.28rem; }
+.t2-c > .db-av { width: 1.5rem; height: 1.5rem; font-size: 0.85rem; background: rgba(255, 255, 255, 0.24); box-shadow: none; }
+.ks-yr.none.t2-c { color: var(--muted); }
+.ks-pen.t2-pts { font-variant-numeric: tabular-nums; }
+.ks-nb .t2-nbav { position: relative; z-index: 1; display: inline-flex; flex: none; }
+.ks-nb .t2-nbav .db-av { width: 1.75rem; height: 1.75rem; font-size: 0.95rem; }
+.ks-nb .t2-nbav .db-av + .db-av { margin-left: -0.45rem; }
+.t2-names .ks-nb b { font-size: 0.8rem; letter-spacing: 0.04em; }
+.ka-who .t2-avs { display: inline-flex; }
+.ka-who .t2-avs .db-av + .db-av { margin-left: -0.35rem; box-shadow: inset 0 0 0 2px var(--col), 0 0 0 2px var(--card-soft); }
+/* het K.O.-scherm: onder het levensverloop per ronde het gezichtje van wie hem won, in de kleur van zijn team */
+.kl-c .t2-w { --col: var(--duel-me); width: 1.45rem; height: 1.45rem; margin-top: 0.15rem; font-size: 0.8rem; background: var(--card-soft); box-shadow: inset 0 0 0 2px var(--col); }
+.kl-c .t2-w.op { --col: var(--opl); }
+.kl-c .t2-w.tie { --col: var(--muted); color: var(--muted); }
+.ko-life.t2.many .kl-c .t2-w { width: 1.15rem; height: 1.15rem; font-size: 0.66rem; }
+@media (prefers-reduced-motion: reduce) { .vb.t2.ko-end .vb-av, .t2-dz i { animation: none; } }
 .ko-who > .ko-n { flex: none; }   /* een lange naam wordt afgekapt, de levens nooit */
 @media (prefers-reduced-motion: reduce) { .ko-prize-e, .ko-rx .new, .sx-chip, .rxp .rxp-t, .rxp .rxp-l, .rxp .rxp-r { animation: none; } .rx-pn { display: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -531,8 +595,17 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
   const dmgOf = (a, b, r) => Math.round(Math.abs(a - b) * mult(r));   // = _ko_damage
   const hpMax = (g) => g?.hp_max || HP;
   const fmtM = (m) => m.toLocaleString(H?.intl || "en");
-  const oppName = (g) => g?.opp_name || "?";
-  const hue = (g) => (H?.faceHue ? H.faceHue(oppName(g)) : 30);
+  // ⚡ 2v2 tegen bots (db/286, 11/12/2026, mockup https://claude.ai/artifact/VaC3SMzq7NcEbAHjEgb9mb): jij + een bot-maatje tegen een bot-duo.
+  // g.t2 = { bots: [maatje, duo1, duo2] ({ key, name, flair, elo, on }), ok: wie deze ronde gokte (✓, geen jaartal), y: hun gokken per
+  // afgerekende ronde }. mine/theirs zijn de teamscores (per team het gemiddelde van de twee), my_years zijn jouw gokken; de rest (levens,
+  // factor, klok, K.O.) zoals altijd. opp_name/opp_flair/bot = de eerste bot van het duo (zijn tint is die van het duo).
+  const T2 = (g) => (g && g.t2 && Array.isArray(g.t2.bots) && g.t2.bots.length === 3 && g.t2.bots.every((b) => b && b.key) ? g.t2 : null);
+  const t2Name = (g, side) => { const b = T2(g).bots; return side === "me" ? `${tx().you} & ${b[0].name}` : `${b[1].name} & ${b[2].name}`; };
+  const oppName = (g) => (T2(g) ? t2Name(g, "op") : g?.opp_name || "?");
+  const hue = (g) => (H?.faceHue ? H.faceHue(g?.opp_name || "?") : 30);
+  const t2Score = (a, b) => Math.round((a + b) / 2);   // = _ko_resolve (db/286): het gemiddelde, afgerond
+  // op wie je wacht: in een 2v2 de bots die deze ronde nog niet gokten (ook je maatje), anders de ander
+  const waitName = (g) => { const t = T2(g); if (!t) return oppName(g); const w = t.bots.filter((x, i) => !(t.ok || [])[i]).map((x) => x.name); return w.length ? w.join(" & ") : oppName(g); };
 
   function ensureCss() {
     K.ensureCss();
@@ -542,7 +615,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     document.head.appendChild(st);
   }
   async function call(fn, args) {
-    if (!H.loggedIn && /^ko_(get|submit|bot_start)$/.test(fn)) args = { ...args, p_client: H.clientId?.() || null };   // db/218: anoniem tegen een bot
+    if (!H.loggedIn && /^ko_(get|submit|bot_start|team_start)$/.test(fn)) args = { ...args, p_client: H.clientId?.() || null };   // db/218: anoniem tegen een bot (db/286: ook 2v2)
     try { return { ok: true, v: await H.rpc(fn, args) }; } catch (e) { return { ok: false, e: String(e?.message || e) }; }
   }
   function clearTimers() { [tClock, tTick, tStart, tPop, tThink].forEach((t) => { clearInterval(t); clearTimeout(t); }); tClock = tTick = tStart = tPop = tThink = null; endWait = null; stopAnim(); dropIntro(); }
@@ -687,7 +760,9 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     // Pokémon die flauwvalt), en pas daarna de noten omhoog; zonder kreetje (geen bot, onbekende bot) zoals altijd
     ko: (b, won, bot) => {
       if (won) {
-        const g = sub(b, 1.96), w = bot ? A.cry?.(b, bot, 0.06, true) || 0 : 0, m = w ? w + 0.06 : 0;
+        let w = 0, t = 0.06;   // db/286: bot mag een lijst zijn (2v2: het hele duo, na elkaar)
+        for (const k of [].concat(bot || [])) { const d = A.cry?.(b, k, t, true) || 0; if (d) { w = t + d - 0.06; t += d + 0.1; } }
+        const g = sub(b, 1.96), m = w ? w + 0.06 : 0;
         A.thud(g, 0, 140, 36, 0.8, 0.5); A.tick(g, 0, 2400, 0.25, 0.08);
         [587.33, 739.99, 880].forEach((f, i) => pluck(g, m + 0.08 + i * 0.09, f, 0.1, 0.7));
         [1174.66, 880, 739.99, 587.33].forEach((f) => pluck(g, m + 0.35, f, 0.06, 2.2));
@@ -721,6 +796,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
       A.tick(b, 0.62, 4600, 0.025, 0.02); A.tick(b, 0.69, 3900, 0.02, 0.02);
     },
     cry: (b, bot) => A.cry?.(b, bot, 0.3),   // 🐣 29/11: de bot zegt hallo (3-2-1-scherm): zijn kreetje als de bubbel staat, tussen de piep van 3 en van 2
+    cry2: (b, mate, op) => { A.cry?.(b, mate, 0.3); A.cry?.(b, op, 1.3); },   // ⚡ db/286 2v2: je maatje tussen 3 en 2, de bot van het duo tussen 2 en 1
   };
   function sfx(key, kind, ...a) {   // true = dit moment is nieuw (ook met het geluid uit; dan blijft het gewoon stil)
     if (heard.has(key)) return false;
@@ -732,10 +808,36 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
 
   // ── de pop-ups (uitnodiging, wachten, geen reactie, aftellen, K.O.) ──
   function band(g, tag, cls = "") {
+    if (T2(g)) return band4(g, tag, cls);
     K.setHost(H);
     return K.bandHtml(tx(), oppName(g), g.opp_flair, { poster: true, tag })
       .replace('class="vb vbf', `class="vb vbf${cls}`).replace('<span class="vb-badge">⚔️</span>', '<span class="vb-badge ko-z">⚡</span>')
       .replace('class="vbf-tag"', 'class="vbf-tag ko-tag"');
+  }
+  // ⚡ db/286 de band met vier (mockup 2a/4): per kant twee gezichtjes met hun naam eronder, zodat je van links naar rechts leest: Jij, Robo ⚡
+  // Pip, Prof. Op het K.O.-scherm (cls " ko-end", " lost" = jullie verloren) draaien drie sterretjes rond de hoofden van wie eruit ligt.
+  function band4(g, tag, cls = "") {
+    const T = tx(), b = T2(g).bots, end = cls.includes("ko-end"), lost = cls.includes("lost");
+    const m = (flair, name, label, k, dz) => `<span class="t2-m" data-k="${esc(k)}">` + (dz ? `<span class="t2-dz" aria-hidden="true"><i></i><i></i><i></i></span>` : "") +
+      `${K.dbAv(flair, name, "vb-av")}<b>${esc(label)}</b></span>`;
+    const me = m(K.meFlair(), K.meNameOr(T, T.you), T.you, "me", end && lost) + m(b[0].flair, b[0].name, b[0].name, b[0].key, end && lost);
+    const op = m(b[2].flair, b[2].name, b[2].name, b[2].key, end && !lost) + m(b[1].flair, b[1].name, b[1].name, b[1].key, end && !lost);   // row-reverse: duo1 bij de naad
+    return `<div class="vb vbf t2${cls}" style="--h:${hue(g)}" aria-hidden="true"><div class="vb-op"></div><div class="vb-me"></div><span class="vb-line"></span>` +
+      `<div class="vb-in"><span class="vb-side me">${me}</span><span class="vb-side op">${op}</span></div>` +
+      `<span class="vb-badge ko-z">⚡</span>${tag ? `<span class="vbf-tag ko-tag">${esc(tag)}</span>` : ""}</div>`;
+  }
+  // een bot zegt iets onder de band van vier (vast, ko-bub say stay), met zijn gezichtje erin zodat je ziet wie het zegt
+  const t2Say = (b, text, side) => !text ? "" : `<span class="ko-bub say stay ${side}" data-to="${esc(b.key)}" aria-hidden="true">` +
+    `<span class="t2-bf">${(H?.flairHtml && H.flairHtml(b.flair)) || esc(b.name.charAt(0))}</span><span>${esc(text)}</span></span>`;
+  // het staartje van elke bubbel wijst naar het gezichtje van wie het zegt (in lay-outmaten: de bubbel springt nog op)
+  function t2Tails(el) {
+    el?.querySelectorAll(".t2-says .ko-bub[data-to]").forEach((bub) => {
+      const w = bub.closest(".ko-bandw"), av = w && w.querySelector(`.t2-m[data-k="${bub.dataset.to}"] .vb-av`);
+      if (!av) return;
+      const W = w.getBoundingClientRect(), a = av.getBoundingClientRect(), k = W.width / (w.offsetWidth || 1) || 1, mid = (a.left + a.width / 2 - W.left) / k - bub.offsetLeft;
+      if (bub.classList.contains("me")) bub.style.setProperty("--tl", Math.max(6, mid - 6.4).toFixed(1) + "px");
+      else bub.style.setProperty("--tr", Math.max(6, bub.offsetWidth - mid - 6.4).toFixed(1) + "px");
+    });
   }
   function pop(inner, onClick) {
     clearInterval(tPop); tPop = null; endFor = null;
@@ -791,6 +893,16 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     if (rev) revNext = r.v.code;
     apply(r.v);
   }
+  // ⚡ 2v2 tegen bots (db/286): keys = [maatje, duo1, duo2] (de opstelling uit duel.js t2Lineup, of die van het vorige spel bij een revanche)
+  async function teamStart(host, keys, rev = false, o = {}) {
+    H = host; ensureCss();
+    if (!Array.isArray(keys) || keys.length !== 3) return;
+    K.gc("ko-2v2-" + keys.map((k) => String(k).replace(/[^a-z0-9]/g, "")).join("-"), "Knockout 2v2: started against bots");
+    const r = await call("ko_team_start", { p_team: keys, ...(o.theme ? { p_theme: o.theme } : {}) });
+    if (!r.ok || !r.v) return pop(`<h2>${esc(tx().err)}</h2><button type="button" class="duel-no" data-ko="close">${esc(tx().close)}</button>`, () => closePop());
+    if (rev) revNext = r.v.code;
+    apply(r.v);
+  }
   function showWait(g) {
     const T = tx(), left = Math.max(0, at(g.invite_until) - now());
     const el = pop(band(g, T.tag) + `<h2>${esc(T.waitH(oppName(g)))}</h2><p>${esc(T.waitP)}</p>` +
@@ -838,6 +950,16 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
   function showCount(g, rev) {
     const T = tx();
     if (H.loggedIn) Promise.resolve(H.ensureIdentity?.()).catch(() => {});   // je naam en flair in de opening straks
+    if (T2(g)) {   // ⚡ db/286 (mockup 2a): de band van vier, je maatje en een bot van het duo zeggen hallo, hun kreetjes
+      const b = T2(g).bots, sp = pickOf([b[1], b[2]], g.code + ":hi"), p = K.t2Chance?.(b);
+      const hi = (x, mine) => { const B = botTxK(x.key); return B?.hi ? fillIn(pickOf(B.hi, g.code + x.key), { p: p == null ? "??" : Math.round(100 * (mine ? p : 1 - p)) }) : ""; };
+      const el2 = pop(`<div class="ko-bandw" style="--h:${hue(g)}">${band4(g, rev ? T.revH : "2v2")}<div class="t2-says">${t2Say(b[0], hi(b[0], true), "me")}${t2Say(sp, hi(sp, false), "op")}</div></div>` +
+        `<h2>${esc(rev ? T.revH : T.startH)}</h2><p class="ko-count">3</p><p>${esc(T.startP)}</p>`, () => {});
+      t2Tails(el2);
+      sfx(`cry:${g.code}`, "cry2", b[0].key, sp.key);
+      countdown(el2.querySelector(".ko-count"), at(g.round_at), (s) => { sfx(`c:${g.code}:${s}`, s > 0 ? "count" : "zap"); return s > 0 ? String(s) : "⚡"; });
+      return;
+    }
     const hi = g.bot ? botHi(g) : "";   // 🤖 db/226: de bot zegt hallo, vast onder de band
     const top = (hi ? `<div class="ko-bandw" style="--h:${hue(g)}">${band(g, rev ? T.revH : T.tag)}<span class="ko-bub say stay op" aria-hidden="true">${esc(hi)}</span></div>` : band(g, rev ? T.revH : T.tag))
       .replace(/ [a-z0-9]+-still bf-still/g, "");   // 🎅 db/244: het getekende gezichtje van een gast knikt bij zijn begroeting (elders stil)
@@ -848,7 +970,8 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
   async function openRound(g) {
     const T = tx();
     let it = null;
-    try { it = K.intro?.(H, { ...g, ko: true }, { icon: "⚡", label: T.roundN(1), tag: `❤️ ${hpMax(g)} ${T.lives}`, gc: ["ko-intro-skip", "Knockout: intro skipped"] }) || null; }
+    const t2 = T2(g) ? { opp_name: oppName(g), opp_flair: T2(g).bots[1].flair } : null, meName = t2 ? `${K.meNameOr(T, T.you)} & ${T2(g).bots[0].name}` : undefined;   // ⚡ db/286
+    try { it = K.intro?.(H, { ...g, ...t2, ko: true }, { icon: "⚡", label: T.roundN(1), tag: `❤️ ${hpMax(g)} ${T.lives}`, gc: ["ko-intro-skip", "Knockout: intro skipped"], meName, ...(t2 ? { hue: hue(g) } : {}) }) || null; }
     catch (e) { it = null; try { document.getElementById("duel-intro")?.remove(); } catch (e2) {} }
     if (!it) { sfx(`go:${g.code}`, "go"); return startRound(g); }
     koIntro = { code: g.code, it };
@@ -974,7 +1097,8 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
   // gokken alleen de statusregel. Na een ronde hooguit één bubbel, alleen bij iets bijzonders, nooit twee rondes achter elkaar en geen
   // zin twee keer per spel; na 10 spellen tegen dezelfde bot alleen nog de begroeting en het laatste woord (cues doven uit). De keuze
   // ligt vast per spel + ronde.
-  const botTx = (g) => { const L = BOT_TXT[H?.lang] || BOT_TXT.en; return (g?.bot && (L[g.bot] || packTx(g.bot, H?.lang))) || null; };
+  const botTxK = (key) => { const L = BOT_TXT[H?.lang] || BOT_TXT.en; return (key && (L[key] || packTx(key, H?.lang))) || null; };
+  const botTx = (g) => (g?.bot ? botTxK(g.bot) : null);
   const botRow = (g) => (K.bots?.() || []).find((b) => b.key === g?.bot) || null;
   const pickOf = (arr, seed) => { if (!arr?.length) return ""; let h = 7; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return arr[h % arr.length]; };
   const fillIn = (t, v) => String(t).replace(/\{(\w)\}/g, (_, k) => (v[k] != null ? String(v[k]) : ""));
@@ -994,7 +1118,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
   }
   function botAfter(g, q) {   // na de uitslag van ronde q.r: welke zin, of niets
     const B = botTx(g);
-    if (!B || !q || g.state !== "live") return "";
+    if (!B || !q || g.state !== "live" || T2(g)) return "";   // ⚡ db/286: in een 2v2 niet
     const row = botRow(g);
     if (row && (row.w || 0) + (row.l || 0) >= 10) return "";
     const m = botSaid.get(g.code) || { r: -9, used: new Set() };
@@ -1021,11 +1145,11 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
   }
   function botLast(g) {   // het laatste woord op het K.O.-scherm (vers spel, iemand won)
     const B = botTx(g);
-    if (!B || !g.winner || at(g.finished_at) <= now() - 120000) return "";
+    if (!B || !g.winner || at(g.finished_at) <= now() - 120000 || T2(g)) return "";
     return pickOf(g.winner === "me" ? B.win : B.lose, g.code);
   }
   function botFirst(g) {   // je eerste zege op deze bot? Dan krijgt hij in duel.js meteen zijn groene rand (de stand loopt mee)
-    if (!g.bot || g.winner !== "me" || at(g.finished_at) <= now() - 120000) return false;
+    if (!g.bot || T2(g) || g.winner !== "me" || at(g.finished_at) <= now() - 120000) return false;
     const w0 = botW0.get(g.code);
     if (w0 == null) return false;   // niet live gezien (terugzien vanuit Duels, of herladen): niets tellen
     const row = botRow(g);
@@ -1034,7 +1158,33 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
   }
 
   // ── het rondescherm ──
+  const T2OK = `<i class="t2-ok"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.7 6.3l2.2 2.2 4.5-4.9" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`;
+  function strip4(g, { drain = null } = {}) {
+    const T = tx(), st = H.state(), r = g.round, b = T2(g).bots, ok = Array.isArray(g.t2.ok) ? g.t2.ok : [];
+    const max = hpMax(g), pc = (v) => Math.round((v / max) * 1000) / 10;
+    const playing = g.state === "live" && st?.duel?.ko && st.duel.code === g.code && st.duel.round === r;
+    const meDone = g.state === "live" && ((g.my_years?.length || 0) >= r || (playing && !!st.done));
+    const av = (flair, name, done) => K.dbAv(flair, name).replace(/<\/span>$/, (done ? T2OK : "") + "</span>");
+    const side = (who, avs, hp, was) => {
+      const hit = was != null && was !== hp, cls = ["ko-side", who, hp <= max / 4 ? "low" : "", hit ? "drain" : ""].filter(Boolean).join(" ");
+      return `<div class="${cls}" style="--hp:${pc(hp)};--was:${pc(was ?? hp)}"><span class="ko-who"><span class="t2-avs">${avs}</span><b class="ko-n${hit ? " hit" : ""}">${hp}</b></span>` +
+        `<span class="ko-bar"><i class="ko-lag"></i><i class="ko-fill"></i></span>` + (hit ? `<span class="ko-fly" aria-hidden="true">−${was - hp}</span>` : "") + `</div>`;
+    };
+    const rr = drain ? drain.r : r, hold = drain?.hold, live = g.state === "live" && !drain;
+    let status = "", clock = "";
+    if (hold) status = "";
+    else if (g.state === "done") status = g.winner === "me" ? esc(T.koWin) : g.winner === "opp" ? esc(T.youKo) : esc(T.draw);
+    else if (drain) status = drain.who ? esc(drain.who === "me" ? T.rForMe(drain.r) : T.rFor(drain.r, oppName(g))) : esc(T.rTie(drain.r));
+    else if (playing && g.deadline) { status = `<span class="ko-t">…</span>`; clock = `<div class="ko-clock"><i></i></div>`; }
+    else if (playing && meDone) { const w = b.filter((x, i) => !ok[i]).map((x) => x.name); status = w.length ? `<span>${esc(T.waitOpp(w.join(" & ")))}</span>` : ""; }
+    else if (playing) status = `<span class="ko-dots" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    const meAvs = av(K.meFlair(), K.meNameOr(T, T.you), live && meDone) + av(b[0].flair, b[0].name, live && !!ok[0]);
+    const opAvs = av(b[1].flair, b[1].name, live && !!ok[1]) + av(b[2].flair, b[2].name, live && !!ok[2]);
+    return side("me", meAvs, hold ? drain.me : g.hp, hold ? null : drain?.me) + `<span class="ko-mid"><b>R${rr}</b><span class="${mult(rr) > 1 ? "up" : ""}">×${esc(fmtM(mult(rr)))}</span></span>` +
+      side("op", opAvs, hold ? drain.op : g.opp_hp, hold ? null : drain?.op) + `<div class="ko-st${clock ? " clock" : ""}">${status}</div>${clock}`;
+  }
   function stripHtml(g, { drain = null } = {}) {
+    if (T2(g)) return strip4(g, { drain });   // ⚡ db/286
     const T = tx(), st = H.state(), n = oppName(g), r = g.round;
     const max = hpMax(g), pc = (v) => Math.round((v / max) * 1000) / 10;   // de balk in procenten van de levens
     const side = (who, name, av, hp, was) => {
@@ -1082,8 +1232,8 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     if (top) {
       top.innerHTML = `<div class="duel-left"><button type="button" class="duel-exit" aria-label="${esc(dt.toDuels)}">${K.exitHtml()}</button>${K.sndHtml(dt)}</div>` +
         `<button type="button" class="duel-title duel-home dl-logo" aria-label="${esc(dt.toDuels)}">${K.logoHtml(dt)}</button>` +
-        // db/239: in 1900+ één pilletje "⚡ 📻 1900+" (drie regels rechtsboven was te veel; ⚡ = knock-out, zoals overal klein)
-        `<span class="duel-round"><span class="dl-th">⚡ ${m ? `${m.ico} ${esc(m.label)}` : esc(T.tag)}</span><span>${esc(T.roundN(g ? g.round : H.state()?.duel?.round || 1))}</span></span>`;
+        // db/239: in 1900+ één pilletje "⚡ 📻 1900+" (drie regels rechtsboven was te veel; ⚡ = knock-out, zoals overal klein); db/286: "⚡ 2v2"
+        `<span class="duel-round"><span class="dl-th">⚡ ${T2(g) ? `2v2${m ? ` ${m.ico}` : ""}` : m ? `${m.ico} ${esc(m.label)}` : esc(T.tag)}</span><span>${esc(T.roundN(g ? g.round : H.state()?.duel?.round || 1))}</span></span>`;
       K.setHost(H); K.armSnd(top);   // 🔈 ook hier (20/11): dezelfde knop als op de Duels-pagina (H: game.js bewaart de keuze)
       top.onclick = (e) => {   // eigen klik (de kop van duel.js heeft zijn luisteraar alleen als duel.js hem maakte)
         // 22/11 (zijn "terugknop naar JAAR ipv DUEL is raar"): ‹ = naar Duels (DU/EL-icoon), daar staat dit spel bovenaan (tik = terug)
@@ -1117,7 +1267,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     if (opts?.drain && !opts.drain.hold) tickDown(vs);
     armClock();
     clearTimeout(tThink); tThink = null;   // 🤖 db/226: "Pip leest het nog een keer" (8 s na het begin, zolang niemand gokte)
-    const ms = cur.bot && botTx(cur)?.think2 && cur.state === "live" && !cur.deadline && !opts?.drain ? at(cur.round_at) + 8000 - now() : 0;
+    const ms = cur.bot && !T2(cur) && botTx(cur)?.think2 && cur.state === "live" && !cur.deadline && !opts?.drain ? at(cur.round_at) + 8000 - now() : 0;
     if (ms > 0) tThink = setTimeout(() => { tThink = null; drawStrip(); }, ms + 40);
   }
   // de levens bij de balk tellen razendsnel af, gelijk met de balk die zakt (ko-drop: 0,5 s wachten, dan 0,35 s), geen sprong (20/11)
@@ -1207,7 +1357,19 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
       const off = y == null || ans == null ? null : Math.abs(y - ans), band = y == null ? "farthest" : off == null ? null : band5(off);
       return { pts, y: y ?? null, off, band, cost: band ? Math.max(0, TOP - pts) : 0 };
     };
-    return { r, m, d, x, max: x >= TOP, ans, who: a > b ? "op" : a < b ? "me" : null, a: side(a, g.my_years?.[r - 1]), b: side(b, g.their_years?.[r - 1]) };
+    const q = { r, m, d, x, max: x >= TOP, ans, who: a > b ? "op" : a < b ? "me" : null, a: side(a, g.my_years?.[r - 1]), b: side(b, g.their_years?.[r - 1]) };
+    if (T2(g)) {   // ⚡ db/286
+      const t = T2(g), one = (y, bot) => {
+        const off = y == null || ans == null ? null : Math.abs(y - ans);
+        return { y: y ?? null, off, band: y == null ? "farthest" : off == null ? null : band5(off), pts: off == null ? 0 : Math.max(0, TOP - PER_YEAR * off), bot };
+      };
+      const ty = (i) => (Array.isArray(t.y?.[i]) ? t.y[i][r - 1] : null) ?? null;
+      q.t2 = { me: [one(g.my_years?.[r - 1] ?? null, null), one(ty(0), t.bots[0])], op: [one(ty(1), t.bots[1]), one(ty(2), t.bots[2])] };
+      // wie won de ronde voor zijn team: de beste gok van het team dat geen schade kreeg (gelijk binnen het team: jij, dan je maatje)
+      const win = q.who === "op" ? q.t2.me : q.who === "me" ? q.t2.op : null;
+      q.mvp = win ? (win[1].pts > win[0].pts ? win[1] : win[0]) : null;
+    }
+    return q;
   }
   // de levens na elke ronde, vanaf de start (zoals de server: de schade eraf, niet onder 0)
   function hpPath(g) {
@@ -1222,8 +1384,24 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
   }
   // de chip onder een score: wat de gok kostte (data-v = wat er bij de botsing af gaat)
   const chipsHtml = (p) => (p.band && p.cost ? `<span class="ks-pen delta-badge ${p.band}" data-v="${-p.cost}">−${p.cost}</span>` : "");
+  function showHtml4(g, q) {
+    const T = tx(), lo = q.who, b = T2(g).bots;
+    const avOf = (p) => (p.bot ? K.dbAv(p.bot.flair, p.bot.name) : K.dbAv(K.meFlair(), K.meNameOr(T, T.you)));
+    const card = (p, side) => { const yr = p.y == null ? "—" : esc(fmtN(p.y));
+      return `<b class="ks-yr delta-badge ${p.y == null ? "none" : p.off == null ? "" : band5(p.off)} t2-c">${side === "me" ? avOf(p) + yr : yr + avOf(p)}</b>`; };
+    const chips = (ps) => ps.map((p) => `<span class="ks-pen delta-badge ${p.band || ""} t2-pts" data-v="${p.pts}">${p.pts}</span>`).join("");
+    const sc = (pts, ps, who) => `<div class="ks-s ${who}${lo ? (lo === who ? " lose" : " win") : ""}">` +
+      (lo === who ? `<strong class="dmg${q.max ? " max" : ""}">−${q.x}</strong>` : `<strong>${fmtN(pts)}</strong>`) + `<small>${chips(ps)}</small></div>`;
+    const avs = (ps) => `<span class="t2-nbav">${ps.map(avOf).join("")}</span>`;
+    return `<div class="ks-row ks-top"><div class="ks-g me t2-g">${q.t2.me.map((p) => card(p, "me")).join("")}</div>` +
+      `<b class="ks-yr ks-ans delta-badge correct">${q.ans == null ? "?" : esc(fmtN(q.ans))}</b><div class="ks-g op t2-g">${q.t2.op.map((p) => card(p, "op")).join("")}</div></div>` +
+      `<div class="ks-row ks-mid">${sc(q.a.pts, q.t2.me, "me")}<b class="ks-f">×${esc(fmtM(q.m))}</b>${sc(q.b.pts, q.t2.op, "op")}</div>` +
+      `<div class="ks-names t2-names"><div class="ks-nb me${lo === "me" ? " lose" : ""}">${avs(q.t2.me)}<b>${esc(t2Name(g, "me"))}</b></div>` +
+      `<div class="ks-nb op${lo === "op" ? " lose" : ""}"><b>${esc(`${b[1].name} & ${b[2].name}`)}</b>${avs(q.t2.op)}</div></div>`;
+  }
   // het eindbeeld van de laag (afspelen zet alles eerst terug op het begin)
   function showHtml(g, q) {
+    if (T2(g) && q.t2) return showHtml4(g, q);   // ⚡ db/286
     const T = tx(), n = oppName(g), lo = q.who;
     const yr = (p) => (p.y == null ? `<b class="ks-yr none">—</b>` : `<b class="ks-yr delta-badge ${p.off == null ? "" : band5(p.off)}">${esc(fmtN(p.y))}</b>`);
     const sc = (p, who) => `<div class="ks-s ${who}${lo ? (lo === who ? " lose" : " win") : ""}">` +
@@ -1236,7 +1414,9 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
   // wat er na de laag in de pagina blijft: één regel (tik = nog eens zien); tijdens de pauze loopt hij vol tot de volgende ronde
   function lineHtml(g, q) {
     const T = tx(), n = oppName(g), live = g.state === "live" && g.round > q.r;
-    const hit = q.who ? `<span class="ka-who ${q.who}">${q.who === "op" ? K.dbAv(g.opp_flair, n) : K.dbAv(K.meFlair(), K.meNameOr(T, T.you))}<em class="${q.max ? "max" : ""}">−${q.x}</em></span>` : `<em class="tie">0</em>`;
+    const b2 = T2(g)?.bots, who = (side) => (b2 ? `<span class="t2-avs">${side === "op" ? K.dbAv(b2[1].flair, b2[1].name) + K.dbAv(b2[2].flair, b2[2].name)
+      : K.dbAv(K.meFlair(), K.meNameOr(T, T.you)) + K.dbAv(b2[0].flair, b2[0].name)}</span>` : side === "op" ? K.dbAv(g.opp_flair, n) : K.dbAv(K.meFlair(), K.meNameOr(T, T.you)));   // db/286
+    const hit = q.who ? `<span class="ka-who ${q.who}">${who(q.who)}<em class="${q.max ? "max" : ""}">−${q.x}</em></span>` : `<em class="tie">0</em>`;
     return `<button type="button" class="ko-after${live ? "" : " still"}" style="--h:${hue(g)}${live ? `;--dur:${Math.max(0, at(g.round_at) - now())}ms` : ""}" title="${esc(T.replay)}">` +
       `<span class="ka-l"><b>R${q.r}</b>${hit}</span>${live ? `<span class="n">R${g.round} · ×${esc(fmtM(mult(g.round)))}</span>` : ""}</button>`;
   }
@@ -1313,7 +1493,8 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     // in de pauze van 8 s past; daarna minstens tot de balk gezakt is (T0 + 3600), en weg uiterlijk 0,5 s voor de volgende ronde
     // de scores staan meteen op 5000 en de kosten-chip botst erop vanaf 950 ms
     const cv = (k) => [...(ov.querySelector(`.ks-s.${k} small`)?.children || [])].map((e) => +e.dataset.v || 0);
-    const parts = { me: cv("me"), op: cv("op") }, hn = Math.max(parts.me.length, parts.op.length), HS = 600, CH0 = 950;
+    const two = !!(T2(g) && q.t2);   // ⚡ db/286: de twee scores per team vliegen samen tot het gemiddelde (één stap, zoals één chip)
+    const parts = two ? { me: [], op: [] } : { me: cv("me"), op: cv("op") }, hn = two ? 1 : Math.max(parts.me.length, parts.op.length), HS = 600, CH0 = 950;
     const T0 = hn ? CH0 + hn * HS + 100 : 1250, left = o.left ?? Infinity;
     if (reduced() || left < T0 + 3600 + 500) return fin(Math.max(800, Math.min(2500, left - 1500)));
     const S = { me: $(".ks-s.me"), op: $(".ks-s.op") }, N = { me: S.me.querySelector("strong"), op: S.op.querySelector("strong") };
@@ -1364,6 +1545,11 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
           count(N[k], from, v, down(c, 360));
         });
       });
+    }
+    if (two) for (const k of ["me", "op"]) {   // ⚡ db/286: de chips springen op, vliegen in de teamscore, die telt af tot het gemiddelde
+      later(CH0, () => { C[k].classList.remove("ks-wait"); pop([...C[k].children]); });
+      later(CH0 + 260, () => [...C[k].children].forEach((ch) => { ghost(ch, N[k], ch.textContent, 300, "shot"); ch.classList.add("used"); }));
+      later(CH0 + 560, () => { burst(ov, N[k], ["var(--duel-loss)", "#fff"], 8, 0.6); shake(S[k]); sfx(`t2:${g.code}:${q.r}:${k}`, "clash"); count(N[k], TOP, P[k].pts, down(TOP - P[k].pts, 420)); });
     }
     later(T0 + 550, () => { if (!lo) return; S[wi].classList.add("win"); S[lo].classList.add("lose"); ov.querySelector(`.ks-nb.${lo}`)?.classList.add("lose"); });
     if (!lo) {   // gelijk: ze botsen in het midden, geen schade
@@ -1442,15 +1628,41 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     const svg = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(T.lifeAria(n, max, last[0], last[1]))}">` +
       `<line class="kl-ax" x1="0" x2="${W}" y1="${y(max)}" y2="${y(max)}"/><line class="kl-ax" x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}"/>` +
       `<polyline class="op" points="${pts(1)}"/><polyline class="me" points="${pts(0)}"/>${dot(1, "op")}${dot(0, "me")}${lab(0, "me", ya)}${lab(1, "op", yb)}</svg>`;
+    const two = !!T2(g), face = (p, cls) => (p.bot ? K.dbAv(p.bot.flair, p.bot.name, cls) : K.dbAv(K.meFlair(), K.meNameOr(T, T.you), cls));
     const cols = hp.map((h, i) => {
       if (!i) return `<span class="kl-c"><b>${esc(T.start)}</b><small>❤️ ${max}</small></span>`;
       const q = roundOf(g, i);
+      if (two) return `<span class="kl-c"><b>R${i}</b><small>×${esc(fmtM(q.m))}</small>` + (q.mvp ? face(q.mvp, `db-av t2-w${q.who === "me" ? " op" : ""}`)
+        : `<span class="db-av t2-w tie">=</span>`) + `</span>`;   // ⚡ db/286: wie de ronde won (de beste gok van het team zonder schade)
       return `<span class="kl-c"><b>R${i}</b><small>×${esc(fmtM(q.m))}</small><em class="${q.who || ""}${q.max ? " max" : ""}">${q.who ? "−" + q.x : "0"}</em></span>`;
     }).join("");
-    return `<div class="ko-life${N > 8 ? " many" : ""}${N > 12 ? " lots" : ""}" style="--h:${hue(g)};--n:${N}"><div class="kl-key"><span><i></i>${esc(T.you)}</span><span><i class="op"></i>${esc(n)}</span></div>` +
+    return `<div class="ko-life${two ? " t2" : ""}${N > 8 ? " many" : ""}${N > 12 ? " lots" : ""}" style="--h:${hue(g)};--n:${N}"><div class="kl-key"><span><i></i>${esc(two ? t2Name(g, "me") : T.you)}</span><span><i class="op"></i>${esc(n)}</span></div>` +
       `${svg}<div class="kl-x">${cols}</div></div>`;
   }
+  // ⚡ db/286 het K.O.-scherm van een 2v2 (mockup 4): de band van vier (wie verloor grijs, met sterretjes), wat de bots zeggen (hun eigen
+  // laatste woord: een bot uit het winnende team zegt zijn "ik won"-zin, uit het verliezende zijn "jij won"-zin), het levensverloop met per
+  // ronde wie hem won, Revanche (dezelfde opstelling, zolang alle drie er zijn) en Naar Duels. Geen prijs, geen rating, geen prestaties.
+  function showEnd4(g) {
+    const T = tx(), t = T2(g), b = t.bots, won = g.winner === "me", fresh = at(g.finished_at) > now() - 120000;   // gelijk = zoals verloren (zoals 1 tegen 1)
+    A.music?.(false);
+    const big = fresh && sfx(`ko:${g.code}`, g.winner ? "ko" : "draw", won, won ? [b[1].key, b[2].key] : null);
+    const last = (x, theyWon) => { const B = botTxK(x.key); return fresh && g.winner && B ? pickOf(theyWon ? B.lose : B.win, g.code + ":" + x.key) : ""; };
+    const says = t2Say(b[0], last(b[0], won), "me") + t2Say(b[1], last(b[1], !won), "op") + t2Say(b[2], last(b[2], !won), "op wide");
+    const can = b.every((x) => x.on !== false);   // zijn ze er alle drie nog (een gast kan weg zijn)
+    const pe = pop(`<div class="ko-bandw" style="--h:${hue(g)}">${band4(g, "K.O.", ` ko-end${won ? "" : " lost"}`)}` + (says ? `<div class="t2-says">${says}</div>` : "") + `</div>` +
+      `<h2>${esc(!g.winner ? T.draw : won ? T.koWin : T.youKo)}</h2>` + (Math.min(g.mine.length, g.theirs.length) ? lifeHtml(g) : "") +
+      (can ? `<button type="button" class="duel-go ko-rev" data-ko="re">${esc(T.rematch)}</button>` : "") +
+      `<button type="button" class="duel-no" data-ko="duels">${esc(T.toDuels)}</button>`,
+      (act, el) => {
+        if (act === "re") { el.disabled = true; K.gc("ko-2v2-rematch", "Knockout 2v2: rematch"); return teamStart(H, b.map((x) => x.key), true, { theme: g.theme || null }); }
+        closePop(); H.switchMode("daily"); K.openList(H, {});
+      });
+    t2Tails(pe);
+    endFor = g.code; endSeen.add(g.code);
+    return big;
+  }
   function showEnd(g) {
+    if (T2(g)) return showEnd4(g);   // ⚡ db/286
     const T = tx(), n = oppName(g), r = Math.max(g.mine.length, g.theirs.length), won = g.winner === "me";
     const gave = g.mine.length === g.theirs.length && r > 0 && g.hp > 0 && g.opp_hp > 0 && g.winner;   // opgegeven
     const p = gave ? (won ? T.gaveUp(n) : T.youGaveUp) : !g.winner ? "" : won ? T.koPWin(n, r, g.hp) : T.koPLoss(n, r, g.opp_hp);
@@ -1511,7 +1723,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
   // ── de stand van de server op het scherm ──
   function apply(g, k) {
     if (!g || !g.code) return;
-    if (g.bot && g.state === "live" && !botW0.has(g.code)) { const row = botRow(g); botW0.set(g.code, row ? row.w || 0 : null); }   // 🤖 db/226
+    if (g.bot && !T2(g) && g.state === "live" && !botW0.has(g.code)) { const row = botRow(g); botW0.set(g.code, row ? row.w || 0 : null); }   // 🤖 db/226
     skew = at(g.now) - Date.now();
     const prev = cur;
     cur = g;
@@ -1520,7 +1732,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     // 🤖 (db/218): als de bot gokt komt er geen seintje; de stand ophalen op bot_at, zolang je in dit spel zit (aftellen telt mee). Ben je
     // weg (Duels, de daily), dan niet: anders trok elke bot-gok je terug in het spel. "Terug" op Duels haalt de stand dan zelf op.
     clearTimeout(tBot); tBot = null;
-    if (g.bot && g.state === "live" && !g.opp_done && g.bot_at) {
+    if (g.bot && g.state === "live" && (T2(g) || !g.opp_done) && g.bot_at) {   // db/286: in een 2v2 tot alle drie de bots gokten
       tBot = setTimeout(() => {
         tBot = null;
         const s2 = H.state();
@@ -1568,7 +1780,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
       if (g.opp_done && !st.done) oppN = Math.max(oppN, 1);
       if (st.done && sentRound !== `${g.code}:${g.round}`) return roundDone(H, st);   // na herladen: je score staat nog niet bij de server
       drawStrip();
-      if (st.done) placeCard(`<p class="duel-note">${esc(tx().waitOpp(oppName(g)))}…</p>`);
+      if (st.done) placeCard(`<p class="duel-note">${esc(tx().waitOpp(waitName(g)))}…</p>`);
       return;
     }
     if (here && st.duel.round === g.round - 1 && st.done) return showResult(g, g.round - 1);   // de vorige ronde is afgerekend
@@ -1587,7 +1799,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     const dl = st.duel;
     if (!dl?.ko) return;
     sentRound = `${dl.code}:${dl.round}`;
-    placeCard(`<p class="duel-note">${esc(tx().waitOpp(cur && cur.code === dl.code ? oppName(cur) : dl.opp || "?"))}…</p>`);
+    placeCard(`<p class="duel-note">${esc(tx().waitOpp(cur && cur.code === dl.code ? waitName(cur) : dl.opp || "?"))}…</p>`);
     const r = await call("ko_submit", { p_code: dl.code, p_round: dl.round, p_year: st.guesses?.[0]?.year ?? null, p_hints: 0 });
     if (H.state() !== st) return;
     if (r.ok && r.v) apply(r.v); else { sentRound = null; setTimeout(() => refresh(dl.code), 1500); }
@@ -1599,7 +1811,7 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
 
   // ── wat game.js en duel.js aanroepen ──
   window.KO = {
-    invite, botStart,
+    invite, botStart, teamStart,   // db/286: ⚡ 2v2
     // live.js → game.js: een seintje over een knock-out
     event(host, p) {
       H = host; ensureCss();
@@ -1652,9 +1864,11 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
       if (!g || g.state !== "live") return "";
       const T = tx(), n = oppName(g);
       K.setHost(H);
-      const bandH = K.bandHtml(T, n, g.opp_flair).replace('<span class="vb-badge">⚔️</span>', '<span class="vb-badge ko-z">⚡</span>');
-      const sub = g.opp_done ? `<em>${esc(T.oppGuessed(n))}</em>` : esc(T.hpLine(g.hp, n, g.opp_hp));
-      return `<div class="dl-card turn ko-live" data-act="kolive">${bandH}<div class="dl-card-f"><small><b>⚡ ${esc(T.tag)} · ${esc(T.roundN(g.round))}</b><br>${sub}</small>` +
+      const b2 = T2(g)?.bots;   // ⚡ db/286: een 2v2 krijgt de band van de kaart in Duels (jullie tweeën tegen het duo)
+      const bandH = b2 && K.bandT2 ? K.bandT2(K.tx(H.lang), { mate: b2[0], duo: [b2[1], b2[2]] })
+        : K.bandHtml(T, n, g.opp_flair).replace('<span class="vb-badge">⚔️</span>', '<span class="vb-badge ko-z">⚡</span>');
+      const sub = g.opp_done && !b2 ? `<em>${esc(T.oppGuessed(n))}</em>` : esc(T.hpLine(g.hp, n, g.opp_hp));   // db/286: in een 2v2 de levens
+      return `<div class="dl-card turn ko-live" data-act="kolive">${bandH}<div class="dl-card-f"><small><b>⚡ ${b2 ? "2v2" : esc(T.tag)} · ${esc(T.roundN(g.round))}</b><br>${sub}</small>` +
         `<button type="button" class="dl-go" data-act="kolive">${esc(T.back)}</button></div></div>`;
     },
     resume(host) {
@@ -1673,6 +1887,8 @@ p.sx-end, .duel-inv p.sx-end { display: flex; justify-content: center; margin: 0
     _: { mult, dmgOf, SFX, sfx, roundOf, hpPath, apply: (h, g) => { H = h; apply(g); }, stripHtml: (h, g, o) => { H = h; return stripHtml(g, o); },
          showHtml: (h, g, r) => { H = h; return showHtml(g, roundOf(g, r)); },
          rxRow: (h, g, cls = "") => { H = h; return rxRow(tx(), cls, g); }, react: (h, g, i) => { H = h; cur = g; react(i); }, rxKnown,   // 🎁 db/244
+         t2Score, strip4: (h, g, o) => { H = h; return strip4(g, o || {}); }, showEnd4: (h, g) => { H = h; return showEnd4(g); }, waitName: (h, g) => { H = h; return waitName(g); },   // ⚡ db/286
+         band4: (h, g, tag, cls) => { H = h; return band4(g, tag, cls); },
          botAfter: (h, g, r) => { H = h; return botAfter(g, roundOf(g, r)); }, botHi: (h, g) => { H = h; return botHi(g); }, botThink: (h, g) => { H = h; return botThink(g); }, lineHtml: (h, g, r) => { H = h; return lineHtml(g, roundOf(g, r)); }, lifeHtml: (h, g) => { H = h; return lifeHtml(g); } },
   };
 })();
