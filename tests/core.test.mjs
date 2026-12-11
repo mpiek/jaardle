@@ -6159,6 +6159,35 @@ test("bots — de bot boven de stand alleen met /duel.js en bots; het aantal uit
   } finally { globalThis.Duel = D0; }
 });
 
+test("⚔️🎲 terug na inloggen vanuit het 🎲-haakje (\"met een account zet je zelf een uitdaging klaar\"): meteen 🎲, één keer", async () => {
+  const ls = globalThis.localStorage, wasUser = T.auth.user, wasSb = globalThis.sb, wasDuel = globalThis.Duel;
+  const keys = ["jaardle:duel-name", "jaardle:duels", "jaardle:duelInboxAt", "jaardle:cid", T.DUEL_CLAIM_KEY, T.DUEL_PENDING_KEY];
+  const clear = () => keys.forEach((k) => ls.removeItem(k));
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  const rnds = [], opened = [];
+  try {
+    clear();
+    ls.setItem("jaardle:duelInboxAt", String(Date.now()));
+    globalThis.sb = { rpc: () => Promise.resolve(null) };
+    globalThis.Duel = { rnd: (h, o) => { rnds.push([o && o.src, h.loggedIn]); }, openInvite: (h, code) => { opened.push(code); } };
+    T.auth.user = { uid: "u9" };
+    ls.setItem(T.DUEL_PENDING_KEY, JSON.stringify({ rnd: 1, at: Date.now() }));
+    T.duelsAfterLogin(); await tick(); await tick();
+    assert.deepEqual(rnds, [["login", true]], "met het account meteen 🎲 (pakken of klaarzetten)");
+    assert.deepEqual(opened, [], "geen duellink om te openen");
+    assert.equal(ls.getItem(T.DUEL_PENDING_KEY), null, "één keer");
+    T.duelsAfterLogin(); await tick(); await tick();
+    assert.equal(rnds.length, 1);
+    ls.setItem(T.DUEL_PENDING_KEY, JSON.stringify({ rnd: 1, at: Date.now() - 31 * 60 * 1000 }));
+    T.duelsAfterLogin(); await tick(); await tick();
+    assert.equal(rnds.length, 1, "te oud (30 minuten): vergeten");
+  } finally {
+    clear(); T.auth.user = wasUser;
+    if (wasSb === undefined) delete globalThis.sb; else globalThis.sb = wasSb;
+    if (wasDuel === undefined) delete globalThis.Duel; else globalThis.Duel = wasDuel;
+  }
+});
+
 // ── 🃏 bot | Timeline boven de stand (26/11, mockup v3 B "Kaarten") ─────────────────────────────────────────────────────────
 test("playCardsHtml — twee kaarten; valt er één weg, dan is de ander de hele rij; allebei weg = niets", () => {
   const pip = BOTS_META[0];
@@ -6201,6 +6230,27 @@ test("playCardsHtml — ⚡ of ⚔️ achter de naam volgt de onthouden vorm uit
     const odd = T.playCardsHtml({ key: "x<y", name: "<b>", flair: "🤖" }, false);
     assert.ok(!odd.includes("<b><") && odd.includes("&lt;b&gt;") && odd.includes('data-bot="x&lt;y"'));
   } finally { localStorage.removeItem("jaardle:bot-mode"); }
+});
+
+// ── ⚔️🎲 db/288: wie er voor je klaarstaat (een open uitdaging van een mens) neemt de plek van de bot in ─────────────────────────────────
+test("playCardsHtml — ⚔️🎲 een mens die klaarstaat op de plek van de bot: zijn gezicht of beginletter, daagt je uit, ⚔️; stipje alleen online", () => {
+  const ilse = { k: "k-ilse", name: "Ilse", flair: "🐼~sparkle", r: 1548, near: true };
+  const both = T.playCardsHtml(BOTS_META[0], true, false, false, ilse);
+  assert.match(both, /^<div class="ew" style="--h:\d+">/, "twee kaarten");
+  assert.ok(both.includes(`style="--h:${T.faceHue("Ilse")}"`), "zijn bandkleur, niet die van de bot");
+  assert.match(both, /<button type="button" class="ew-bot human" data-rnd="k-ilse" aria-label="[^"]*Ilse[^"]*"><span class="ew-av" aria-hidden="true">🐼<\/span>/, "zijn flair zonder effect");
+  assert.ok(both.includes(`<span class="ew-t"><b>Ilse <span class="ew-m">⚔️</span></b><small>${T.t("ew_dare")}</small></span>`), "Best of 5: ⚔️");
+  assert.ok(!both.includes('data-bot="pip"'), "de bot maakt plaats");
+  const letter = T.playCardsHtml(null, false, false, true, { k: "k2", name: "<bram>", flair: null });
+  assert.match(letter, /<span class="ew-av" aria-hidden="true">&lt;<\/span>/, "zonder flair: de beginletter (ge-escaped)");
+  assert.ok(letter.includes("&lt;bram&gt;") && !letter.includes("<bram>"));
+  assert.match(letter, /<button type="button" class="ew-jl"/, "Timeline-daily: rechts nog steeds Jaardle");
+  const was = globalThis.Live;
+  try {
+    globalThis.Live = { isOn: (k) => k === "k-ilse" };
+    assert.match(T.playCardsHtml(null, true, false, false, ilse), /class="ew-bot human on"/, "online: het groene stipje");
+  } finally { if (was === undefined) delete globalThis.Live; else globalThis.Live = was; }
+  assert.equal(T.playCardsHtml(BOTS_META[0], true, false, false, null).includes("human"), false, "niemand klaar: de bot, zoals nu");
 });
 
 // ── 🎅 db/244 Tijdelijke bots: het gezichtje "b:<key>" (een tekening uit /bot-<key>.js) en de promotie op de eindschermen ───────────────

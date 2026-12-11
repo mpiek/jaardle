@@ -3985,6 +3985,8 @@ html:is([data-theme="light"], [data-theme="parchment"]) {
   font-size: 1.45rem; line-height: 1; background: hsl(var(--h, 30) 52% 30%); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95); }
 .ew-av::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--green);
   box-shadow: 0 0 0 2px hsl(var(--h, 30) 58% 26%); }
+.ew .ew-bot.human .ew-av { font-weight: 800; }   /* ⚔️🎲 db/288: een mens die klaarstaat (zijn flair of beginletter); het stipje alleen als hij online is */
+.ew .ew-bot.human:not(.on) .ew-av::after { content: none; }
 .ew-t { min-width: 0; display: flex; flex-direction: column; gap: 0.12rem; line-height: 1.1; }
 .ew-t b { font-size: 0.92rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ew-m { margin-left: 0.15em; font-size: 0.85em; letter-spacing: 0; }

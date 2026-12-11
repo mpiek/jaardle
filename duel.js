@@ -688,6 +688,22 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
    vorm van het ▾-menu (.dl-menu / .dl-opt), de hele regel = beginnen; na winst op het K.O.-eindscherm de volgende bot als één regel. */
 .dl-face.bot .dl-av { background: color-mix(in srgb, var(--duel-arena) 24%, var(--card-soft)); }
 .dl-pick.bot-only .dl-faces { justify-content: center; }   /* de lege staat: alleen de bot, gecentreerd boven de grote knop */
+/* ⚔️🎲 db/288 Willekeurig (mockup "Open uitdaging" v2, src/open.css): het gezichtje is dat van 🤖 (groen stipje = er staat iemand voor je
+   klaar); je eigen klaargezette = de kaart van een link zonder klok, alleen ✕; de duelrating van een onbekende; de 🎲 op het bord die één
+   keer omdraait naar zijn gezicht (rust = al omgedraaid, zodat je zonder beweging meteen hem ziet); het account-haakje zonder account */
+.dl-card.rnd-mine { cursor: default; }
+.oc-r { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oc-rev { position: relative; transform-style: preserve-3d; transform: rotateY(180deg); }
+.oc-rev > i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; border-radius: inherit;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.oc-rev > i + i { transform: rotateY(180deg); }
+.oc-rev > i.lt { background: var(--col); }   /* zonder flair: zijn beginletter op zijn kleur, zoals .db-av */
+@media (prefers-reduced-motion: no-preference) {
+  .oc-rev { animation: oc-turn 0.7s 0.5s cubic-bezier(0.3, 0.9, 0.35, 1.15) both; }
+}
+@keyframes oc-turn { from { transform: perspective(30rem) rotateY(0deg); } to { transform: perspective(30rem) rotateY(180deg); } }
+.dl-sent.dl-hook { background: var(--card-soft); border-color: var(--border); }
+.dl-sent.dl-hook b { color: var(--fg); }
 .bot-pop .duel-inv { gap: 0.7rem; }
 .bot-menu { margin-top: 0.15rem; gap: 4px; }
 .bot-opt { min-height: 3.5rem; gap: 0.7rem; padding: 0.55rem 0.6rem; }
@@ -880,6 +896,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       botsFace: "Bots", botsH: "Knock-out tegen een bot", botLvl: "Makkelijk|Gemiddeld|Sterk", botsNote: "Begint meteen · telt niet voor je rating", botsAny: "Speel tegen een bot", botsNoteB: "In je eigen tempo · telt niet voor je rating", errBotCool: "Even pauze: je speelde al veel tegen bots. Probeer het zo weer.", botYou: "≈ jij", botNext: "Volgende",
       botQ: (s) => `„${s}”`, saypip: "Ik ben net uit het ei. Ik lees alles twee keer.", sayrobo: "Elke gok in precies 10 seconden. Biep.", sayprof: "Vraag me alles over de Romeinen. Popmuziek? Nooit van gehoord.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
       botUntil: (d) => `t/m ${d}`, pzAcct: "Met een account tellen je zeges mee", pzProg: (r, n, of) => `${r}: ${n} van ${of} partijen gewonnen`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
+      rnd: "Willekeurig", rndAcct: "Met een account zet je zelf een uitdaging klaar",   // ⚔️🎲 db/288: de open uitdaging
       pickH: "Daag iemand uit", faceNew: "nieuw", faceRun: "loopt", vsLine: (n) => `Jij tegen ${n}:`, linkInstead: "Liever een link sturen",
       challenged: (n) => `${n} is uitgedaagd`, pushYes: (n) => `${n} krijgt meteen een seintje. Nog 24 uur om aan te nemen.`, pushNo: (n) => `${n} ziet hem bij het openen van Jaardle. Nog 24 uur om aan te nemen.`,
       alsoLink: "Stuur ook een link", sendLinkShort: "Stuur link", acceptShort: "Neem aan", errRunning: (n) => `Je hebt al 3 duels met ${n} lopen.`,
@@ -944,6 +961,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       botsFace: "Bots", botsH: "Knockout against a bot", botLvl: "Easy|Medium|Hard", botsNote: "Starts right away · doesn't count toward your rating", botsAny: "Play a bot", botsNoteB: "At your own pace · doesn't count toward your rating", errBotCool: "Take a short break: you've played a lot against bots. Try again soon.", botYou: "≈ you", botNext: "Next",
       botQ: (s) => `“${s}”`, saypip: "I just hatched. I read everything twice.", sayrobo: "Every guess in exactly 10 seconds. Beep.", sayprof: "Ask me anything about the Romans. Pop music? Never heard of it.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
       botUntil: (d) => `until ${d}`, pzAcct: "With an account, your wins count", pzProg: (r, n, of) => `${r}: ${n} of ${of} games won`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
+      rnd: "Random", rndAcct: "With an account, you can set up your own challenge",   // ⚔️🎲 db/288
       pickH: "Challenge someone", faceNew: "new", faceRun: "running", vsLine: (n) => `You vs ${n}:`, linkInstead: "Send a link instead",
       challenged: (n) => `You challenged ${n}`, pushYes: (n) => `${n} gets a notification right away. 24 hours to accept.`, pushNo: (n) => `${n} will see it when opening Jaardle. 24 hours to accept.`,
       alsoLink: "Also send a link", sendLinkShort: "Send link", acceptShort: "Accept", errRunning: (n) => `You already have 3 duels going with ${n}.`,
@@ -1007,6 +1025,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       botsFace: "Bots", botsH: "Knock-out gegen einen Bot", botLvl: "Leicht|Mittel|Schwer", botsNote: "Startet sofort · zählt nicht für dein Rating", botsAny: "Spiel gegen einen Bot", botsNoteB: "In deinem Tempo · zählt nicht für dein Rating", errBotCool: "Kurze Pause: Du hast viel gegen Bots gespielt. Versuch es gleich noch mal.", botYou: "≈ du", botNext: "Nächster",
       botQ: (s) => `„${s}“`, saypip: "Ich bin gerade geschlüpft. Ich lese alles zweimal.", sayrobo: "Jeder Tipp in genau 10 Sekunden. Piep.", sayprof: "Frag mich alles über die Römer. Popmusik? Nie gehört.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
       botUntil: (d) => `bis ${d}`, pzAcct: "Mit einem Konto zählen deine Siege", pzProg: (r, n, of) => `${r}: ${n} von ${of} Partien gewonnen`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
+      rnd: "Zufällig", rndAcct: "Mit einem Konto stellst du selbst eine Herausforderung bereit",   // ⚔️🎲 db/288
       pickH: "Fordere jemanden heraus", faceNew: "neu", faceRun: "läuft", vsLine: (n) => `Du gegen ${n}:`, linkInstead: "Lieber einen Link schicken",
       challenged: (n) => `${n} ist herausgefordert`, pushYes: (n) => `${n} bekommt sofort eine Benachrichtigung. 24 Stunden zum Annehmen.`, pushNo: (n) => `${n} sieht sie beim Öffnen von Jaardle. 24 Stunden zum Annehmen.`,
       alsoLink: "Auch einen Link schicken", sendLinkShort: "Link schicken", acceptShort: "Annehmen", errRunning: (n) => `Du hast schon 3 laufende Duelle mit ${n}.`,
@@ -1069,6 +1088,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       botsFace: "Bots", botsH: "K.O. contra un bot", botLvl: "Fácil|Medio|Difícil", botsNote: "Empieza al instante · no cuenta para tu rating", botsAny: "Juega contra un bot", botsNoteB: "A tu ritmo · no cuenta para tu rating", errBotCool: "Haz una pausa: has jugado mucho contra bots. Vuelve a intentarlo en un rato.", botYou: "≈ tú", botNext: "Siguiente",
       botQ: (s) => `«${s}»`, saypip: "Acabo de salir del cascarón. Lo leo todo dos veces.", sayrobo: "Cada respuesta en exactamente 10 segundos. Bip.", sayprof: "Pregúntame lo que quieras sobre los romanos. ¿Música pop? Ni idea.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
       botUntil: (d) => `hasta el ${d}`, pzAcct: "Con una cuenta, tus victorias cuentan", pzProg: (r, n, of) => `${r}: ${n} de ${of} partidas ganadas`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
+      rnd: "Al azar", rndAcct: "Con una cuenta dejas listo tu propio reto",   // ⚔️🎲 db/288
       pickH: "Reta a alguien", faceNew: "nuevo", faceRun: "en curso", vsLine: (n) => `Tú contra ${n}:`, linkInstead: "Mejor enviar un enlace",
       challenged: (n) => `Has retado a ${n}`, pushYes: (n) => `${n} recibe un aviso ahora mismo. 24 horas para aceptar.`, pushNo: (n) => `${n} lo verá al abrir Jaardle. 24 horas para aceptar.`,
       alsoLink: "Enviar también un enlace", sendLinkShort: "Enviar enlace", acceptShort: "Aceptar", errRunning: (n) => `Ya tienes 3 duelos en curso con ${n}.`,
@@ -1131,6 +1151,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       botsFace: "Bots", botsH: "Nocaute contra um bot", botLvl: "Fácil|Médio|Difícil", botsNote: "Começa na hora · não conta para o seu rating", botsAny: "Jogue contra um bot", botsNoteB: "No seu ritmo · não conta para o seu rating", errBotCool: "Faça uma pausa: você jogou muito contra bots. Tente de novo daqui a pouco.", botYou: "≈ você", botNext: "Próximo",
       botQ: (s) => `“${s}”`, saypip: "Acabei de sair do ovo. Leio tudo duas vezes.", sayrobo: "Cada palpite em exatamente 10 segundos. Bip.", sayprof: "Me pergunte qualquer coisa sobre os romanos. Música pop? Nunca ouvi falar.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
       botUntil: (d) => `até ${d}`, pzAcct: "Com uma conta, suas vitórias contam", pzProg: (r, n, of) => `${r}: ${n} de ${of} partidas vencidas`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
+      rnd: "Aleatório", rndAcct: "Com uma conta, você deixa seu próprio desafio pronto",   // ⚔️🎲 db/288
       pickH: "Desafie alguém", faceNew: "novo", faceRun: "em curso", vsLine: (n) => `Você contra ${n}:`, linkInstead: "Prefiro enviar um link",
       challenged: (n) => `Você desafiou ${n}`, pushYes: (n) => `${n} recebe um aviso agora mesmo. 24 horas para aceitar.`, pushNo: (n) => `${n} verá ao abrir o Jaardle. 24 horas para aceitar.`,
       alsoLink: "Enviar também um link", sendLinkShort: "Enviar link", acceptShort: "Aceitar", errRunning: (n) => `Você já tem 3 duelos em andamento com ${n}.`,
@@ -1240,6 +1261,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   let listBots = [];   // 🤖 db/218: de bots uit duel_list (key, k, name, flair, elo, w, l), ook zonder account
   let goneBots = [];   // 🤖 db/244: verdwenen bots waartegen je speelde (ended): hun spellen blijven bot (stand, label), spelen kan niet meer
   let listT2 = null;   // ⚡ db/286: je stand in 2v2 ({ w, l })
+  let listRnd = null, listRndOk = false;   // ⚔️🎲 db/288: wie er voor jou klaarstaat (duel_list.rnd, één kaart) en of de server 🎲 kent
   let listTargets = [], listH2h = {}, listKo = [];   // listKo (db/215): je afgelopen ⚡ knock-outs (laatste 30 van 90 dagen)   // db/189: wie je direct kunt uitdagen, je stand per tegenstander (alle duels)
   const selInGrp = {}, openWait = new Set();
   // Jouw stand per vorm (22/11/2026): "b" = Best of 5 (om de beurt, ook 1900+), "k" = knock-out. Een tik op een kaart onthoudt de keuze
@@ -1436,7 +1458,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   }
   const meFlair = () => (H?.loggedIn ? H.myFlair?.() : null);
   const meNameOr = (T, d = "?") => (H ? myName() : null) || d;
-  function boardHtml(T, d, { size = "", meta = "", hot = false, cur = -1, fresh = -1, flip = false, hint = false, peek = true } = {}) {
+  function boardHtml(T, d, { size = "", meta = "", hot = false, cur = -1, fresh = -1, flip = false, hint = false, peek = true, rev = false } = {}) {   // rev: ms sinds het omdraaien begon, of false
     const mine = d.mine || [], theirs = d.theirs || [], done = d.status === "done", n = oppName(d);
     const their = d.their_done ?? theirs.length, o = outcome(mine, theirs), s = done ? o : stand(mine, theirs);
     const per = (i) => (done ? o.per[i] : mine[i] != null && theirs[i] != null ? (mine[i] > theirs[i] ? "w" : mine[i] < theirs[i] ? "l" : "d") : null);
@@ -1459,7 +1481,11 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       if (flip) return `<b class="db-n">?<i class="fv${lead === side ? " lead" : ""}">${v}</i></b>`;
       return `<b class="db-n${lead === side ? " lead" : ""}${champ === side ? " champ" : ""}">${v}</b>`;
     };
-    const row = (side) => `<div class="db-rw ${side}"><span class="db-who">${side === "me" ? dbAv(meFlair(), meNameOr(T, T.you)) : dbAv(oppFlair(d), n)}` +
+    // ⚔️🎲 db/288 rev: een 🎲-uitdaging die net gepakt is: de 🎲 draait één keer om naar zijn gezicht (CSS .oc-rev; rust = zijn gezicht)
+    const revAv = () => { const f = oppFlair(d) && H?.flairHtml ? H.flairHtml(oppFlair(d)) : "";
+      return `<span class="db-av fl oc-rev"${rev ? ` style="animation-delay:${((500 - rev) / 1000).toFixed(3)}s"` : ""} aria-hidden="true">` +
+        `<i>${H?.flairHtml ? H.flairHtml("🎲") : "🎲"}</i><i class="${f ? "fl" : "lt"}">${f || esc(initial(n))}</i></span>`; };
+    const row = (side) => `<div class="db-rw ${side}"><span class="db-who">${side === "me" ? dbAv(meFlair(), meNameOr(T, T.you)) : rev !== false && rev != null ? revAv() : dbAv(oppFlair(d), n)}` +
       `<b>${esc(side === "me" ? T.you : n)}</b></span>${[0, 1, 2, 3, 4].map((i) => cell(i, side)).join("")}${num(side)}</div>`;
     const hd = size === "mini" ? "" : `<div class="db-hd" aria-hidden="true"><span class="db-meta${hot ? " hot" : ""}">${esc(meta)}</span>` +
       [0, 1, 2, 3, 4].map((i) => `<i${i === cur || i === fresh ? ' class="on"' : ""}>${i + 1}</i>`).join("") + `<i></i></div>`;
@@ -2305,7 +2331,9 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     const p = d.rounds[r], board = H.duelBoard?.(d.code, r) || null;
     const begun = !!(board && (board.done || (board.guesses || []).length));
     if (how && !begun && H.loggedIn) await H.ensureIdentity?.().catch?.(() => {});   // je flair in de opening
-    const intro = how && !begun ? introStart(d, r, how === "short") : null;
+    // ⚔️🎲 db/288: net gepakt (de ander speelde nog niets): "🎲 Willekeurig" onder zijn naam in de opening
+    const rt = rndFresh(d) && r === 0 && !(d.their_done ?? (d.theirs || []).length) ? { tag: `🎲 ${tx(H.lang).rnd}` } : {};
+    const intro = how && !begun ? introStart(d, r, how === "short", rt) : null;
     if (intro) await intro.covered; else uncover();
     ["modal-duels", "modal-duel-pop", "modal-duel-end"].forEach((id) => { const el = document.getElementById(id); if (el && !el.hidden) H.closeModal(id); });
     try {
@@ -2464,11 +2492,11 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     } else {   // jij bent klaar, de ander nog niet
       let note = `<b>${esc(T.youDone(opp))}</b> ${esc(T.waitNote(opp, leftText(T, d.deadline)))}`;
       // db/189: krijgt de ander zelf een seintje, dan hoef je het niet te laten weten; zelf een seintje als de ander klaar is
-      const bell = bellHtml(T.bellDone(opp), T.onDone(opp));
+      const bell = d.rnd ? "" : bellHtml(T.bellDone(opp), T.onDone(opp));   // ⚔️🎲 db/288: een 🎲-duel stuurt nooit een seintje
       if (d.opp_push || bell) note += `<span class="duel-pushes">${d.opp_push ? `<span class="dl-push">${BELL} ${esc(T.pushThem(opp))}</span>` : ""}${bell}</span>`;
       html += `<p class="duel-note">${note}</p>`;
       const after = H.dailyDone() ? { kind: "free", html: esc(H.t("next")) } : { kind: "daily", html: esc(T.toDaily) };
-      setButtons(after, d.opp_push ? null : { kind: "turn", d, label: T.tell(opp) });
+      setButtons(after, d.opp_push || d.rnd ? null : { kind: "turn", d, label: T.tell(opp) });   // 🎲: geen "Laat X het weten" (een onbekende)
     }
     placeCard(html, "jr-card");
     // Na je vijfde ronde: de eindstand als eigen pop-up (alleen direct na het spelen, niet bij herladen).
@@ -2589,7 +2617,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     document.getElementById("modal-duel-end")?.remove();
     const opp = oppName(d), mine = d.mine || [], theirs = d.theirs || [], done = d.status === "done";
     const o = outcome(mine, theirs), s = stand(mine, theirs), af = flip ? " after" : "";
-    let inner = `<p class="ep-eyebrow">${ICON} ${esc(T.duelWith(opp))}${thHtml(d)}</p>`;
+    let inner = `<p class="ep-eyebrow">${ICON} ${esc(T.duelWith(opp))}${thHtml(d)}${rndFresh(d) ? rndPill(T) : ""}</p>`;   // ⚔️🎲 db/288
     if (done) {
       prepShare(d);
       const h = verdict(T, o, opp);
@@ -2608,13 +2636,13 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
         boardHtml(T, d, { size: "big", meta: T.busy }) +
         `<p class="ep-note">${esc(T.waitNote(opp, leftText(T, d.deadline)))}</p>`;
       // db/189: het lokkertje (zelf een seintje als de ander klaar is); "Laat X het weten" alleen als X zelf geen seintje krijgt
-      const meOn = pushOn(), sup = pushSupport();
+      const meOn = pushOn(), sup = !d.rnd && pushSupport();   // ⚔️🎲 db/288: bij een 🎲-duel geen bel en geen seintje-regels
       const lines = (meOn && sup ? `<span class="dl-push">${BELL} ${esc(T.onDone(opp))}</span>` : "") +
         (d.opp_push ? `<span class="dl-push">${BELL} ${esc(T.pushThem(opp))}</span>` : "");
       if (lines) inner += `<div class="ep-pushes">${lines}</div>`;
       const bell = !meOn && sup ? `<button type="button" class="dl-bell" data-act="push" data-on="${esc(T.onDone(opp))}">${BELL} ${esc(T.bellDone(opp))}</button>` : "";
       inner += `<div class="ep-btns">${bell}` +
-        (d.opp_push ? "" : `<button type="button" class="duel-btn${bell ? " ep-ghost" : ""}" data-act="share-turn">${esc(T.tell(opp))}</button>`) +
+        (d.opp_push || d.rnd ? "" : `<button type="button" class="duel-btn${bell ? " ep-ghost" : ""}" data-act="share-turn">${esc(T.tell(opp))}</button>`) +
         `<button type="button" class="ep-ghost" data-act="end-next">${endNext ? endNext.html : esc(T.toDaily)}</button></div>`;
     }
     if (done && !H.loggedIn) inner += keepHtml(T, d, af);
@@ -2639,7 +2667,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       if (act === "push") return onBell(b);
       if (act === "end-next") { close(); return next(H); }
       if (act === "botnext") { close(); gc("duel-bot-b5-next", "Duel: next bot after a best of 5 win"); return botDuel(H, b.dataset.bot, d?.theme || null); }   // ⚔️ db/227 (db/239: in dezelfde jaren)
-      if (act === "login") { gc("duel-login-end", "Duel: create account from result"); parkLogin(d.code); close(); return H.openLogin?.(); }
+      if (act === "login") { if (d.rnd) gc("duel-rnd-login-end", "Duel: 🎲 create account from result"); gc("duel-login-end", "Duel: create account from result"); parkLogin(d.code); close(); return H.openLogin?.(); }
     });
     H.openModal("modal-duel-end", { over: true });   // boven het Duels-scherm (als dat open is): wegklikken = terug in de lijst
     const pzBox = el.querySelector(".ep-pz");   // 🎁 db/244: het chipje of het prijsmoment komt uit ko.js (de reacties staan daar)
@@ -2827,6 +2855,8 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     const all = v?.items || [];
     listItems = all.filter((d) => d.status !== "withdrawn");   // een link die je zelf introk hoeft niet in de lijst (ook niet als "Ingetrokken" onder Stand per tegenstander)
     listTargets = Array.isArray(v?.targets) ? v.targets : [];
+    listRndOk = !!v && typeof v === "object" && Object.prototype.hasOwnProperty.call(v, "rnd");   // ⚔️🎲 db/288: zonder (oude server) geen 🎲
+    listRnd = rndOf(v?.rnd);
     listH2h = v?.h2h && typeof v.h2h === "object" && !Array.isArray(v.h2h) ? v.h2h : {};
     const bots = (Array.isArray(v?.bots) ? v.bots : []).filter((b) => b && typeof b.key === "string" && typeof b.name === "string");
     listBots = bots.filter((b) => !b.ended);
@@ -3080,11 +3110,13 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     // De bot die klaarstaat hoort bij Wacht, onder "Daag een vriend uit" (22/11, zijn "logischer dat die invite onder de challenge a friend
     // komt te staan, het moet gewoon bij waiting staan en die hoort daaronder"); de bots, laatste kaart, telt niet mee in het getal.
     const waitBot = () => (rb && !shut.has("wait") ? botCardHtml(T, rb, { t2: true }) : "");   // db/286: ook ⚡ 2v2 (de enige ingang voor wie nog geen duels heeft)
+    const waitRnd = () => (listRnd && !shut.has("wait") ? rndCardHtml(T, listRnd) : "");   // ⚔️🎲 db/288: wie er voor jou klaarstaat, boven de bot
     if (!items.length && !listKo.length && !top && !koLive) {   // lege staat: Jij vs ?, de drie stappen (= de uitleg), één knop; daaronder Wacht met de bot
-      const bf = rb ? "" : botFaceHtml(T);   // het 🤖-gezichtje alleen als er geen bot klaarstaat (oude server)
+      const rf = rndFaceHtml(T, items);   // ⚔️🎲 db/288: 🎲 naast 🤖 (dan ook 🤖, ook als hij hieronder klaarstaat: samen zijn ze "Daag iemand uit")
+      const bf = rb && !rf ? "" : botFaceHtml(T);   // anders het 🤖-gezichtje alleen als er geen bot klaarstaat (oude server)
       return err + `<div class="dl-hero">${bandHtml(T, "?", null)}` +
-        `<h3>${esc(T.heroTitle)}</h3>${stepsHtml(T)}${bf ? `<div class="dl-pick bot-only"><div class="dl-faces">${bf}</div></div>` : ""}${newBtn}</div>` +
-        (rb ? secH("wait", esc(T.secWait)) + waitBot() : "");
+        `<h3>${esc(T.heroTitle)}</h3>${stepsHtml(T)}${bf || rf ? `<div class="dl-pick bot-only"><div class="dl-faces">${bf}${rf}</div></div>` : ""}${newBtn}</div>` +
+        (rb || listRnd ? secH("wait", esc(T.secWait)) + waitRnd() + waitBot() : "");
     }
     // Jouw stand (22/11/2026): per vorm, niet meer door elkaar en niet meer bovenaan (wat loopt staat al bij Jouw beurt en Wacht).
     const mode = standMode(items), groups = groupsOf(mode === "k" ? listKo : items);
@@ -3111,15 +3143,16 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       if (!shut.has("turn")) for (const d of turn) {   // 19/11: het bord + één regel, de hele kaart = Speel
         const n = oppName(d), k = d.their_done || 0, h2 = h2hTxt(d);
         const who = k >= 5 ? T.oppDone(n) : k > 0 ? T.oppPlays(n, k) : d.me === "c" ? T.accepted(n) : T.oppNotYet(n);   // "nam aan" alleen als jij uitdaagde
-        h += `<div class="dl-card turn" data-act="play" data-code="${d.code}">` + boardHtml(T, d, { cur: (d.mine || []).length, meta: leftText(T, d.deadline), peek: false }) +
-          `<div class="dl-card-f"><small>${esc(who)}${h2 ? ` · ${esc(h2)}` : ""}${thHtml(d)}</small><button type="button" class="dl-go" data-act="play" data-code="${d.code}">${esc(T.play)}</button></div></div>`;
+        const rr = d.rnd && d.opp_r != null ? ` · ${rndRate(T, d.opp_r)}` : "";   // ⚔️🎲 db/288: zijn duelrating (hem ken je nog niet)
+        h += `<div class="dl-card turn" data-act="play" data-code="${d.code}">` + boardHtml(T, d, { cur: (d.mine || []).length, meta: leftText(T, d.deadline), peek: false, rev: rndRev(d) }) +
+          `<div class="dl-card-f"><small>${esc(who)}${h2 ? ` · ${esc(h2)}` : ""}${rr}${thHtml(d)}</small><button type="button" class="dl-go" data-act="play" data-code="${d.code}">${esc(T.play)}</button></div></div>`;
       }
     }
     if (!top.startsWith("<form")) h += pickHtml(T, newBtn, items);   // met het naamveld open is "Daag uit" de knop
-    if (wait.length || rb) {
+    if (wait.length || rb || listRnd) {
       h += secH("wait", `${esc(T.secWait)}${wait.length > 1 ? ` · ${wait.length}` : ""}`);
-      if (!shut.has("wait")) for (const d of wait) h += d.status === "open" ? openLinkHtml(T, d) : waitItemHtml(T, d, h2hTxt(d));
-      h += waitBot();   // 🤖 als laatste: eerst wat met mensen loopt
+      if (!shut.has("wait")) for (const d of wait) h += rndMine(d) ? rndMineHtml(T, d) : d.status === "open" ? openLinkHtml(T, d) : waitItemHtml(T, d, h2hTxt(d));
+      h += waitRnd() + waitBot();   // ⚔️🎲 wie er klaarstaat boven de bot; 🤖 als laatste: eerst wat met mensen loopt
     }
     if (anyDone || gone.length) {
       h += secH("done", esc(T.secDone));
@@ -3209,7 +3242,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   // db/189: je teamgenoten (en eerdere tegenstanders met een account) als gezichtjes, met jullie stand eronder. Tik = de pop-up om die
   // vriend uit te dagen (db/239; geen link nodig, die krijgt een seintje). De grote knop eronder = de pop-up voor een link.
   function pickHtml(T, newBtn, items = listItems) {
-    const bf = botFaceHtml(T);   // 🤖 (db/218, zijn "voorraan"): de bots altijd vooraan, ook zonder account
+    const bf = botFaceHtml(T) + rndFaceHtml(T, items);   // 🤖 (db/218, zijn "voorraan"): de bots altijd vooraan, ook zonder account; ⚔️🎲 db/288 ernaast
     const only = () => `<h3 class="dl-h">${esc(T.pickH)}</h3><div class="dl-pick"><div class="dl-faces">${bf}</div>${newBtn}</div>`;
     if (!H.loggedIn) return (bf ? only() : newBtn) + acctHtml(T, items);   // zonder account: de link, en (na een duel tegen een account) de account-regel
     if (!listTargets.length) return bf ? only() : newBtn;
@@ -3569,6 +3602,120 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   // het Duels-scherm opnieuw tekenen als het open is (de kaart van de bot die klaarstaat volgt de schakelaar)
   function refreshList() { const m = document.getElementById("modal-duels"); if (H && listItems && m && !m.hidden) renderList(tx(H.lang), null); }
 
+  // ════ ⚔️🎲 Willekeurig: de open uitdaging (db/288, 11/12/2026) ════
+  // Zijn idee "uitnodiging doen voor die 5 rondes gamemode over alle spelers en die eerst accepteert" → mockup v2
+  // https://claude.ai/artifact/YWVhGgiCEJW7DMRgPkhUud → zijn keuzes (geheugen open-challenge-bo5-mockup). Een gezichtje naast 🤖 Bots,
+  // één tik en geen pop-up: staat er iemand klaar, dan pak je hem (de server kiest de dichtstbijzijnde duelrating en verdeelt atomair; is
+  // hij net weg, dan de volgende) en ga je meteen naar de opening, met "🎲 Willekeurig" onder zijn naam. Anders staat, met een account,
+  // jouw uitdaging in Wacht (zonder klok, ✕ = intrekken, één tegelijk; een nieuwe pas na een nieuwe tik); zonder account het
+  // account-haakje met de bot ernaast (anoniem alleen aannemen: zijn "bang dat anon accounts dat spammen en nooit terugkomen"). Wie er
+  // voor jou klaarstaat, staat voor iedereen als kaart in Wacht boven de bot, en na de daily op de plek van de bot (game.js playCardsHtml).
+  // Nooit een seintje (zijn "nooit een seintje moet dit veroorzaken"): de server stuurt niets bij een 🎲-duel (rnd), en hier vallen "Laat X
+  // het weten", de bel en de seintje-regels weg. Wel in de app: Jouw beurt, het rode stipje, "Jouw beurt tegen X" na de daily. 3 dagen in
+  // plaats van 24 uur (de server; de klok volgt deadline). Het aanbod komt mee met duel_list en get_daily_bots: geen extra aanroep.
+  // Meetpunten: duel-rnd-tap (het gezichtje) · duel-rnd-card (de kaart in Wacht) · daily-rnd-card / timeline-daily-rnd (de kaart na de
+  // daily) · duel-rnd-take (gepakt) · duel-rnd-set (klaargezet) · duel-rnd-none (zonder account en niemand klaar: het haakje) ·
+  // duel-rnd-login (daar Maak een account) · duel-rnd-bot (daar de bot) · duel-rnd-withdraw · duel-rnd-login-end (het account-haakje op de uitslag).
+  const rndOf = (x) => (x && typeof x === "object" && typeof x.k === "string" && x.k && typeof x.name === "string" && x.name ? x : null);
+  const rndMine = (d) => !!d && !!d.rnd && d.status === "open" && d.me === "c" && !d.for_name && !d.locked;   // je eigen, klaargezet
+  const rndFresh = (d) => !!d && !!d.rnd && !d.rematch;   // uit 🎲 zelf (een revanche daarop is wel stil, maar geen 🎲 meer)
+  const rndPill = (T) => `<span class="dl-th"><span aria-hidden="true">🎲</span>${esc(T.rnd)}</span>`;
+  // het gezichtje: groen stipje (zoals "online") = er staat iemand voor je klaar; "loopt" = de jouwe staat klaar. Zonder db/288 niets.
+  function rndFaceHtml(T, items = listItems) {
+    if (!listRndOk) return "";
+    const mine = (items || []).some(rndMine);
+    return `<button type="button" class="dl-face rnd${mine ? " busy" : ""}" data-act="rnd">${avHtml("🎲", T.rnd, listRnd ? " on" : "", false)}` +
+      `<b>${esc(T.rnd)}</b><small class="${mine ? "run" : "new"}">${esc(mine ? T.faceRun : T.faceNew)}</small></button>`;
+  }
+  // de duelrating van iemand die je nog niet kent, en "≈ jij" als die binnen 100 van de jouwe zit (de server rekent dat uit)
+  const rndRate = (T, r, near = false) => [r != null ? `<span class="oc-r">${ICON} ${esc(r)}</span>` : "", near ? esc(T.botYou) : ""].filter(Boolean).join(" · ");
+  // wie er voor jou klaarstaat: de kaart van de bot die klaarstaat ("Ilse daagt je uit · ⚔️ 1548 · ≈ jij"), de hele kaart = pakken
+  function rndCardHtml(T, o) {
+    const [a, b] = recB(o.k), rate = rndRate(T, o.r, !!o.near), sub = [rate, a || b ? esc(rate ? T.h2h(a, b) : cap(T.h2h(a, b))) : ""].filter(Boolean).join(" · ");
+    return `<div class="dl-card inc rnd" data-act="rndgo" data-k="${esc(o.k)}">${bandHtml(T, o.name, o.flair)}` +
+      `<div class="dl-card-f"><small><b>${esc(T.invTitle(o.name))}</b>${sub ? "<br>" + sub : ""}</small>` +
+      `<button type="button" class="dl-go" data-act="rndgo" data-k="${esc(o.k)}">${esc(T.play)}</button></div></div>`;
+  }
+  // je eigen klaargezette: de kaart van een link, met 🎲 als tegenstander, zonder klok (verloopt niet) en zonder link; ✕ = intrekken
+  function rndMineHtml(T, d) {
+    return `<div class="dl-card out rnd-mine">${bandHtml(T, "?", "🎲")}<div class="dl-card-f"><small><b>${esc(T.ready)}</b>${rndPill(T)}</small>` +
+      `<button type="button" class="dl-x" data-act="withdraw" data-code="${d.code}" aria-label="${esc(T.withdraw)}" title="${esc(T.withdraw)}">✕</button></div></div>`;
+  }
+  // net gepakt en je ziet hem voor het eerst (de uitdager): de 🎲 op het bord draait één keer om naar zijn gezicht (jaardle:rnd-rev).
+  // Geeft de ms sinds het begin van het omdraaien (0 = nu), of false. Tekent het scherm intussen opnieuw (de lijst komt binnen, een
+  // bot-pakket laadt), dan draait hij verder waar hij was (een negatieve vertraging) en begint hij niet opnieuw.
+  const REV_KEY = "jaardle:rnd-rev", REV_MS = 1300, revAt = new Map();
+  function rndRev(d) {
+    if (!d || !d.rnd || d.me !== "c" || d.rematch || d.status !== "active") return false;
+    const t = revAt.get(d.code);
+    if (t != null) { const ms = Date.now() - t; return ms < REV_MS ? ms : false; }
+    const seen = readJson(REV_KEY, []);
+    if (Array.isArray(seen) && seen.includes(d.code)) return false;
+    writeJson(REV_KEY, (Array.isArray(seen) ? seen : []).concat(d.code).slice(-20));
+    revAt.set(d.code, Date.now());
+    return 0;
+  }
+  // zonder account en niemand klaar: het account-haakje (de zin van de mockup), met de bot die klaarstaat ernaast om meteen te spelen
+  function rndHookHtml(T) {
+    const rb = readyBot();
+    return `<div class="dl-sent dl-hook">${sentX(T)}<b>🎲 ${esc(T.rndAcct)}</b><div class="dl-sent-acts">` +
+      `<button type="button" class="dl-mini" data-act="rlogin">${esc(T.keepBtn)}</button>` +
+      (rb ? `<button type="button" class="dl-mini" data-act="rbot" data-bot="${esc(rb.key)}">🤖 ${esc(T.botsAny)}</button>` : "") + `</div></div>`;
+  }
+  async function rndHook(T) {
+    gc("duel-rnd-none", "Duel: 🎲 nobody ready, no account (account hook)");
+    listTop = rndHookHtml(T);
+    await openList(H, { keepTop: true });
+    if (listTop.includes("dl-hook")) { listTop = rndHookHtml(T); renderList(T, null); }   // nu met de bot (de lijst is er), tenzij al weggeklikt
+  }
+  // de eerste keer zonder account: het naamveld van "Daag een vriend uit", met Speel
+  async function rndName(T, k) {
+    listTop = `<form class="dl-name" data-rnd="1"${k ? ` data-k="${esc(k)}"` : ""}><label for="duel-name-new">${esc(T.nameLabel)}</label>` +
+      `<div><input id="duel-name-new" maxlength="20" autocomplete="nickname" placeholder="${esc(T.namePh)}" value="${esc(storedName() || "")}">` +
+      `<button type="submit">${esc(T.play)}</button></div></form>`;
+    await openList(H, { keepTop: true });
+    document.getElementById("duel-name-new")?.focus();
+  }
+  // één tik (het gezichtje, de kaart in Wacht, de kaart na de daily): pakken, of de jouwe klaarzetten. k = de kaart waarop je tikte
+  // (die gaat voor zolang hij er is). el = wat je aantikte (even "…" tot de server antwoordt).
+  let rndBusy = false;
+  const RND_GC = { face: ["duel-rnd-tap", "Duel: 🎲 random tapped"], card: ["duel-rnd-card", "Duel: 🎲 ready challenge tapped in Duels"],
+    daily: ["daily-rnd-card", "Daily: 🎲 ready challenge tapped on the end screen"], tl: ["timeline-daily-rnd", "Timeline: 🎲 ready challenge tapped on the daily end screen"] };
+  async function rndGo(host, { k = null, src = "face", el = null } = {}) {
+    H = host;
+    ensureCss();
+    if (rndBusy) return;   // dubbel tikken: één keer
+    rndBusy = true;
+    try {
+      const T = tx(H.lang);
+      if (RND_GC[src]) gc(...RND_GC[src]);
+      if (H.loggedIn) await H.ensureIdentity?.().catch?.(() => {});
+      const name = myName();
+      // zonder account: eerst je naam, maar alleen als er iets te pakken valt (klaarzetten kan zonder account niet)
+      if (!name) return H.loggedIn || k || listRnd ? rndName(T, k) : rndHook(T);
+      const lab = el && el.querySelector(".dl-go, small");
+      if (lab) lab.textContent = "…";
+      const r = await call("duel_random", { p_name: name, ...(k ? { p_k: k } : {}) });
+      if (!r.ok) {
+        if (/^name$|\bname\b/.test(r.e || "")) return rndName(T, k);
+        listTop = `<p class="dl-msg duel-err">${esc(T.err)}</p>`;
+        return openList(H, { keepTop: true });
+      }
+      const v = r.v || {};
+      if (v.none) return rndHook(T);
+      const d = keep(v);
+      remember(d.code, d.deadline);
+      if (v.took) {
+        gc("duel-rnd-take", "Duel: 🎲 challenge taken");
+        listRnd = null;   // die is weg; de volgende komt met de lijst mee
+        return play(H, d.code, d);
+      }
+      gc("duel-rnd-set", "Duel: 🎲 challenge set up");
+      listTop = `<div class="dl-sent" data-code="${d.code}">${sentX(T)}<b>✓ ${esc(T.ready)}${rndPill(T)}</b><span>${esc(T.sentSub)}</span></div>`;   // de code: intrekken haalt het vak mee weg
+      return openList(H, { keepTop: true });
+    } finally { rndBusy = false; }
+  }
+
   // Je openstaande uitdaging (19/11: "bij waiting is die nog grijs en saai"): dezelfde kaart als een uitdaging aan jou, met de twee
   // kanten. Tik = de link nog eens sturen (de knop is het label), ✕ = intrekken. db/189: een directe uitdaging of een revanche krijgt
   // geen linkveld (die ander krijgt een seintje en ziet hem in zijn lijst); een gewone link (wie hem als eerste aanneemt) heeft ? als
@@ -3591,7 +3738,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       `<div class="dl-card-f"><small>${esc(k > 0 ? T.oppPlays(n, k) : T.oppNotYet(n))} · <em>${esc(leftText(T, d.deadline))}</em>${h2h ? ` · ${esc(h2h)}` : ""}${thHtml(d)}</small>` +
       `<span class="dl-chev" aria-hidden="true">▾</span></div></div>`;
     const det = open ? `<div class="dl-detail"><p class="dl-wait-note">${esc(T.waitDetail(n, k))}</p>` +
-      `<button type="button" class="dl-mini dl-rev" data-act="turn" data-code="${d.code}">${esc(T.tell(n))}</button></div>` : "";
+      (d.rnd ? "" : `<button type="button" class="dl-mini dl-rev" data-act="turn" data-code="${d.code}">${esc(T.tell(n))}</button>`) + `</div>` : "";   // ⚔️🎲 db/288: een onbekende
     return `<div class="dl-item${open ? " open" : ""}">${card}${det}</div>`;
   }
   function groupHtml(T, g, mode = "b") {
@@ -3711,6 +3858,10 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       return;
     }
     if (act === "kolive") return koResume();   // ⚡ terug in de knock-out die loopt
+    if (act === "rnd") return rndGo(H, { src: "face", el: b });   // ⚔️🎲 db/288: het gezichtje (pakken of klaarzetten)
+    if (act === "rndgo") return rndGo(H, { k: b.dataset.k || null, src: "card", el: b.closest(".dl-card") || b });   // de kaart van wie er klaarstaat
+    if (act === "rlogin") { gc("duel-rnd-login", "Duel: 🎲 create an account from the hook"); writeJson(PENDING_KEY, { rnd: 1, at: Date.now() }); return H.openLogin?.(); }   // terug na inloggen: 🎲 (game.js duelsAfterLogin)
+    if (act === "rbot") { gc("duel-rnd-bot", "Duel: 🎲 nobody ready: the bot instead"); listTop = ""; return botGo(b.dataset.bot); }
     if (act === "bots") { gc("duel-bots", "Duel: bots opened"); return openBots(T); }   // 🤖 db/218
     if (act === "bmode") { if (setBotMode(b.dataset.bmode)) renderList(T, null); return; }   // ⚔️ db/227: ⚡ of ⚔️ op de kaart van de bot (niet spelen)
     if (act === "t2go") {   // ⚡ db/286: 2v2 van de kaart (de opstelling)
@@ -3768,7 +3919,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       return;
     }
     if (act === "withdraw") {
-      gc("duel-withdraw", "Duel: withdrawn");
+      if ((listItems || []).some((x) => x.code === code && x.rnd)) gc("duel-rnd-withdraw", "Duel: 🎲 challenge withdrawn"); else gc("duel-withdraw", "Duel: withdrawn");
       b.disabled = true;
       call("duel_withdraw", { p_code: code }).then((r) => {
         if (r?.ok && listItems) listItems = listItems.filter((x) => x.code !== code);   // meteen weg, niet pas na het verversen
@@ -3806,6 +3957,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     const inp = f.querySelector("input"), n = cleanName(inp.value);
     if (!n) { inp.setAttribute("aria-invalid", "true"); inp.focus(); return; }
     saveName(n);
+    if (f.dataset.rnd) { listTop = ""; return rndGo(H, { k: f.dataset.k || null, src: "name" }); }   // ⚔️🎲 db/288: met je naam meteen pakken
     create(H, { rematch: f.dataset.rematch || null, forK: f.dataset.for || null, forName: f.dataset.forName || null, theme: f.dataset.theme || null });
   }
 
@@ -3842,6 +3994,13 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     remember(d.code, d.deadline);
     if (themeOf(d) && !rematch) gc(`duel-theme-${d.theme}`, `Duel: ${themeOf(d).label} challenge created`);
     gc(rematch ? "duel-rematch" : forK ? "duel-create-direct" : "duel-create", rematch ? "Duel: rematch created" : forK ? "Duel: direct challenge created" : "Duel: challenge created");
+    // ⚔️🎲 db/288: een revanche op een 🎲-duel is ook 🎲: geen seintje, geen link (een onbekende), de ander ziet hem in zijn lijst (72 u)
+    if (d.rnd) {
+      listTop = `<div class="dl-sent">${sentX(T)}<b>✓ ${esc(T.challenged(d.for_name || nameOf(rematch) || "?"))}${thHtml(d)}</b></div>`;
+      await opened;
+      openList(H, { keepTop: true });
+      return;
+    }
     // db/189: een directe uitdaging (en een revanche aan iemand met seintjes) gaat zonder link: de ander krijgt een seintje of ziet
     // hem in zijn lijst. De link kan er los bij ("Stuur ook een link").
     if (forK || (rematch && d.opp_push)) {
@@ -3919,7 +4078,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       const needName = !(H.loggedIn && H.myName && H.myName());
       const [ha, hb] = recB(d.opp || "");
       const chip = ha || hb ? `<p class="duel-h2h">${esc(T.h2hChip)} <b>${ha}–${hb}</b>${formHtml(formB(d.opp || ""))}</p>` : "";   // db/189 (22/11: alleen Best of 5)
-      return `${bandHtml(T, c, d.c_flair, { poster: true, tag: T.fiveR })}<h2>${esc((d.rematch ? T.invRematch : T.invTitle)(c))}</h2>${thHtml(d)}${chip}<ul><li>${themeOf(d) ? T.inv1Era : T.inv1}</li><li>${T.inv2}</li><li>${T.inv3}</li></ul>` +
+      return `${bandHtml(T, c, d.c_flair, { poster: true, tag: T.fiveR })}<h2>${esc((d.rematch ? T.invRematch : T.invTitle)(c))}</h2>${thHtml(d)}${chip}<ul><li>${themeOf(d) ? T.inv1Era : T.inv1}</li><li>${T.inv2}</li>${d.rnd ? "" : `<li>${T.inv3}</li>`}</ul>` +
         (needName ? `<label for="duel-name-acc">${esc(T.invName(c))}<input id="duel-name-acc" maxlength="20" autocomplete="nickname" placeholder="${esc(T.namePh)}" value="${esc(storedName() || "")}"></label>` : "") +
         `<button type="button" class="duel-go" data-act="accept" data-code="${d.code}">${esc(T.accept)}</button>` +
         `<button type="button" class="duel-no" data-act="decline" data-code="${d.code}">${esc(T.decline)}</button>` +
@@ -4047,7 +4206,9 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       ready: (h, bots) => { H = h; return pickReady(Array.isArray(bots) ? bots : []); },
       mode: (m) => setBotMode(m),
       go: (h, key) => { H = h; return botGo(key); },   // db/239: ook in de gekozen jaren
+      rnd: (h, k, src) => rndGo(h, { k: k || null, src: src || "daily" }),   // ⚔️🎲 db/288: wie er klaarstaat, op de plek van de bot
     },
+    rnd: (h, o) => rndGo(h, o || {}),   // ⚔️🎲 db/288: 🎲 na het inloggen vanuit het account-haakje (game.js duelsAfterLogin)
     // ⚡ Knock-out (/ko.js) bouwt hierop: dezelfde band, gezichtjes, kop en CSS, en het geluid (au: de bus, de bouwstenen, "hit")
     kit: { esc, tx, ensureCss, thHtml, themeOf, bandHtml, dbAv, meFlair, meNameOr, logoHtml, exitHtml, sndHtml, armSnd, flairEmoji, gc, create: (h, o) => create(h, o),
            openList: (h, o) => openList(h, o), setHost: (h) => { H = h; },
@@ -4065,6 +4226,9 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
          goneBots: () => goneBots, pzHtml, cryOf, cry, RXE, dayFmt,   // 🎅 db/244
          botModesHtml, setBotMode, botMode: () => botMode, botNextHtml, botLine, standTotals, create, wouldEarn, host: () => H,   // ⚔️ db/227
          t2Lineup, t2Chance, ladderReady, vsMode, t2OptHtml, T2F, setListT2: (v) => { listT2 = v; },   // ⚡ db/286
-         drStripHtml, drPopHtml, drSparkHtml, setDr: (v) => { listDr = v; }, ratedOn: () => ratedOn, setRated: (v) => { ratedOn = v; } },   // voor de tests
+         drStripHtml, drPopHtml, drSparkHtml, setDr: (v) => { listDr = v; }, ratedOn: () => ratedOn, setRated: (v) => { ratedOn = v; },
+         rndOf, rndMine, rndFresh, rndFaceHtml, rndCardHtml, rndMineHtml, rndHookHtml, rndRev, rndGo, renderEnd, waitItemHtml, REV_KEY,   // ⚔️🎲 db/288
+         setRnd: (v, ok = true) => { listRnd = v; listRndOk = ok; }, listRnd: () => listRnd, listRndOk: () => listRndOk, listTop: () => listTop,
+         setList: (items) => { listItems = items; }, setTop: (v) => { listTop = v; }, setOpenWait: (c) => { openWait.add(c); }, onListSubmit, play },   // voor de tests
   };
 })();

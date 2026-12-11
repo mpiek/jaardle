@@ -5612,9 +5612,10 @@ function duelsAfterLogin() {
   if (!duelKnown()) duelInboxCheck();
   let p = null;
   try { p = JSON.parse(localStorage.getItem(DUEL_PENDING_KEY) || "null"); localStorage.removeItem(DUEL_PENDING_KEY); } catch (e) {}
-  if (p && p.code && Date.now() - (p.at || 0) < 30 * 60 * 1000) {
-    gcCount("duel-login-back", "Duel: back after logging in");   // de noemer staat in /duel.js: duel-login-invite|-end|-list
-    claimed.then(() => loadDuel()).then((D) => D.openInvite(duelHost(), p.code, { afterLogin: true })).catch(() => {});
+  if (p && (p.code || p.rnd) && Date.now() - (p.at || 0) < 30 * 60 * 1000) {
+    gcCount("duel-login-back", "Duel: back after logging in");   // de noemer staat in /duel.js: duel-login-invite|-end|-list (en duel-rnd-login)
+    // ⚔️🎲 db/288: vanuit het 🎲-haakje ("met een account zet je zelf een uitdaging klaar"): nu meteen 🎲 (pakken of klaarzetten)
+    claimed.then(() => loadDuel()).then((D) => (p.rnd ? D.rnd?.(duelHost(), { src: "login" }) : D.openInvite(duelHost(), p.code, { afterLogin: true }))).catch(() => {});
   }
 }
 // db/206 (19/11/2026): Realtime voor ingelogde spelers via /live.js (lui, pas als de browser niets te doen heeft). Hij luistert op je eigen
@@ -10146,19 +10147,21 @@ const BOTS_I18N = {
         ew_dare: "te desafia", ew_bot_aria: (n) => `${n} te desafia`, ew_tl_aria: "Timeline do dia", ew_new: "Novo", ew_jl: "adivinhe o ano" },
 };
 for (const c in BOTS_I18N) Object.assign(I18N[c], BOTS_I18N[c]);
-let dailyBots = null;   // { date, days: { "YYYY-MM-DD": [{ key, score, won, guess_blocks, …hints }] }, bots: [{ key, name, flair, elo, w, l, bw, bl }], duels }
+let dailyBots = null;   // { date, days: { "YYYY-MM-DD": [{ key, score, won, guess_blocks, …hints }] }, bots: [{ key, name, flair, elo, w, l, bw, bl }], duels, rnd }
 async function fetchDailyBots(date) {
   if (dailyBots && dailyBots.date === date) return dailyBots;
   try {
     const r = await withTimeout(rpc("get_daily_bots", { p_date: date, p_client: clientId() }), OPTIONAL_RPC_MS);
     if (!r || typeof r !== "object" || !r.days || typeof r.days !== "object" || !Array.isArray(r.bots)) return null;
-    return (dailyBots = { date, days: r.days, bots: r.bots, duels: Number(r.duels) || 0 });
+    return (dailyBots = { date, days: r.days, bots: r.bots, duels: Number(r.duels) || 0, rnd: dailyRndOf(r.rnd) });
   } catch (e) { return null; }
 }
+// ⚔️🎲 db/288: wie er voor jou klaarstaat (een open uitdaging van een ander, de dichtstbijzijnde duelrating): { k, name, flair, r, near } of null
+const dailyRndOf = (x) => (x && typeof x === "object" && typeof x.k === "string" && x.k && typeof x.name === "string" && x.name ? x : null);
 // Voor het eindscherm: de bots, en /duel.js erbij als de kaart erboven komt (dan staat hij er meteen, zonder verspringen).
 async function fetchDailyBotsForRecap(date) {
   const db = await fetchDailyBots(date);
-  if (db && db.bots.length) await withTimeout(loadDuel(), 3000).catch(() => null);
+  if (db && (db.bots.length || db.rnd)) await withTimeout(loadDuel(), 3000).catch(() => null);
   return db;
 }
 // De bots van één dag, met naam en flair erbij (in de volgorde van de server: Pip, Robo, Prof).
@@ -10255,19 +10258,27 @@ function recapBotReady(db = dailyBots) {
   if (teamBotsOff() || !D?.daily || !db || !db.bots.length) return null;
   try { return D.daily.ready(duelHost(), db.bots) || null; } catch (e) { return null; }
 }
-function playCardsHtml(bot, tl, fresh = false, jl = false) {
-  if (!bot && !tl && !jl) return "";
+// ⚔️🎲 db/288 (11/12/2026, zijn keuze "zichtbaar zoals de bot"): staat er een mens voor je klaar (een open 🎲-uitdaging, get_daily_bots.rnd),
+// dan staat hij op de plek van de bot, als dezelfde kaart: zijn gezicht (zijn flair, anders zijn beginletter), "daagt je uit", ⚔️ (Best of 5).
+// Het groene stipje alleen als hij nu online is (live.js); tik = hem pakken (/duel.js rndGo). Staat er niemand klaar, dan de bot, zoals nu.
+function playCardsHtml(bot, tl, fresh = false, jl = false, human = null) {
+  if (human) bot = null;
+  if (!bot && !human && !tl && !jl) return "";
   let mode = "k";
   try { mode = localStorage.getItem(BOT_MODE_KEY) === "b" ? "b" : "k"; } catch (e) {}
   const b = bot ? `<button type="button" class="ew-bot" data-bot="${escHtml(bot.key)}" aria-label="${escHtml(t("ew_bot_aria")(bot.name))}">` +
     `<span class="ew-av" aria-hidden="true">${flairGlyphHtml(bot.flair || "🤖")}</span><span class="ew-t"><b>${escHtml(bot.name)} <span class="ew-m">${mode === "b" ? "⚔️" : "⚡"}</span></b>` +
-    `<small>${escHtml(t("ew_dare"))}</small></span><span class="ew-go" aria-hidden="true">›</span></button>` : "";
+    `<small>${escHtml(t("ew_dare"))}</small></span><span class="ew-go" aria-hidden="true">›</span></button>`
+    : human ? `<button type="button" class="ew-bot human${window.Live?.isOn?.(human.k) ? " on" : ""}" data-rnd="${escHtml(human.k)}" aria-label="${escHtml(t("ew_bot_aria")(human.name))}">` +
+    `<span class="ew-av" aria-hidden="true">${human.flair ? flairGlyphHtml(String(human.flair).split("~")[0]) : escHtml((String(human.name).trim().charAt(0) || "?").toUpperCase())}</span>` +
+    `<span class="ew-t"><b>${escHtml(human.name)} <span class="ew-m">⚔️</span></b><small>${escHtml(t("ew_dare"))}</small></span><span class="ew-go" aria-hidden="true">›</span></button>` : "";
   const tlB = tl ? `<button type="button" class="ew-tl${fresh ? " ew-fresh" : ""}" aria-label="${escHtml(t("ew_tl_aria"))}"><span class="ew-face" aria-hidden="true"></span>` +
     `<span class="ew-logo" aria-hidden="true"><span class="ew-logo-txt">Timeline</span><span class="ew-logo-line"><i></i><i></i><i></i></span></span>` +
     `<span class="ew-go" aria-hidden="true">›</span></button>` : "";
   const jlB = jl ? `<button type="button" class="ew-jl" aria-label="Jaardle"><span class="ew-av" aria-hidden="true"><img src="${jlIconSrc()}" alt=""></span>` +
     `<span class="ew-t"><b>Jaardle</b><small>${escHtml(t("ew_jl"))}</small></span><span class="ew-go" aria-hidden="true">›</span></button>` : "";
-  return `<div class="ew${bot && (tl || jl) ? "" : " solo"}"${bot ? ` style="--h:${faceHue(bot.name)}"` : ""}>${b}${tlB}${jlB}` +
+  const who = bot || human;
+  return `<div class="ew${who && (tl || jl) ? "" : " solo"}"${who ? ` style="--h:${faceHue(who.name)}"` : ""}>${b}${tlB}${jlB}` +
     `${tl && fresh ? `<span class="ew-new" aria-hidden="true">${escHtml(t("ew_new"))}</span>` : ""}</div>`;
 }
 // 🃏 bot | Jaardle voor het eindscherm van de Timeline-daily: dezelfde bot als op het eindscherm van Jaardle (get_daily_bots van vandaag,
@@ -10280,10 +10291,14 @@ async function tlPlayCards() {
   // later in beeld (bij het openen staat de daily nog niet op het scherm); laadde het pakket in dat gat, dan vond hydrateBotFaces het rondje
   // niet en bleef het leeg tot je Timeline opnieuw opende. Hooguit 3 s; mislukt het, dan het lege rondje zoals voorheen.
   if (bot && isBotFace(bot.flair)) await withTimeout(loadBotPack(bot.flair.slice(2)), 3000).catch(() => null);
-  return playCardsHtml(bot, false, false, true);
+  return playCardsHtml(bot, false, false, true, recapRndReady(db));
 }
 function recapPlayHtml(db = dailyBots) {
-  return playCardsHtml(recapBotReady(db), true, !tlKnown());
+  return playCardsHtml(recapBotReady(db), true, !tlKnown(), false, recapRndReady(db));
+}
+// ⚔️🎲 db/288: wie er voor jou klaarstaat, alleen waar de bot zou staan (dus niet als de bots in je team uit staan) en als /duel.js er is
+function recapRndReady(db = dailyBots) {
+  return db && db.rnd && !teamBotsOff() && window.Duel?.daily?.rnd ? db.rnd : null;
 }
 // opnieuw tekenen na ⚡/⚔️ of de schakelaar Bots (zonder het moment); de kaarten staan direct onder Delen
 function renderRecapPlay() {
@@ -10405,6 +10420,15 @@ document.addEventListener("click", (e) => {
     gcCount(fresh ? "end-tl-new" : "end-tl", fresh ? "End screen: Timeline card (new)" : "End screen: Timeline card");
     closeAllModals();
     openTimeline("end");
+    return;
+  }
+  // ⚔️🎲 db/288: een mens op de plek van de bot (Jaardle én de Timeline-daily): alles dicht, dan hem pakken (/duel.js; is hij net weg, dan
+  // de volgende of, met een account, je eigen uitdaging in Duels)
+  const human = e.target.closest("#modal-recap .ew-bot[data-rnd], #modal-tl .ew-bot[data-rnd]");
+  if (human) {
+    const src = human.closest("#modal-tl") ? "tl" : "daily";
+    closeAllModals();
+    loadDuel().then((D) => D.daily.rnd(duelHost(), human.dataset.rnd, src)).catch(() => {});
     return;
   }
   // 🃏 28/11: dezelfde rij op het eindscherm van de Timeline-daily, bot | Jaardle (tlPlayCards). De bot zoals hierboven: alles dicht (ook de
