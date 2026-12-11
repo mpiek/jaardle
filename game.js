@@ -9908,15 +9908,24 @@ function teamNudgeSlimHtml() {
   return `<div class="recap-slim"><button type="button" id="recap-pool-btn" class="recap-slim-go"><span>${escHtml(t("recap_team_slim"))}</span><b>${escHtml(t("recap_team_slim_btn"))}</b></button>` +
     `<button type="button" id="recap-slim-x" class="recap-slim-x" aria-label="${escHtml(t("aria_close"))}">✕</button></div>`;
 }
+// 🎲 De vraag aan een vaste speler zonder team: dezelfde slanke regel, met "🎲 Speel mee in een team · Doe mee ›" (bestaande zinnetjes;
+// de 🎲 van "Doe mee" valt weg, die staat al vooraan). Tik = ja, ✕ = nee. Zie rtAskDue. De zin wordt niet afgekapt maar loopt op een
+// smal scherm door naar een tweede regel (.rt-ask in style.css): "Speel mee in een t…" zag er slordig uit.
+function rtAskHtml() {
+  return `<div class="recap-slim rt-ask"><button type="button" id="recap-rt-ask" class="recap-slim-go"><span>${escHtml(t("rt_perk"))}</span><b>${escHtml(t("rt_pick_go").replace(/^🎲\s*/u, ""))} ›</b></button>` +
+    `<button type="button" id="recap-slim-x" class="recap-slim-x" aria-label="${escHtml(t("aria_close"))}">✕</button></div>`;
+}
 // Toont het uitdovende team-nudge-blok in #recap-team (ingelogd, nog geen pool).
 function renderTeamNudge(wrap) {
   const stage = teamNudgeStage();
   const section = wrap.closest(".recap-section");
   const board = soloBotsHtml();   // 🤖 db/232: zonder team blijft er een stand, jij en de bots (ook na het uitdoven)
-  if (stage === 2 && !board) { if (section) section.hidden = true; return; }
+  const ask = stage > 0 && rtAskDue(auth.user, myPools, myPoolsOk, eventHistorySync());   // het voorproefje (stage 0) heeft de 🎲-knop al
+  if (stage === 2 && !board && !ask) { if (section) section.hidden = true; return; }
+  if (ask) gcCountDaily("rt-ask", "Random team: asked a regular without a team");
   const head = document.getElementById("recap-team-head");
   if (head) head.hidden = true;   // de tabs zijn de kop; de slanke regel heeft geen kop nodig
-  wrap.innerHTML = `<div class="recap-bots-board">${stage === 0 ? teamTeaserHtml() : stage === 1 ? board + teamNudgeSlimHtml() : board}</div>`;
+  wrap.innerHTML = `<div class="recap-bots-board">${stage === 0 ? teamTeaserHtml() : board + (ask ? rtAskHtml() : stage === 1 ? teamNudgeSlimHtml() : "")}</div>`;
   armEmojiFallbacks(wrap);
   const go = document.getElementById("recap-pool-btn");
   if (go) go.onclick = () => { closeAllModals(); openModal("modal-leaderboard"); };
@@ -9927,11 +9936,23 @@ function renderTeamNudge(wrap) {
     const cap = wrap.querySelector(".recap-team-cap");
     if (cap) cap.textContent = rtErrorText(rtLastError);
   };
+  const yes = document.getElementById("recap-rt-ask");
+  if (yes) yes.onclick = async () => {
+    const lbl = yes.querySelector("b"), was = lbl.textContent;
+    yes.disabled = true; lbl.textContent = t("rt_busy");
+    const r = await joinRandomTeam(null);
+    gcCount(r ? "rt-ask-yes" : "rt-ask-fail", "Random team: a regular said yes");
+    if (r) { rtAskSave({ x: 2 }); loadRecapTeam(); return; }   // nu in een team: het bord met de welkomstregel
+    yes.disabled = false; lbl.textContent = was;
+    const sp = yes.querySelector("span");
+    if (sp) sp.textContent = rtErrorText(rtLastError);
+  };
   const x = document.getElementById("recap-slim-x");
   if (x) x.onclick = () => {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(TEAM_NUDGE_KEY)); } catch (e) {}
-    teamNudgeSave({ ...(s && typeof s === "object" ? s : {}), x: 1 });
+    teamNudgeSave({ ...(s && typeof s === "object" ? s : {}), x: 1 });   // ✕ op de 🎲-vraag zegt ook nee tegen "Met vrienden?"
+    if (ask) { rtAskSave({ x: 1 }); gcCount("rt-ask-no", "Random team: a regular said no"); }
     if (board) wrap.querySelector(".recap-slim")?.remove();   // de bots blijven staan
     else if (section) section.hidden = true;
   };
@@ -10548,6 +10569,25 @@ async function rtAutoJoin() {
   } catch (e) {}
   const r = await joinRandomTeam(null);
   gcCount(r ? "rt-auto" : "rt-auto-fail", "Random team: new account joined automatically");
+}
+
+// 🎲 Eén keer vragen aan wie al een vaste speler was (11/12/2026, bij het automatisch meedoen van nieuwe accounts: "de bestaande vaste
+// spelers één keer ja/nee vragen"; zijn "hoeft geen mockup ik vertrouw je"). Er waren 10 ingelogde spelers zonder team met ≥ 3 daily's in
+// 4 weken, 7 bijna elke dag, en voor hen stond 🎲 na hun derde dag nergens meer op het eindscherm. Wie: ingelogd, geen enkel team, op
+// ≥ RT_ASK_MIN_DAYS dagen een daily, en geen nieuw account (dat doet al vanzelf mee, rtAutoDue) of iemand die dat automatische team
+// verliet. Waar: de slanke regel onder de stand (in plaats van "Met vrienden?"), vanaf dag 4 als het voorproefje met zijn 🎲-knop
+// voorbij is. Hoe lang: tot ja of ✕ (eerst hooguit 7 dagen; zijn "waarom niet gewoon totdat hij zelf x drukt?": één regel met een ✕ is
+// met één tik voorgoed weg). Per toestel.
+const RT_ASK_KEY = "jaardle:rt-ask";   // { x: 1 = nee (✕), 2 = ja }
+const RT_ASK_MIN_DAYS = 5;
+function rtAskRead() { try { const v = JSON.parse(localStorage.getItem(RT_ASK_KEY)); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
+function rtAskSave(patch) { try { localStorage.setItem(RT_ASK_KEY, JSON.stringify({ ...rtAskRead(), ...patch })); } catch (e) {} }
+function rtAskDue(user, pools, poolsOk, history, now = Date.now()) {
+  if (!user || !poolsOk || pools.length) return false;
+  if (user.created && now - Date.parse(user.created) < RT_AUTO_MS) return false;   // nieuw account: rtAutoJoin
+  try { const done = JSON.parse(localStorage.getItem(RT_AUTO_KEY)); if (Array.isArray(done) && done.includes(user.uid)) return false; } catch (e) {}
+  if (rtAskRead().x) return false;
+  return new Set((history || []).filter((e) => e && e.date).map((e) => e.date)).size >= RT_ASK_MIN_DAYS;
 }
 
 // Net ingelogd met een geparkeerde 🎲: meedoen, dan het eindscherm (daily af: daar staat de welkomstregel) of het 🏆-scherm.

@@ -91,7 +91,7 @@ src += `
   gcCount, hwCount, gcCountNew, gcCountDaily, noteAnchorSlide, GC_DAY_KEY, setFactSlide: (i) => { factSlideIndex = i; },
   devClaimDue, devClaimDone, claimDevicePlays, DEVCLAIM_KEY, ANON_PLAYED_KEY, sentSlot, potSlot,
   duelClaimDue, duelClaim, duelsAfterLogin, DUEL_CLAIM_KEY, DUEL_PENDING_KEY,
-  RANDOM_TEAM_SIZE, RT_LINE_KEY, RT_SEEN_KEY, RT_GIVEN_KEY, RT_GIVEN_MS, PENDING_RT_KEY, rtDotsHtml, rtLineFor, rtLineHtml, rtGivenHintHtml, rtAutoDue, RT_AUTO_KEY, RT_AUTO_MS,
+  RANDOM_TEAM_SIZE, RT_LINE_KEY, RT_SEEN_KEY, RT_GIVEN_KEY, RT_GIVEN_MS, PENDING_RT_KEY, rtDotsHtml, rtLineFor, rtLineHtml, rtGivenHintHtml, rtAutoDue, RT_AUTO_KEY, RT_AUTO_MS, rtAskDue, rtAskHtml, RT_ASK_KEY, RT_ASK_MIN_DAYS,
   rtIntentPark, rtIntentFresh, rtErrorText, resetRtSession: () => { rtSessionLine = null; },
   isRealTap, TAP_SLOP, TAP_MAX_MS,
   earnedFlairsOf, dailyRowHtml, lbRow, pcFetch, pcCache, raceLaneHtml,
@@ -5478,6 +5478,45 @@ test("🎲 rtAutoDue — alleen een nieuw account zonder team, één keer per ac
   localStorage.setItem(T.RT_AUTO_KEY, "kapot");
   assert.equal(T.rtAutoDue(u, [], true, now), true, "onleesbare opslag: gewoon doen");
   localStorage.removeItem(T.RT_AUTO_KEY);
+});
+
+test("🎲 rtAskDue — vragen aan een vaste speler zonder team: niet aan nieuwe accounts, tot ja of ✕", () => {
+  const now = Date.parse("2026-12-11T12:00:00Z"), day = 86400 * 1000;
+  const u = { uid: "u-reg", created: new Date(now - 40 * day).toISOString() };
+  const hist = (n) => Array.from({ length: n }, (_, i) => ({ date: `2026-12-${String(i + 1).padStart(2, "0")}`, won: true, score: 80 }));
+  const clean = () => { localStorage.removeItem(T.RT_ASK_KEY); localStorage.removeItem(T.RT_AUTO_KEY); };
+  clean();
+  try {
+    assert.equal(T.rtAskDue(u, [], true, hist(5), now), true, "5 dagen gespeeld, geen team");
+    assert.equal(T.rtAskDue(u, [], true, hist(4), now), false, "nog geen vaste speler");
+    assert.equal(T.rtAskDue(u, [], true, [...hist(4), { date: "2026-12-04", won: false }], now), false, "dagen, geen potjes");
+    assert.equal(T.rtAskDue(u, [{ id: "p" }], true, hist(9), now), false, "al in een team");
+    assert.equal(T.rtAskDue(u, [], false, hist(9), now), false, "my_pools mislukt");
+    assert.equal(T.rtAskDue(null, [], true, hist(9), now), false, "anoniem");
+    assert.equal(T.rtAskDue({ ...u, created: new Date(now - day).toISOString() }, [], true, hist(9), now), false, "nieuw account: doet vanzelf mee");
+    assert.equal(T.rtAskDue({ uid: "u-reg" }, [], true, hist(9), now), true, "zonder aanmaakdatum: als bestaand account");
+    localStorage.setItem(T.RT_AUTO_KEY, JSON.stringify(["u-reg"]));
+    assert.equal(T.rtAskDue(u, [], true, hist(9), now), false, "zat al automatisch in een team en verliet het");
+    localStorage.removeItem(T.RT_AUTO_KEY);
+    assert.equal(T.rtAskDue(u, [], true, hist(9), now + 90 * day), true, "wie niet reageert, krijgt hem gewoon weer (geen dagenlimiet)");
+    localStorage.setItem(T.RT_ASK_KEY, JSON.stringify({ x: 1 }));
+    assert.equal(T.rtAskDue(u, [], true, hist(9), now), false, "✕ = nee, voorgoed");
+    localStorage.setItem(T.RT_ASK_KEY, JSON.stringify({ x: 2 }));
+    assert.equal(T.rtAskDue(u, [], true, hist(9), now), false, "ja gezegd (en daarna het team verlaten): niet opnieuw");
+    localStorage.setItem(T.RT_ASK_KEY, "kapot");
+    assert.equal(T.rtAskDue(u, [], true, hist(9), now), true, "onleesbare opslag: vragen");
+  } finally { clean(); }
+});
+
+test("🎲 rtAskHtml — bestaande zinnetjes, de 🎲 één keer (op de knop), in alle talen", () => {
+  for (const lang of ["nl", "en", "de", "es", "pt"]) {
+    assert.match(T.I18N[lang].rt_perk, /^🎲 /u, `${lang}: rt_perk begint met 🎲`);
+    assert.match(T.I18N[lang].rt_pick_go, /^🎲 /u, `${lang}: rt_pick_go begint met 🎲`);
+  }
+  const h = T.rtAskHtml();
+  assert.equal((h.match(/🎲/gu) || []).length, 1, "één dobbelsteen");
+  assert.match(h, /id="recap-rt-ask"/);
+  assert.match(h, /id="recap-slim-x"/, "✕ = het bestaande nee van de slanke regel");
 });
 
 test("🎲 rtLineFor — welkom één keer (ook bij opnieuw tekenen in dezelfde sessie), daarna alleen als er iemand bij kwam", () => {
