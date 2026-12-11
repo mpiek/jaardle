@@ -183,7 +183,7 @@ function runBridge({ session = null, lib = true, early, sessions, store } = {}) 
   return { w: sandbox, events, calls, created, opts, client, fireAuth: (ev, s) => authCb(ev, s) };
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
-const SESSION = { user: { id: "u-1", email: "a@example.invalid", user_metadata: { avatar_url: "https://img/a.png", full_name: "Aussie Ann" } } };
+const SESSION = { user: { id: "u-1", email: "a@example.invalid", created_at: "2026-12-11T09:00:00Z", user_metadata: { avatar_url: "https://img/a.png", full_name: "Aussie Ann" } } };
 
 test("bridge — maakt de client met de gegevens uit window.sbConfig, meldt sb-ready meteen (vóór game.js) en bewaart de sessie-stand voor game.js", async () => {
   const { w, events, created } = runBridge({ session: SESSION });
@@ -192,7 +192,7 @@ test("bridge — maakt de client met de gegevens uit window.sbConfig, meldt sb-r
   assert.ok(w.sb && typeof w.sb.rpc === "function" && w.sbAuth && typeof w.sbAuth.signIn === "function");
   await tick();
   assert.deepEqual(events.map((e) => e.type), ["sb-ready", "sb-auth-changed"]);
-  const want = { email: "a@example.invalid", uid: "u-1", avatar: "https://img/a.png", name: "Aussie Ann" };
+  const want = { email: "a@example.invalid", uid: "u-1", avatar: "https://img/a.png", name: "Aussie Ann", created: "2026-12-11T09:00:00Z" };
   assert.deepEqual({ ...events[1].detail }, want);
   assert.deepEqual({ ...w.sbAuthState.user }, want, "game.js speelt dit af als het event al vuurde vóór zijn luisteraar");
   const anon = runBridge({ session: null });

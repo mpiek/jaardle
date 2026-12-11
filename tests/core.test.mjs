@@ -91,7 +91,7 @@ src += `
   gcCount, hwCount, gcCountNew, gcCountDaily, noteAnchorSlide, GC_DAY_KEY, setFactSlide: (i) => { factSlideIndex = i; },
   devClaimDue, devClaimDone, claimDevicePlays, DEVCLAIM_KEY, ANON_PLAYED_KEY, sentSlot, potSlot,
   duelClaimDue, duelClaim, duelsAfterLogin, DUEL_CLAIM_KEY, DUEL_PENDING_KEY,
-  RANDOM_TEAM_SIZE, RT_LINE_KEY, RT_SEEN_KEY, RT_GIVEN_KEY, RT_GIVEN_MS, PENDING_RT_KEY, rtDotsHtml, rtLineFor, rtLineHtml, rtGivenHintHtml,
+  RANDOM_TEAM_SIZE, RT_LINE_KEY, RT_SEEN_KEY, RT_GIVEN_KEY, RT_GIVEN_MS, PENDING_RT_KEY, rtDotsHtml, rtLineFor, rtLineHtml, rtGivenHintHtml, rtAutoDue, RT_AUTO_KEY, RT_AUTO_MS,
   rtIntentPark, rtIntentFresh, rtErrorText, resetRtSession: () => { rtSessionLine = null; },
   isRealTap, TAP_SLOP, TAP_MAX_MS,
   earnedFlairsOf, dailyRowHtml, lbRow, pcFetch, pcCache, raceLaneHtml,
@@ -5459,6 +5459,25 @@ test("🎲 rtDotsHtml — acht plekken, bezet = .on, de nieuwste licht één kee
   assert.equal(dots(T.rtDotsHtml(12, false)).filter((c) => c === "on").length, 8, "meer leden (via een oude uitnodiging) = gewoon vol");
   T.setLang("nl");
   assert.match(T.rtDotsHtml(3, false), /aria-label="3 van 8 plekken bezet"/);
+});
+
+test("🎲 rtAutoDue — alleen een nieuw account zonder team, één keer per account per toestel", () => {
+  const now = Date.parse("2026-12-11T12:00:00Z"), hr = 3600 * 1000;
+  const u = { uid: "u-new", created: new Date(now - 2 * hr).toISOString() };
+  localStorage.removeItem(T.RT_AUTO_KEY);
+  assert.equal(T.rtAutoDue(u, [], true, now), true, "account van 2 uur oud, geen pools");
+  assert.equal(T.rtAutoDue(u, [{ id: "p1" }], true, now), false, "al in een team (vrienden of 🎲)");
+  assert.equal(T.rtAutoDue(u, [], false, now), false, "my_pools mislukt: niet gokken");
+  assert.equal(T.rtAutoDue(null, [], true, now), false, "anoniem");
+  assert.equal(T.rtAutoDue({ uid: "u-x" }, [], true, now), false, "zonder aanmaakdatum (oude bridge in de cache)");
+  assert.equal(T.rtAutoDue({ uid: "u-old", created: new Date(now - T.RT_AUTO_MS - 1).toISOString() }, [], true, now), false, "ouder dan 2 dagen: bestaande speler");
+  assert.equal(T.rtAutoDue({ uid: "u-fut", created: new Date(now + hr).toISOString() }, [], true, now), false, "klok loopt achter: niet gokken");
+  localStorage.setItem(T.RT_AUTO_KEY, JSON.stringify(["u-other", "u-new"]));
+  assert.equal(T.rtAutoDue(u, [], true, now), false, "dit toestel deed het al voor dit account (ook als hij het team daarna verliet)");
+  assert.equal(T.rtAutoDue({ ...u, uid: "u-third" }, [], true, now), true, "een ander nieuw account op hetzelfde toestel wel");
+  localStorage.setItem(T.RT_AUTO_KEY, "kapot");
+  assert.equal(T.rtAutoDue(u, [], true, now), true, "onleesbare opslag: gewoon doen");
+  localStorage.removeItem(T.RT_AUTO_KEY);
 });
 
 test("🎲 rtLineFor — welkom één keer (ook bij opnieuw tekenen in dezelfde sessie), daarna alleen als er iemand bij kwam", () => {

@@ -10520,6 +10520,36 @@ function wireRtPerk(container) {
   const b = container.querySelector(".js-rt-btn");
   if (b) b.onclick = () => { rtIntentPark(true); closeAllModals(); openModal("modal-login"); };
 }
+// 🎲 Nieuw account → meteen in een willekeurig team (11/12/2026, zijn "het idee om bij aanmaken van account gelijk bij team in te
+// delen" → "doe maar"). Waarom: in 6 weken tikten 4 spelers op 🎲 en elk begon alleen, want een tikker komt alleen bij een team waar
+// deze week iemand speelde. Van de nieuwe accounts komt ±60% na de eerste dag niet terug en blijft ±30% elke dag spelen: wie
+// automatisch meedoet, komt bij de nieuwkomer van die week (lid geworden telt 7 dagen als actief, db/140), wie stopt valt na een week
+// van het bord en wie blijft, krijgt er vaste teamgenoten bij. Geen extra scherm: de welkomstregel op het eindscherm zegt het, Verlaten
+// staat onder ⋯. Niet als je via een uitnodiging (?join=), "🏆 Maak je team" of 🎲 inlogde: dan kies je zelf. Eén keer per account
+// per toestel: wie het team verlaat, komt er niet vanzelf weer in. "Nieuw" = jonger dan RT_AUTO_MS (e-mail bevestigen kan even duren).
+// Geen extra RPC voor wie al een account had: alleen bij een nieuw account zonder pools één join_random_pool.
+const RT_AUTO_MS = 48 * 3600 * 1000;
+const RT_AUTO_KEY = "jaardle:rt-auto";   // [uid, …]: voor wie dit toestel het al deed
+function rtAutoDue(user, pools, poolsOk, now = Date.now()) {
+  if (!user || !user.created || !poolsOk || pools.length) return false;   // my_pools mislukt: we weten niet of je al een team hebt
+  const age = now - Date.parse(user.created);
+  if (!(age >= 0 && age < RT_AUTO_MS)) return false;
+  let done = [];
+  try { done = JSON.parse(localStorage.getItem(RT_AUTO_KEY)) || []; } catch (e) {}
+  return !(Array.isArray(done) && done.includes(user.uid));
+}
+async function rtAutoJoin() {
+  if (!rtAutoDue(auth.user, myPools, myPoolsOk)) return;
+  const uid = auth.user.uid;
+  try {
+    let done = JSON.parse(localStorage.getItem(RT_AUTO_KEY));
+    if (!Array.isArray(done)) done = [];
+    localStorage.setItem(RT_AUTO_KEY, JSON.stringify([...done.slice(-4), uid]));   // vóór de aanroep: een tweede auth-event doet niet nog eens mee
+  } catch (e) {}
+  const r = await joinRandomTeam(null);
+  gcCount(r ? "rt-auto" : "rt-auto-fail", "Random team: new account joined automatically");
+}
+
 // Net ingelogd met een geparkeerde 🎲: meedoen, dan het eindscherm (daily af: daar staat de welkomstregel) of het 🏆-scherm.
 async function rtJoinAfterLogin() {
   const r = await joinRandomTeam(null);
@@ -16483,7 +16513,7 @@ async function init() {
     // nieuwe identiteit: alleen de daily naast de DB leggen (ander toestel verder?) en het duel-stipje; de rest kostte 6 RPC's per wissel.
     const prev = auth.user, sameUser = auth.resolved && (prev?.uid ?? null) === (e.detail?.uid ?? null);
     auth.user = e.detail
-      ? { email: e.detail.email, uid: e.detail.uid, avatar: e.detail.avatar || null, name: e.detail.name || null }
+      ? { email: e.detail.email, uid: e.detail.uid, avatar: e.detail.avatar || null, name: e.detail.name || null, created: e.detail.created || null }
       : null;
     auth.resolved = true;  // historie-bron is nu bekend (ook bij anon: detail=null)
     authResolvedNow();
@@ -16505,8 +16535,10 @@ async function init() {
     syncPrefs("new");      // nieuw toestel voor dit account: je keuzes (thema, vieringen …) ophalen; anders niets
     renderMenu();
     await refreshPoolState();  // toont/verbergt de 🏆-knop + laadt je pool
+    const ownTeamIntent = teamIntentFresh() || rtIntentFresh() || !!pendingJoinCode;   // vóór de regels hieronder ze opmaken
     if (pendingTeamAfterLogin && auth.user) { const fresh = teamIntentFresh(); teamAfterLoginPark(false); if (fresh) { closeAllModals(); openModal("modal-leaderboard"); } }   // net ingelogd vanuit "🏆 Maak je team" in de solo-pop-up
     if (pendingRtAt && auth.user) { const fresh = rtIntentFresh(); rtIntentPark(false); if (fresh) await rtJoinAfterLogin(); }   // net ingelogd via 🎲 in het account-kaartje
+    if (!ownTeamIntent) await rtAutoJoin();   // nieuw account zonder team: meteen in een 🎲-team (11/12)
     await maybeShowCoronation();  // gemiste titel-mijlpaal? kroon (self-gated, één lichte RPC). Beloningen niet hier: die hebben achvCache nodig (komt na een pot), geen recompute bij het openen.
     refreshWeekPodiumResult(); // verse-weekuitslag: pop-up + stip (fire-and-forget; nul kosten vóór de 1e afgeronde week / ma-ochtend)
     maybeOpenLeaderboardDeeplink();  // ?leaderboard / ?join afhandelen nu auth bekend is

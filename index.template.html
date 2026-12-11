@@ -661,7 +661,8 @@
         const user = u
           ? { email: u.email, uid: u.id,
               avatar: m.avatar_url || m.picture || null,
-              name: m.full_name || m.name || null }
+              name: m.full_name || m.name || null,
+              created: u.created_at || null }
           : null;
         // Draait vóór game.js: bewaar de laatste stand (null = anoniem) zodat game.js die kan afspelen als het event al vuurde.
         window.sbAuthState = { user };
@@ -699,7 +700,7 @@
       window.dispatchEvent(new Event("sb-ready"));
     })();
   </script>
-  <script src="/game.js?v=545"></script>
+  <script src="/game.js?v=546"></script>
   <!-- Bezoeken → jaardle, meetpunten (gcCount in game.js) → jaardle-events: zo blijft de herkomstlijst van de hoofdsite schoon. -->
   <script data-goatcounter="https://jaardle.goatcounter.com/count"
           data-goatcounter-events="https://jaardle-events.goatcounter.com/count"
