@@ -704,6 +704,9 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
 @keyframes oc-turn { from { transform: perspective(30rem) rotateY(0deg); } to { transform: perspective(30rem) rotateY(180deg); } }
 .dl-sent.dl-hook { background: var(--card-soft); border-color: var(--border); }
 .dl-sent.dl-hook b { color: var(--fg); }
+/* ⚔️🎲 db/289 het team-haakje onder de uitslag: in de vorm van het account-haakje (.ep-keep), met zijn gezichtje ervoor */
+.ep-keep .dl-av { width: 1.6rem; height: 1.6rem; font-size: 0.95rem; }
+.ep-keep.ep-team > span { display: inline-flex; align-items: center; gap: 0.45rem; }
 .bot-pop .duel-inv { gap: 0.7rem; }
 .bot-menu { margin-top: 0.15rem; gap: 4px; }
 .bot-opt { min-height: 3.5rem; gap: 0.7rem; padding: 0.55rem 0.6rem; }
@@ -896,6 +899,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       botsFace: "Bots", botsH: "Knock-out tegen een bot", botLvl: "Makkelijk|Gemiddeld|Sterk", botsNote: "Begint meteen · telt niet voor je rating", botsAny: "Speel tegen een bot", botsNoteB: "In je eigen tempo · telt niet voor je rating", errBotCool: "Even pauze: je speelde al veel tegen bots. Probeer het zo weer.", botYou: "≈ jij", botNext: "Volgende",
       botQ: (s) => `„${s}”`, saypip: "Ik ben net uit het ei. Ik lees alles twee keer.", sayrobo: "Elke gok in precies 10 seconden. Biep.", sayprof: "Vraag me alles over de Romeinen. Popmuziek? Nooit van gehoord.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
       botUntil: (d) => `t/m ${d}`, pzAcct: "Met een account tellen je zeges mee", pzProg: (r, n, of) => `${r}: ${n} van ${of} partijen gewonnen`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
+      teamQ: "Samen in een team?",   // ⚔️🎲 db/289: het team-haakje onder de uitslag van een 🎲-duel
       rnd: "Willekeurig", rndAcct: "Met een account zet je zelf een uitdaging klaar",   // ⚔️🎲 db/288: de open uitdaging
       pickH: "Daag iemand uit", faceNew: "nieuw", faceRun: "loopt", vsLine: (n) => `Jij tegen ${n}:`, linkInstead: "Liever een link sturen",
       challenged: (n) => `${n} is uitgedaagd`, pushYes: (n) => `${n} krijgt meteen een seintje. Nog 24 uur om aan te nemen.`, pushNo: (n) => `${n} ziet hem bij het openen van Jaardle. Nog 24 uur om aan te nemen.`,
@@ -961,6 +965,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       botsFace: "Bots", botsH: "Knockout against a bot", botLvl: "Easy|Medium|Hard", botsNote: "Starts right away · doesn't count toward your rating", botsAny: "Play a bot", botsNoteB: "At your own pace · doesn't count toward your rating", errBotCool: "Take a short break: you've played a lot against bots. Try again soon.", botYou: "≈ you", botNext: "Next",
       botQ: (s) => `“${s}”`, saypip: "I just hatched. I read everything twice.", sayrobo: "Every guess in exactly 10 seconds. Beep.", sayprof: "Ask me anything about the Romans. Pop music? Never heard of it.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
       botUntil: (d) => `until ${d}`, pzAcct: "With an account, your wins count", pzProg: (r, n, of) => `${r}: ${n} of ${of} games won`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
+      teamQ: "Team up?",   // ⚔️🎲 db/289
       rnd: "Random", rndAcct: "With an account, you can set up your own challenge",   // ⚔️🎲 db/288
       pickH: "Challenge someone", faceNew: "new", faceRun: "running", vsLine: (n) => `You vs ${n}:`, linkInstead: "Send a link instead",
       challenged: (n) => `You challenged ${n}`, pushYes: (n) => `${n} gets a notification right away. 24 hours to accept.`, pushNo: (n) => `${n} will see it when opening Jaardle. 24 hours to accept.`,
@@ -1025,6 +1030,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       botsFace: "Bots", botsH: "Knock-out gegen einen Bot", botLvl: "Leicht|Mittel|Schwer", botsNote: "Startet sofort · zählt nicht für dein Rating", botsAny: "Spiel gegen einen Bot", botsNoteB: "In deinem Tempo · zählt nicht für dein Rating", errBotCool: "Kurze Pause: Du hast viel gegen Bots gespielt. Versuch es gleich noch mal.", botYou: "≈ du", botNext: "Nächster",
       botQ: (s) => `„${s}“`, saypip: "Ich bin gerade geschlüpft. Ich lese alles zweimal.", sayrobo: "Jeder Tipp in genau 10 Sekunden. Piep.", sayprof: "Frag mich alles über die Römer. Popmusik? Nie gehört.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
       botUntil: (d) => `bis ${d}`, pzAcct: "Mit einem Konto zählen deine Siege", pzProg: (r, n, of) => `${r}: ${n} von ${of} Partien gewonnen`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
+      teamQ: "Zusammen in ein Team?",   // ⚔️🎲 db/289
       rnd: "Zufällig", rndAcct: "Mit einem Konto stellst du selbst eine Herausforderung bereit",   // ⚔️🎲 db/288
       pickH: "Fordere jemanden heraus", faceNew: "neu", faceRun: "läuft", vsLine: (n) => `Du gegen ${n}:`, linkInstead: "Lieber einen Link schicken",
       challenged: (n) => `${n} ist herausgefordert`, pushYes: (n) => `${n} bekommt sofort eine Benachrichtigung. 24 Stunden zum Annehmen.`, pushNo: (n) => `${n} sieht sie beim Öffnen von Jaardle. 24 Stunden zum Annehmen.`,
@@ -1088,6 +1094,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       botsFace: "Bots", botsH: "K.O. contra un bot", botLvl: "Fácil|Medio|Difícil", botsNote: "Empieza al instante · no cuenta para tu rating", botsAny: "Juega contra un bot", botsNoteB: "A tu ritmo · no cuenta para tu rating", errBotCool: "Haz una pausa: has jugado mucho contra bots. Vuelve a intentarlo en un rato.", botYou: "≈ tú", botNext: "Siguiente",
       botQ: (s) => `«${s}»`, saypip: "Acabo de salir del cascarón. Lo leo todo dos veces.", sayrobo: "Cada respuesta en exactamente 10 segundos. Bip.", sayprof: "Pregúntame lo que quieras sobre los romanos. ¿Música pop? Ni idea.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
       botUntil: (d) => `hasta el ${d}`, pzAcct: "Con una cuenta, tus victorias cuentan", pzProg: (r, n, of) => `${r}: ${n} de ${of} partidas ganadas`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
+      teamQ: "¿Juntos en un equipo?",   // ⚔️🎲 db/289
       rnd: "Al azar", rndAcct: "Con una cuenta dejas listo tu propio reto",   // ⚔️🎲 db/288
       pickH: "Reta a alguien", faceNew: "nuevo", faceRun: "en curso", vsLine: (n) => `Tú contra ${n}:`, linkInstead: "Mejor enviar un enlace",
       challenged: (n) => `Has retado a ${n}`, pushYes: (n) => `${n} recibe un aviso ahora mismo. 24 horas para aceptar.`, pushNo: (n) => `${n} lo verá al abrir Jaardle. 24 horas para aceptar.`,
@@ -1151,6 +1158,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       botsFace: "Bots", botsH: "Nocaute contra um bot", botLvl: "Fácil|Médio|Difícil", botsNote: "Começa na hora · não conta para o seu rating", botsAny: "Jogue contra um bot", botsNoteB: "No seu ritmo · não conta para o seu rating", errBotCool: "Faça uma pausa: você jogou muito contra bots. Tente de novo daqui a pouco.", botYou: "≈ você", botNext: "Próximo",
       botQ: (s) => `“${s}”`, saypip: "Acabei de sair do ovo. Leio tudo duas vezes.", sayrobo: "Cada palpite em exatamente 10 segundos. Bip.", sayprof: "Me pergunte qualquer coisa sobre os romanos. Música pop? Nunca ouvi falar.",   // 🤖 db/226: de zin van elke bot in de pop-up ("say" + key)
       botUntil: (d) => `até ${d}`, pzAcct: "Com uma conta, suas vitórias contam", pzProg: (r, n, of) => `${r}: ${n} de ${of} partidas vencidas`,   // 🎁 db/244: een gast (t/m zijn laatste dag) en zijn prijs
+      teamQ: "Juntos em uma equipe?",   // ⚔️🎲 db/289
       rnd: "Aleatório", rndAcct: "Com uma conta, você deixa seu próprio desafio pronto",   // ⚔️🎲 db/288
       pickH: "Desafie alguém", faceNew: "novo", faceRun: "em curso", vsLine: (n) => `Você contra ${n}:`, linkInstead: "Prefiro enviar um link",
       challenged: (n) => `Você desafiou ${n}`, pushYes: (n) => `${n} recebe um aviso agora mesmo. 24 horas para aceitar.`, pushNo: (n) => `${n} verá ao abrir o Jaardle. 24 horas para aceitar.`,
@@ -2646,6 +2654,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
         `<button type="button" class="ep-ghost" data-act="end-next">${endNext ? endNext.html : esc(T.toDaily)}</button></div>`;
     }
     if (done && !H.loggedIn) inner += keepHtml(T, d, af);
+    if (done && H.loggedIn && d.rnd && oppAcc(d) && !d.bot) inner += `<div class="ep-keep ep-team${af}" hidden></div>`;   // ⚔️🎲 db/289: het team-haakje (teamHook)
     const el = document.createElement("div");
     el.id = "modal-duel-end";
     el.className = "modal";
@@ -2667,6 +2676,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
       if (act === "push") return onBell(b);
       if (act === "end-next") { close(); return next(H); }
       if (act === "botnext") { close(); gc("duel-bot-b5-next", "Duel: next bot after a best of 5 win"); return botDuel(H, b.dataset.bot, d?.theme || null); }   // ⚔️ db/227 (db/239: in dezelfde jaren)
+      if (act === "teaminv") return teamInvite(b, d);   // ⚔️🎲 db/289
       if (act === "login") { if (d.rnd) gc("duel-rnd-login-end", "Duel: 🎲 create account from result"); gc("duel-login-end", "Duel: create account from result"); parkLogin(d.code); close(); return H.openLogin?.(); }
     });
     H.openModal("modal-duel-end", { over: true });   // boven het Duels-scherm (als dat open is): wegklikken = terug in de lijst
@@ -2683,6 +2693,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     const box = el.querySelector(".ep-achv");
     if (box && typeof H.duelAchv === "function") setTimeout(() => { H.duelAchv(box)?.catch?.(() => {}); }, flip && !reduced ? FLIP_MS : 0);
     drEndLine(el.querySelector(".dr-endline"), d.code, flip && !reduced ? FLIP_MS : 0);   // ⚔️ db/225: de duelrating telt op, de delta popt
+    teamHook(el.querySelector(".ep-team"), d);   // ⚔️🎲 db/289: "Samen in een team? 📢 Nodig uit"
     setTimeout(() => {   // het bord draait zelf om (CSS): pas daarna confetti
       if (o.res === "w" && !again && !(fresh && wonLast)) H.showConfetti();   // gewonnen: feest (had de laatste ronde al confetti, of zag je hem al: niet nog eens)
       if (!d.seen) markSeen(d.code);
@@ -3676,6 +3687,29 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     await openList(H, { keepTop: true });
     document.getElementById("duel-name-new")?.focus();
   }
+  // ⚔️🎲 db/289 Het team-haakje onder de uitslag (besluit 12): "Samen in een team? 📢 Nodig uit", in de vorm van het account-haakje met zijn
+  // gezichtje ervoor. Alleen tussen twee accounts die nog geen team delen, één keer per tweetal, en als jij in een team zit: dat beslist de
+  // server (duel_team_q, één aanroep bij de uitslag, niet bij het laden; een oudere server = geen haakje). Tik = de uitnodiging naar je
+  // actieve team, zonder seintje en zonder link: de ander ziet hem bij zijn volgende bezoek (game.js showTeamInvite). Meetpunt duel-team-invite.
+  async function teamHook(box, d) {
+    if (!box || !H?.loggedIn || !d?.rnd || !oppAcc(d) || d.bot) return;
+    let v = null;
+    try { if (H.ready) await H.ready(); v = await H.rpc("duel_team_q", { p_code: d.code }); } catch (e) { /* geen haakje */ }
+    if (!v || v.q !== true || !box.isConnected) return;
+    const T = tx(H.lang), n = oppName(d);
+    box.innerHTML = `<span>${avHtml(oppFlair(d), n)}${esc(T.teamQ)}</span>` +
+      `<button type="button" class="dl-mini" data-act="teaminv">${esc((H.t && H.t("lb_invite")) || "📢")}</button>`;
+    box.hidden = false;
+  }
+  async function teamInvite(b, d) {
+    if (b.disabled) return;
+    b.disabled = true;
+    gc("duel-team-invite", "Duel: 🎲 opponent invited into your team");
+    let r = null;
+    try { r = await H.rpc("duel_team_invite", { p_code: d.code, p_pool: H.teamPool?.() || null }); } catch (e) { /* niet gelukt */ }
+    if (r === "ok" || r === "already" || r === "shared") b.textContent = "✓";   // verstuurd (of het hoefde niet meer)
+    else b.disabled = false;
+  }
   // één tik (het gezichtje, de kaart in Wacht, de kaart na de daily): pakken, of de jouwe klaarzetten. k = de kaart waarop je tikte
   // (die gaat voor zolang hij er is). el = wat je aantikte (even "…" tot de server antwoordt).
   let rndBusy = false;
@@ -4229,6 +4263,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
          drStripHtml, drPopHtml, drSparkHtml, setDr: (v) => { listDr = v; }, ratedOn: () => ratedOn, setRated: (v) => { ratedOn = v; },
          rndOf, rndMine, rndFresh, rndFaceHtml, rndCardHtml, rndMineHtml, rndHookHtml, rndRev, rndGo, renderEnd, waitItemHtml, REV_KEY,   // ⚔️🎲 db/288
          setRnd: (v, ok = true) => { listRnd = v; listRndOk = ok; }, listRnd: () => listRnd, listRndOk: () => listRndOk, listTop: () => listTop,
-         setList: (items) => { listItems = items; }, setTop: (v) => { listTop = v; }, setOpenWait: (c) => { openWait.add(c); }, onListSubmit, play },   // voor de tests
+         setList: (items) => { listItems = items; }, setTop: (v) => { listTop = v; }, setOpenWait: (c) => { openWait.add(c); }, onListSubmit, play,
+         teamHook, teamInvite },   // voor de tests
   };
 })();

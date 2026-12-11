@@ -5127,6 +5127,7 @@ function duelHost() {
     flairHtml: flairStaticHtml, myFlair: () => myFlair, openLogin: () => openModal("modal-login"), gc: gcCount,
     botPack: loadBotPack,   // 🤖 db/244: het pakket van een bot die duel.js niet kent (een tijdelijke gast)
     myRating: () => (auth.user && Number.isFinite(auth.rating) ? Math.round(auth.rating) : null),   // 🤖 db/218: "≈ jij" bij de bots
+    teamPool: () => (auth.user && myPool ? myPool.id : null),   // ⚔️🎲 db/289: "Samen in een team? 📢 Nodig uit" → je actieve team
     state: () => state, score: computeScore,
     startRound: (rec) => {   // een duelronde is een vrij potje: het tabblad gaat mee (zoals bij een gedeelde link)
       els.tabs.forEach((tb) => tb.setAttribute("aria-selected", String(tb.dataset.mode === "free")));
@@ -6349,8 +6350,21 @@ function setActivePool(id) {
 
 // Haal álle pools van de ingelogde speler op en herbepaal de actieve.
 let myPoolsOk = false;   // my_pools is gelukt; bij een fout (offline, verlopen token) weten we niet of je in een pool zit
+// ⚔️🎲 db/289: my_pools(p_inv) geeft je teams én de oudste open team-uitnodiging voor jou (van iemand tegen wie je een 🎲-duel speelde):
+// dezelfde ene aanroep bij het laden. Kent de server hem nog niet, dan my_pools() zoals altijd (en deze laadbeurt niet opnieuw proberen).
+let poolsInv = true, teamInv = null;
+const teamInvOf = (x) => (x && typeof x === "object" && x.id != null && x.pool_id && typeof x.pool === "string" ? x : null);
 async function fetchMyPools() {
-  try { const rows = await rpc("my_pools", {}); myPools = Array.isArray(rows) ? rows : []; myPoolsOk = true; }
+  try {
+    let rows;
+    if (poolsInv) {
+      try { rows = await rpc("my_pools", { p_inv: true }); }
+      catch (e) { if (!/PGRST202|Could not find|schema cache|p_inv/i.test(String(e?.message || e?.code || e))) throw e; poolsInv = false; }
+    }
+    if (!poolsInv) rows = await rpc("my_pools", {});
+    if (rows && typeof rows === "object" && !Array.isArray(rows)) { teamInv = teamInvOf(rows.inv); rows = rows.pools; }
+    myPools = Array.isArray(rows) ? rows : []; myPoolsOk = true;
+  }
   catch (e) { myPools = []; myPoolsOk = false; }
   myPool = pickActivePool();
 }
@@ -8484,6 +8498,85 @@ async function showJoinConfirm(code) {
     if (r === "ok" || r === "already_member") activateByCode();
     renderLeaderboard();
   };
+}
+
+// ── ⚔️🎲 db/289: een team-uitnodiging na een 🎲-duel ──────────────────────────────────────────────────────────────────────────────
+// (11/12/2026, besluit 12 van de open uitdaging: "Samen in een team? 📢 Nodig uit" onder de uitslag, één keer per tweetal, /duel.js.)
+// De ander krijgt geen seintje en geen link: bij zijn volgende bezoek komt my_pools(p_inv) met de uitnodiging mee (geen extra aanroep)
+// en staat hier, als het rustig is, de bestaande team-join-bevestiging met erboven wie het vraagt. Zit je al in 5 teams: de bestaande
+// zin, je teams eronder met Verlaten, en Ja kan pas daarna. Ja = lid, Nee = klaar (hij komt niet terug), ✕ = later (morgen weer).
+// Meetpunten team-inv-shown, team-inv-yes, team-inv-no (de tik op Nodig uit telt /duel.js: duel-team-invite).
+const TEAMINV_I18N = {
+  nl: { lb_inv_from: (n) => `${n} nodigt je uit` },
+  en: { lb_inv_from: (n) => `${n} invites you` },
+  de: { lb_inv_from: (n) => `${n} lädt dich ein` },
+  es: { lb_inv_from: (n) => `${n} te invita` },
+  pt: { lb_inv_from: (n) => `${n} convida você` },
+};
+for (const c in TEAMINV_I18N) Object.assign(I18N[c], TEAMINV_I18N[c]);
+const TEAMINV_KEY = "jaardle:teaminv";   // { id, day }: vandaag al getoond (✕ = later, dan morgen weer)
+function teamInviteSoon() { setTimeout(maybeShowTeamInvite, 1500); }
+function maybeShowTeamInvite() {
+  const inv = teamInv;
+  if (!auth.user || !inv || state?.duel || pendingJoinCode) return;
+  if (document.querySelector(".modal:not([hidden])") || document.documentElement.hasAttribute?.("data-duelload")) return;   // nooit over iets anders heen
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem(TEAMINV_KEY) || "null"); } catch (e) {}
+  if (seen && seen.id === inv.id && seen.day === todayKey()) return;
+  try { localStorage.setItem(TEAMINV_KEY, JSON.stringify({ id: inv.id, day: todayKey() })); } catch (e) {}
+  gcCount("team-inv-shown", "Team: invite after a random duel shown");
+  showTeamInvite(inv);
+}
+function teamInvHtml(inv) {
+  const full = myPools.length >= LB_MAX_POOLS;
+  const name = String(inv.from || "?"), glyph = inv.flair ? flairGlyphHtml(String(inv.flair).split("~")[0]) : escHtml((name.trim().charAt(0) || "?").toUpperCase());
+  return `<div class="jt-from"><span class="jt-av" style="--h:${faceHue(name)}" aria-hidden="true">${glyph}</span><span>${t("lb_inv_from")(`<b>${escHtml(name)}</b>`)}</span></div>` +
+    `<div class="lb-confirm"><p class="lb-confirm-q">${escHtml(t("lb_join_q")(inv.pool))}</p><p class="lb-confirm-sub">${t("lb_members_n")(Number(inv.members) || 1)}</p>` +
+    (full ? `<p class="jt-limit">${escHtml(t("lb_err_pool_limit"))}</p><div class="jt-list">` + myPools.map((p) =>
+      `<div class="jt-row"><span><b>${escHtml(p.name)}</b><small>${t("lb_members_n")(p.members || 0)}</small></span>` +
+      `<button type="button" class="lb-pillbtn jt-leave" data-pool="${escHtml(p.id)}">${escHtml(t("lb_leave"))}</button></div>`).join("") + `</div>` : "") +
+    `<div class="lb-confirm-actions"><button id="lb-inv-yes" class="primary"${full ? " disabled" : ""}>${t("lb_yes")}</button><button id="lb-inv-no">${t("lb_no")}</button></div></div>`;
+}
+function showTeamInvite(inv) {
+  // zoals showJoinConfirm: zelf tonen, niet via openModal (dat tekent het bord eroverheen)
+  document.getElementById("modal-leaderboard").hidden = false;
+  setModalUrl("leaderboard");
+  const body = document.getElementById("lb-body");
+  let busy = false;
+  const draw = () => {
+    body.innerHTML = teamInvHtml(inv);
+    body.querySelectorAll(".jt-leave").forEach((b) => { b.onclick = async () => {
+      if (busy || !confirm(t("lb_leave_confirm"))) return;
+      busy = true; b.disabled = true;
+      try { await rpc("leave_pool", { p_pool_id: b.dataset.pool }); } catch (e) {}
+      await refreshPoolState();
+      busy = false;
+      if (!document.getElementById("modal-leaderboard").hidden) draw();
+    }; });
+    document.getElementById("lb-inv-yes").onclick = async () => {
+      if (busy) return;
+      busy = true;
+      let r = "err";
+      try { r = await rpc("team_invite_answer", { p_id: inv.id, p_yes: true }); } catch (e) {}
+      busy = false;
+      if (r === "too_many_pools") { await refreshPoolState(); return draw(); }
+      if (r !== "ok" && r !== "already_member") { body.innerHTML = `<p class="lb-empty">${t("lb_err_generic")}</p>`; return; }
+      gcCount("team-inv-yes", "Team: invite after a random duel accepted");
+      teamInv = null;
+      await refreshPoolState();
+      setActivePool(inv.pool_id);
+      renderLeaderboard();
+    };
+    document.getElementById("lb-inv-no").onclick = async () => {
+      if (busy) return;
+      busy = true;
+      gcCount("team-inv-no", "Team: invite after a random duel declined");
+      teamInv = null;
+      try { await rpc("team_invite_answer", { p_id: inv.id, p_yes: false }); } catch (e) {}
+      closeModal("modal-leaderboard");
+    };
+  };
+  draw();
 }
 
 // Deel de invite-link — exact als de deel-knop: native share op mobiel, op
@@ -16606,6 +16699,7 @@ async function init() {
     await maybeShowCoronation();  // gemiste titel-mijlpaal? kroon (self-gated, één lichte RPC). Beloningen niet hier: die hebben achvCache nodig (komt na een pot), geen recompute bij het openen.
     refreshWeekPodiumResult(); // verse-weekuitslag: pop-up + stip (fire-and-forget; nul kosten vóór de 1e afgeronde week / ma-ochtend)
     maybeOpenLeaderboardDeeplink();  // ?leaderboard / ?join afhandelen nu auth bekend is
+    teamInviteSoon();                // ⚔️🎲 db/289: een team-uitnodiging na een 🎲-duel (geen seintje: je ziet hem bij je volgende bezoek)
     duelsAfterLogin();               // anonieme duels naar je account + een geparkeerde duel-uitnodiging terug
     // Stats-modal open terwijl auth wisselt? Herteken met de juiste bron.
     const sm = document.getElementById("modal-stats");

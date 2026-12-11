@@ -91,6 +91,8 @@ src += `
   gcCount, hwCount, gcCountNew, gcCountDaily, noteAnchorSlide, GC_DAY_KEY, setFactSlide: (i) => { factSlideIndex = i; },
   devClaimDue, devClaimDone, claimDevicePlays, DEVCLAIM_KEY, ANON_PLAYED_KEY, sentSlot, potSlot,
   duelClaimDue, duelClaim, duelsAfterLogin, DUEL_CLAIM_KEY, DUEL_PENDING_KEY,
+  teamInvHtml, maybeShowTeamInvite, TEAMINV_KEY, teamInvOf, getTeamInv: () => teamInv, setTeamInv: (v) => { teamInv = v; }, getPoolsInv: () => poolsInv, setPoolsInv: (v) => { poolsInv = v; },
+  getMyPools: () => myPools, setMyPools: (v) => { myPools = v; }, LB_MAX_POOLS,
   RANDOM_TEAM_SIZE, RT_LINE_KEY, RT_SEEN_KEY, RT_GIVEN_KEY, RT_GIVEN_MS, PENDING_RT_KEY, rtDotsHtml, rtLineFor, rtLineHtml, rtGivenHintHtml, rtAutoDue, RT_AUTO_KEY, RT_AUTO_MS, rtAskDue, rtAskHtml, RT_ASK_KEY, RT_ASK_MIN_DAYS,
   rtIntentPark, rtIntentFresh, rtErrorText, resetRtSession: () => { rtSessionLine = null; },
   isRealTap, TAP_SLOP, TAP_MAX_MS,
@@ -6186,6 +6188,61 @@ test("⚔️🎲 terug na inloggen vanuit het 🎲-haakje (\"met een account zet
     if (wasSb === undefined) delete globalThis.sb; else globalThis.sb = wasSb;
     if (wasDuel === undefined) delete globalThis.Duel; else globalThis.Duel = wasDuel;
   }
+});
+
+test("⚔️🎲 db/289 my_pools(p_inv): je teams én de team-uitnodiging in één aanroep bij het laden; een oudere server: my_pools() zoals altijd", async () => {
+  const oldSb = globalThis.window.sb, oldUser = T.auth.user, calls = [];
+  const inv = { id: 7, pool_id: "p-1", pool: "De Bataven", members: 3, from: "Ilse", flair: "🐼" };
+  try {
+    T.auth.user = { uid: "u1", email: "x@example.invalid" };
+    T.setPoolsInv(true); T.setTeamInv(null);
+    globalThis.window.sb = { rpc: async (fn, a) => { calls.push([fn, a]); return { pools: [{ id: "p-9", name: "Vrijdagclub", members: 4 }], inv }; } };
+    await T.fetchMyPools();
+    assert.deepEqual(JSON.parse(JSON.stringify(calls)), [["my_pools", { p_inv: true }]], "één aanroep, met p_inv");
+    assert.equal(T.getMyPools()[0].name, "Vrijdagclub");
+    assert.equal(T.getTeamInv().from, "Ilse");
+    assert.equal(T.soloPathOk(), true);
+    // een oudere server (zonder db/289): de functie bestaat niet → my_pools() en deze laadbeurt niet opnieuw proberen
+    calls.length = 0;
+    globalThis.window.sb = { rpc: async (fn, a) => { calls.push([fn, a]); if (a && a.p_inv) { const e = new Error("Could not find the function public.my_pools(p_inv) in the schema cache"); e.code = "PGRST202"; throw e; } return [{ id: "p-2", name: "Oud" }]; } };
+    await T.fetchMyPools(); await T.fetchMyPools();
+    assert.deepEqual(JSON.parse(JSON.stringify(calls.map((c) => c[1]))), [{ p_inv: true }, {}, {}], "één keer proberen, daarna meteen my_pools()");
+    assert.equal(T.getMyPools()[0].name, "Oud");
+    // offline is geen oude server: geen terugval, gewoon "onbekend"
+    T.setPoolsInv(true);
+    globalThis.window.sb = { rpc: async () => { throw new Error("Failed to fetch"); } };
+    await T.fetchMyPools();
+    assert.equal(T.soloPathOk(), false); assert.equal(T.getPoolsInv(), true);
+    assert.equal(T.teamInvOf({ id: 1 }), null, "een kapotte uitnodiging telt niet");
+  } finally { globalThis.window.sb = oldSb; T.auth.user = oldUser; T.setMyPool(null); T.setTeamInv(null); T.setPoolsInv(true); T.setMyPools([]); }
+});
+
+test("⚔️🎲 db/289 de team-uitnodiging: wie het vraagt boven de bestaande bevestiging; bij 5 teams eerst verlaten; één keer per dag", () => {
+  const inv = { id: 7, pool_id: "p-1", pool: "De <Bataven>", members: 3, from: "Ilse", flair: "🐼~sparkle" };
+  try {
+    T.setMyPools([{ id: "a", name: "Vrijdagclub", members: 4 }]);
+    const h = T.teamInvHtml(inv);
+    assert.match(h, /^<div class="jt-from"><span class="jt-av" style="--h:\d+" aria-hidden="true">🐼<\/span><span><b>Ilse<\/b> nodigt je uit<\/span><\/div><div class="lb-confirm">/);
+    assert.ok(h.includes(T.t("lb_join_q")("De &lt;Bataven&gt;").replace(/"/g, "&quot;")) || h.includes("De &lt;Bataven&gt;"), "de teamnaam is tekst");
+    assert.ok(!h.includes("jt-limit") && /<button id="lb-inv-yes" class="primary">/.test(h), "niet vol: gewoon Ja/Nee");
+    T.setMyPools([1, 2, 3, 4, 5].map((i) => ({ id: "p" + i, name: "Team " + i, members: i })));
+    const full = T.teamInvHtml(inv);
+    assert.ok(full.includes(`<p class="jt-limit">${T.t("lb_err_pool_limit")}</p>`), "de bestaande zin");
+    assert.equal((full.match(/class="lb-pillbtn jt-leave"/g) || []).length, 5, "je teams met Verlaten");
+    assert.match(full, /<button id="lb-inv-yes" class="primary" disabled>/, "Ja pas na verlaten");
+    for (const l of ["nl", "en", "de", "es", "pt"]) assert.ok(T.I18N[l].lb_inv_from("X").includes("X"), l);
+  } finally { T.setMyPools([]); }
+  // één keer per dag (✕ = later), en nooit zonder uitnodiging of account
+  const oldUser = T.auth.user;
+  try {
+    localStorage.removeItem(T.TEAMINV_KEY);
+    T.auth.user = null; T.setTeamInv(inv); T.maybeShowTeamInvite();
+    assert.equal(localStorage.getItem(T.TEAMINV_KEY), null, "zonder account niet");
+    T.auth.user = { uid: "u1" }; T.setTeamInv(null); T.maybeShowTeamInvite();
+    assert.equal(localStorage.getItem(T.TEAMINV_KEY), null, "zonder uitnodiging niet");
+    T.setTeamInv(inv); T.maybeShowTeamInvite();
+    assert.deepEqual(JSON.parse(localStorage.getItem(T.TEAMINV_KEY)), { id: 7, day: T.todayKey() }, "getoond: vandaag niet nog eens");
+  } finally { localStorage.removeItem(T.TEAMINV_KEY); T.auth.user = oldUser; T.setTeamInv(null); const el = document.getElementById("modal-leaderboard"); el.hidden = true; el.innerHTML = ""; }
 });
 
 // ── 🃏 bot | Timeline boven de stand (26/11, mockup v3 B "Kaarten") ─────────────────────────────────────────────────────────

@@ -315,3 +315,53 @@ test("db/288 — de server: één tik, slaapregel, 3 dagen, nooit een seintje (a
   assert.match(sql, /revoke all on function public\._duel_rnd_cands\(uuid, uuid, text\) from public, anon, authenticated;/);
   assert.ok(existsSync(join(DB, "288_open_uitdaging_test.sql")) && existsSync(join(DB, "288_open_uitdaging_rollback.sql")), "proefdraai en terugweg");
 });
+
+test("⚔️🎲 db/289 het team-haakje onder de uitslag: alleen als de server ja zegt, in de vorm van het account-haakje; tik = uitnodigen, geen link", async () => {
+  const { D } = loadDuel(), X = D._;
+  const d = { code: "UUUUUU", rnd: true, status: "done", me: "c", c_name: "Noor", o_name: "Ilse", o_flair: "🐼", opp_acc: true, mine: [1, 1, 1, 1, 1], theirs: [2, 2, 2, 2, 2] };
+  const mk = (q) => hostWith({ loggedIn: true, myName: () => "Noor", t: (k) => (k === "lb_invite" ? "📢 Nodig uit" : k), teamPool: () => "pool-1" },
+    (fn) => (fn === "duel_team_q" ? { q } : fn === "duel_team_invite" ? "ok" : null));
+  // ja: het haakje met haar gezichtje en het bestaande "📢 Nodig uit"
+  const a = mk(true), box = { innerHTML: "", hidden: true, isConnected: true };
+  X.setHost(a.h);
+  await X.teamHook(box, d);
+  assert.deepEqual(plain(a.calls), [["duel_team_q", { p_code: "UUUUUU" }]], "één aanroep bij de uitslag (geen p_client)");
+  assert.equal(box.hidden, false);
+  assert.match(box.innerHTML, /^<span><span class="dl-av fl hue" style="--h:262" aria-hidden="true"><span class="fl">🐼<\/span><\/span>Samen in een team\?<\/span><button type="button" class="dl-mini" data-act="teaminv">📢 Nodig uit<\/button>$/);
+  // tik: naar je actieve team, dan ✓ (geen link, geen seintje)
+  const btn = { disabled: false, textContent: "📢 Nodig uit" };
+  await X.teamInvite(btn, d);
+  assert.deepEqual(plain(a.calls.at(-1)), ["duel_team_invite", { p_code: "UUUUUU", p_pool: "pool-1" }]);
+  assert.equal(btn.textContent, "✓");
+  assert.ok(a.gcs.includes("duel-team-invite"));
+  // nee (al samen in een team, al eens uitgenodigd, jij geen team), geen account, geen 🎲, of een tegenstander zonder account: niets
+  const b = mk(false), box2 = { innerHTML: "", hidden: true, isConnected: true };
+  X.setHost(b.h); await X.teamHook(box2, d);
+  assert.equal(box2.hidden, true);
+  for (const [o, dd] of [[{ loggedIn: false }, d], [{}, { ...d, rnd: false }], [{}, { ...d, opp_acc: false }], [{}, { ...d, bot: "pip" }]]) {
+    const c = hostWith({ loggedIn: true, ...o }, () => ({ q: true })), bx = { innerHTML: "", hidden: true, isConnected: true };
+    X.setHost(c.h); await X.teamHook(bx, dd);
+    assert.equal(c.calls.length, 0); assert.equal(bx.hidden, true);
+  }
+  // de plek in de eindstand: na het account-haakje (dat alleen zonder account staat)
+  assert.match(SRC, /if \(done && H\.loggedIn && d\.rnd && oppAcc\(d\) && !d\.bot\) inner \+= `<div class="ep-keep ep-team\$\{af\}" hidden><\/div>`;/);
+  for (const l of D.langs()) assert.ok(D.copy(l).teamQ.endsWith("?"), l);
+});
+
+test("db/289 — de server: één uitnodiging per tweetal, zonder link, bij het laden met my_pools(p_inv); alleen nieuwe dingen (alleen als jaardle-tools er is)", { skip: !existsSync(join(DB, "289_open_uitdaging_team.sql")) }, () => {
+  const sql = readFileSync(join(DB, "289_open_uitdaging_team.sql"), "utf8");
+  assert.match(sql, /create unique index if not exists pool_invites_pair_uidx on public\.pool_invites \(least\(from_user, to_user\), greatest\(from_user, to_user\)\);/, "één keer per tweetal");
+  assert.ok(!/create or replace function public\.(my_pools\(\)|duel_list|duel_inbox|join_pool)/i.test(sql), "geen bestaande functie aangepast");
+  assert.match(sql, /create or replace function public\.my_pools\(p_inv boolean\)/, "een eigen variant, my_pools() blijft");
+  assert.match(sql, /if \(select count\(\*\) from public\.pool_members m where m\.user_id = v_uid\) >= 5 then return 'too_many_pools'; end if;/, "de grens van 5 teams");
+  assert.ok(!/push_outbox|_duel_notify/.test(sql.replace(/--[^\n]*/g, "")), "nooit een seintje");
+  const rb = readFileSync(join(DB, "289_open_uitdaging_team_rollback.sql"), "utf8");
+  assert.match(rb, /drop table if exists public\.pool_invites;/);
+  // de app vraagt precies wat de server kent
+  assert.match(SRC, /H\.rpc\("duel_team_q", \{ p_code: d\.code \}\)/);
+  assert.match(SRC, /H\.rpc\("duel_team_invite", \{ p_code: d\.code, p_pool: H\.teamPool\?\.\(\) \|\| null \}\)/);
+  assert.match(GAME, /rpc\("my_pools", \{ p_inv: true \}\)/);
+  assert.match(GAME, /rpc\("team_invite_answer", \{ p_id: inv\.id, p_yes: true \}\)/);
+  assert.match(sql, /function public\.duel_team_q\(p_code text\)/); assert.match(sql, /function public\.duel_team_invite\(p_code text, p_pool uuid default null\)/);
+  assert.match(sql, /function public\.team_invite_answer\(p_id bigint, p_yes boolean\)/);
+});
