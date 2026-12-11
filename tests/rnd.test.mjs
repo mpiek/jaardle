@@ -334,7 +334,7 @@ test("⚔️🎲 db/289 het team-haakje onder de uitslag: alleen als de server j
   assert.deepEqual(plain(a.calls.at(-1)), ["duel_team_invite", { p_code: "UUUUUU", p_pool: "pool-1" }]);
   assert.equal(btn.textContent, "✓");
   assert.ok(a.gcs.includes("duel-team-invite"));
-  // nee (al samen in een team, al eens uitgenodigd, jij geen team), geen account, geen 🎲, of een tegenstander zonder account: niets
+  // nee (al samen in een team, al eens uitgenodigd), geen account, geen 🎲, of een tegenstander zonder account: niets
   const b = mk(false), box2 = { innerHTML: "", hidden: true, isConnected: true };
   X.setHost(b.h); await X.teamHook(box2, d);
   assert.equal(box2.hidden, true);
@@ -364,4 +364,71 @@ test("db/289 — de server: één uitnodiging per tweetal, zonder link, bij het 
   assert.match(GAME, /rpc\("team_invite_answer", \{ p_id: inv\.id, p_yes: true \}\)/);
   assert.match(sql, /function public\.duel_team_q\(p_code text\)/); assert.match(sql, /function public\.duel_team_invite\(p_code text, p_pool uuid default null\)/);
   assert.match(sql, /function public\.team_invite_answer\(p_id bigint, p_yes boolean\)/);
+});
+
+test("⚔️🎲 db/290 Nodig uit zonder eigen team: dezelfde tik en dezelfde ✓; maakte de server je eerste team, dan haalt de app je teams opnieuw op", async () => {
+  const { D } = loadDuel(), X = D._;
+  const d = { code: "UUUUUU", rnd: true, status: "done", me: "c", c_name: "Noor", o_name: "Ilse", o_flair: "🐼", opp_acc: true, mine: [1, 1, 1, 1, 1], theirs: [2, 2, 2, 2, 2] };
+  let refreshed = 0;
+  const mk = (pool, answer) => hostWith({ loggedIn: true, myName: () => "Noor", t: (k) => (k === "lb_invite" ? "📢 Nodig uit" : k), teamPool: () => pool,
+    poolsChanged: () => { refreshed++; } }, (fn) => (fn === "duel_team_q" ? { q: true } : fn === "duel_team_invite" ? answer : null));
+  // zonder team: het haakje zoals altijd (de server beslist), dezelfde aanroep zonder team, ✓, en daarna je teams opnieuw (het nieuwe team)
+  const a = mk(null, "ok"), box = { innerHTML: "", hidden: true, isConnected: true };
+  X.setHost(a.h);
+  await X.teamHook(box, d);
+  assert.equal(box.hidden, false);
+  assert.match(box.innerHTML, /Samen in een team\?<\/span><button type="button" class="dl-mini" data-act="teaminv">📢 Nodig uit<\/button>$/, "geen nieuwe zinnetjes");
+  const btn = { disabled: false, textContent: "📢 Nodig uit" };
+  await X.teamInvite(btn, d);
+  assert.deepEqual(plain(a.calls.at(-1)), ["duel_team_invite", { p_code: "UUUUUU", p_pool: null }]);
+  assert.equal(btn.textContent, "✓");
+  assert.equal(refreshed, 1, "je nieuwe team: teams opnieuw ophalen");
+  assert.deepEqual(plain(a.gcs.filter((g) => g.startsWith("duel-team"))), ["duel-team-invite", "duel-team-new"]);
+  // met een team: naar dat team, niets opnieuw ophalen, geen duel-team-new
+  const b = mk("pool-1", "ok"), btn2 = { disabled: false, textContent: "📢 Nodig uit" };
+  X.setHost(b.h); await X.teamInvite(btn2, d);
+  assert.equal(btn2.textContent, "✓"); assert.equal(refreshed, 1); assert.ok(!b.gcs.includes("duel-team-new"));
+  // zonder team, maar de ander was je net voor ('already'): ✓, geen team gemaakt, niets ophalen
+  const c = mk(null, "already"), btn3 = { disabled: false, textContent: "📢 Nodig uit" };
+  X.setHost(c.h); await X.teamInvite(btn3, d);
+  assert.equal(btn3.textContent, "✓"); assert.equal(refreshed, 1); assert.ok(!c.gcs.includes("duel-team-new"));
+  // mislukt (offline, 'no_pool'): de knop gaat weer aan, niets ophalen
+  for (const ans of [new Error("offline"), "no_pool"]) {
+    const e = mk(null, ans), btn4 = { disabled: false, textContent: "📢 Nodig uit" };
+    X.setHost(e.h); await X.teamInvite(btn4, d);
+    assert.equal(btn4.disabled, false); assert.equal(btn4.textContent, "📢 Nodig uit"); assert.equal(refreshed, 1);
+  }
+  // een host zonder poolsChanged (een andere pagina): geen fout
+  const f = hostWith({ loggedIn: true, teamPool: () => null }, (fn) => (fn === "duel_team_invite" ? "ok" : null)), btn5 = { disabled: false, textContent: "x" };
+  X.setHost(f.h); await X.teamInvite(btn5, d);
+  assert.equal(btn5.textContent, "✓");
+  // game.js geeft het door: je teams opnieuw ophalen (my_pools), zoals na ja op een uitnodiging
+  assert.match(GAME, /poolsChanged: \(\) => refreshPoolState\(\)\.catch\(\(\) => \{\}\),/);
+  assert.ok(SRC.includes('"duel-team-new"'), "meetpunt");
+});
+
+test("db/290 — de server: de slaapregel telt Timeline en knock-out; Nodig uit maakt zonder team eerst het team (alleen als jaardle-tools er is)", { skip: !existsSync(join(DB, "290_open_uitdaging_2.sql")) }, () => {
+  const sql = readFileSync(join(DB, "290_open_uitdaging_2.sql"), "utf8");
+  const cands = sql.slice(sql.indexOf("FUNCTION public._duel_rnd_cands"), sql.indexOf("FUNCTION public._team_inv_ok"));
+  // gespeeld = een Jaardle-potje (zoals db/288), een Timeline-run, de Timeline-daily, of een knock-out die begon (als a of b: mens, bot, 2v2)
+  assert.match(cands, /and \(exists \(select 1 from public\.plays pl where pl\.user_id = c\.c_user and pl\.created_at > now\(\) - interval '48 hours'\)/);
+  assert.match(cands, /or exists \(select 1 from public\.timeline_runs tr where tr\.user_id = c\.c_user and tr\.created_at > now\(\) - interval '48 hours'\)/);
+  assert.match(cands, /or exists \(select 1 from public\.timeline_daily_plays td where td\.user_id = c\.c_user[^]*?and td\.created_at > now\(\) - interval '48 hours'\)/);
+  assert.match(cands, /g\.a_user = c\.c_user and g\.round >= 1 and g\.created_at > now\(\) - interval '48 hours'/, "KO: alleen als hij begon");
+  assert.match(cands, /g\.b_user = c\.c_user and g\.round >= 1 and g\.created_at > now\(\) - interval '48 hours'\)\)/, "ook als de uitgedaagde");
+  assert.match(sql, /create index if not exists timeline_runs_user_at_idx on public\.timeline_runs \(user_id, created_at\) where user_id is not null;/);
+  // het haakje ook zonder eigen team; Nodig uit maakt dan het team met create_pool (zoals 🏆 Maak je team), pas na de controles
+  const ok = sql.slice(sql.indexOf("FUNCTION public._team_inv_ok"), sql.indexOf("FUNCTION public.duel_team_invite"));
+  assert.ok(!/from public\.pool_members m where m\.user_id = p_a\)/.test(ok), "a hoeft zelf geen team te hebben");
+  assert.match(ok, /not exists \(select 1 from public\.pool_invites i/, "één keer per tweetal blijft");
+  const inv = sql.slice(sql.indexOf("FUNCTION public.duel_team_invite"));
+  assert.match(inv, /pg_advisory_xact_lock\(hashtext\('team_inv:'/, "twee tikken tegelijk: één uitnodiging, één team");
+  assert.ok(inv.indexOf("then return 'shared'") < inv.indexOf("public.create_pool(") && inv.indexOf("return 'already';") < inv.indexOf("public.create_pool("),
+    "eerst de controles, dan pas een team: nooit een team zonder uitnodiging");
+  assert.match(inv, /if public\.create_pool\('Team ' \|\| left\(v_name, 25\)\) = 'ok' then/);
+  assert.ok(!/push_outbox|_duel_notify|compute_achievements/.test(sql.replace(/--[^\n]*/g, "")), "geen seintje; de prestaties niet aangeraakt");
+  assert.ok(existsSync(join(DB, "290_open_uitdaging_2_test.sql")), "proefdraai");
+  const rb = readFileSync(join(DB, "290_open_uitdaging_2_rollback.sql"), "utf8");
+  assert.match(rb, /and exists \(select 1 from public\.pool_members m where m\.user_id = p_a\)/, "terug: het haakje weer alleen met een team");
+  assert.match(rb, /drop index if exists public\.timeline_runs_user_at_idx;/);
 });

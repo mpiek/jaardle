@@ -3688,9 +3688,12 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     document.getElementById("duel-name-new")?.focus();
   }
   // ⚔️🎲 db/289 Het team-haakje onder de uitslag (besluit 12): "Samen in een team? 📢 Nodig uit", in de vorm van het account-haakje met zijn
-  // gezichtje ervoor. Alleen tussen twee accounts die nog geen team delen, één keer per tweetal, en als jij in een team zit: dat beslist de
-  // server (duel_team_q, één aanroep bij de uitslag, niet bij het laden; een oudere server = geen haakje). Tik = de uitnodiging naar je
-  // actieve team, zonder seintje en zonder link: de ander ziet hem bij zijn volgende bezoek (game.js showTeamInvite). Meetpunt duel-team-invite.
+  // gezichtje ervoor. Alleen tussen twee accounts die nog geen team delen en één keer per tweetal: dat beslist de server (duel_team_q, één
+  // aanroep bij de uitslag, niet bij het laden; een oudere server = geen haakje). Tik = de uitnodiging naar je actieve team, zonder seintje
+  // en zonder link: de ander ziet hem bij zijn volgende bezoek (game.js showTeamInvite). Meetpunt duel-team-invite.
+  // db/290 (11/12, zijn "uh ja dat mag"): ook als je zelf nog geen team hebt. De server maakt het dan eerst, met create_pool zoals
+  // "🏆 Maak je team" (naam "Team <jouw naam>", hernoemen onder ⋯), en nodigt uit naar dat team; hier daarna je teams opnieuw ophalen
+  // (H.poolsChanged), anders weet de app tot de volgende laadbeurt niet dat je nu een team hebt. Meetpunt duel-team-new.
   async function teamHook(box, d) {
     if (!box || !H?.loggedIn || !d?.rnd || !oppAcc(d) || d.bot) return;
     let v = null;
@@ -3705,10 +3708,12 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     if (b.disabled) return;
     b.disabled = true;
     gc("duel-team-invite", "Duel: 🎲 opponent invited into your team");
+    const own = H.teamPool?.() || null;   // db/290: null = je hebt (voor zover de app weet) nog geen team: dan maakt de server het
     let r = null;
     try { r = await H.rpc("duel_team_invite", { p_code: d.code, p_pool: H.teamPool?.() || null }); } catch (e) { /* niet gelukt */ }
     if (r === "ok" || r === "already" || r === "shared") b.textContent = "✓";   // verstuurd (of het hoefde niet meer)
     else b.disabled = false;
+    if (r === "ok" && !own) { gc("duel-team-new", "Duel: 🎲 invite made your first team"); H.poolsChanged?.(); }   // db/290: je nieuwe team
   }
   // één tik (het gezichtje, de kaart in Wacht, de kaart na de daily): pakken, of de jouwe klaarzetten. k = de kaart waarop je tikte
   // (die gaat voor zolang hij er is). el = wat je aantikte (even "…" tot de server antwoordt).

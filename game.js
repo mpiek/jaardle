@@ -5128,6 +5128,7 @@ function duelHost() {
     botPack: loadBotPack,   // 🤖 db/244: het pakket van een bot die duel.js niet kent (een tijdelijke gast)
     myRating: () => (auth.user && Number.isFinite(auth.rating) ? Math.round(auth.rating) : null),   // 🤖 db/218: "≈ jij" bij de bots
     teamPool: () => (auth.user && myPool ? myPool.id : null),   // ⚔️🎲 db/289: "Samen in een team? 📢 Nodig uit" → je actieve team
+    poolsChanged: () => refreshPoolState().catch(() => {}),   // ⚔️🎲 db/290: Nodig uit maakte je eerste team: 🏆, het eindscherm en de 🎲-vraag moeten het weten
     state: () => state, score: computeScore,
     startRound: (rec) => {   // een duelronde is een vrij potje: het tabblad gaat mee (zoals bij een gedeelde link)
       els.tabs.forEach((tb) => tb.setAttribute("aria-selected", String(tb.dataset.mode === "free")));
