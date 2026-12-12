@@ -432,3 +432,93 @@ test("db/290 — de server: de slaapregel telt Timeline en knock-out; Nodig uit 
   assert.match(rb, /and exists \(select 1 from public\.pool_members m where m\.user_id = p_a\)/, "terug: het haakje weer alleen met een team");
   assert.match(rb, /drop index if exists public\.timeline_runs_user_at_idx;/);
 });
+
+// ⚔️🎲 db/291 (12/12/2026, zijn "bouw maar"): wie je via 🎲 leerde kennen blijft 🎲 tot jullie een team delen. De server zegt het
+// (duel_list.targets[].rnd, _duel_json.direct); de app laat een stille uitdaging via het gezichtje niet als verse 🎲 zien en laat ⚡
+// naar zo iemand alleen toe als hij online is (een uitnodiging zonder seintje komt anders nooit aan).
+test("db/291 — een 🎲-kennis: via zijn gezichtje stil en geen verse 🎲; ⚡ alleen als hij online is", async () => {
+  const { D, win } = loadDuel(), X = D._;
+  const now = new Date().toISOString(), later = new Date(Date.now() + 70 * 3600e3).toISOString();
+  const direct = { code: "DDDDDD", rnd: true, direct: true, rematch: false, status: "active", me: "c", c_name: "Ilse", o_name: "Noor", o_flair: null,
+    created_at: now, deadline: later, mine: [], theirs: [], their_done: 1, for_name: "Noor" };
+  X.setHost(hostWith({ loggedIn: true, myName: () => "Ilse" }).h);
+  assert.equal(X.rndFresh(direct), false, "geen 🎲-label in de opening en op de uitslag");
+  assert.equal(X.rndFresh({ ...direct, direct: false }), true, "een verse 🎲 (uit het aanbod) wel");
+  assert.equal(X.rndRev(direct), false, "geen dobbelsteentje dat omdraait: je kent hem al");
+  assert.equal(X.rndMine({ code: "OOOOOO", rnd: true, direct: true, status: "open", me: "c", for_name: null }), false, "ook zonder naam niet je klaargezette");
+  // de pop-up met ⚡ gekozen: Noor is een 🎲-kennis en niet online → ⚡ staat uit, de knop is Best of 5, geen seintje-regel
+  const el = { innerHTML: "", setAttribute(k, v) { this[k] = v; } };
+  X.setBotMode("k"); X.setPickTheme(""); X.setRated(true);
+  X.setPickFor({ k: "k-noor", name: "Noor", flair: null, rnd: true });
+  X.pickFill(el, T0);
+  let p = el.innerHTML;
+  assert.match(p, /data-dk="m" data-v="k" aria-checked="false" disabled><span class="bm-i" aria-hidden="true">⚡<\/span>/);
+  assert.match(p, /data-dk="m" data-v="b" aria-checked="true"><span class="bm-i" aria-hidden="true">⚔️<\/span>Best of 5<\/button>/);
+  assert.match(p, /<span class="duel-ico" aria-hidden="true">⚔️<\/span> Daag Noor uit<\/button>/);
+  assert.doesNotMatch(p, /dk-note|ko-z/);
+  // komt ze online: ⚡ kan (de uitnodiging verschijnt bij haar), zonder seintje-regel
+  win.Live = { isOn: (k) => k === "k-noor" };
+  X.pickFill(el, T0); p = el.innerHTML;
+  assert.match(p, /<span class="vb-badge ko-z">⚡<\/span>/);
+  assert.match(p, /data-dk="m" data-v="k" aria-checked="true"><span class="bm-i" aria-hidden="true">⚡/);
+  assert.doesNotMatch(p, / disabled|dk-note/);
+  // een gewone vriend die niet online is: zoals altijd ⚡ met "krijgt een seintje en 1 minuut"
+  win.Live = { isOn: () => false };
+  X.setPickFor({ k: "kb", name: "Bram", flair: null, rnd: false });
+  X.pickFill(el, T0); p = el.innerHTML;
+  assert.match(p, /<p class="dk-note">Bram krijgt een seintje en 1 minuut<\/p>/);
+  assert.doesNotMatch(p, / disabled/);
+  // tik op Daag Noor uit (offline, ⚡ gekozen): Best of 5 via het gezichtje (p_for); de server maakt hem 🎲: "✓", geen link, geen bel
+  const made = { ...direct, status: "open", their_done: 0, code: "NNNNNN" };
+  const a = hostWith({ loggedIn: true, myName: () => "Ilse" }, (fn) => (fn === "duel_create" ? made : fn === "duel_list" ? listV() : null));
+  X.setHost(a.h);
+  X.setPickFor({ k: "k-noor", name: "Noor", flair: null, rnd: true });
+  await X.onPickClick({ target: { closest: (sel) => (sel === "[data-close]" ? null : { dataset: { act: "pgo" } }) } });
+  await settle();
+  assert.deepEqual(plain(a.calls.find((c) => c[0] === "duel_create")), ["duel_create", { p_client: "cid-1", p_name: "Ilse", p_rematch: null, p_for: "k-noor" }]);
+  assert.ok(a.gcs.includes("duel-rnd-face") && a.gcs.includes("duel-create-team"), "meetpunt: een 🎲-kennis opnieuw uitgedaagd");
+  assert.ok(!a.calls.some((c) => c[0] === "ko_invite"), "geen ⚡");
+  assert.equal(X.setBotMode("k"), false, "de onthouden vorm blijft ⚡");
+  // online: ⚡ via ko.js, meetpunt duel-rnd-face-ko
+  const acts = [];
+  win.Live = { isOn: (k) => k === "k-noor" };
+  const b = hostWith({ loggedIn: true, myName: () => "Ilse", ko: () => ({ then: (f) => { f({ invite: (h, k, n) => acts.push([k, n]) }); return { catch() {} }; } }) });
+  X.setHost(b.h);
+  X.onPickClick({ target: { closest: (sel) => (sel === "[data-close]" ? null : { dataset: { act: "pgo" } }) } });
+  assert.deepEqual(acts, [["k-noor", "Noor"]]);
+  assert.ok(b.gcs.includes("duel-rnd-face-ko"));
+  assert.match(D.css, /\.bm-o:disabled \{ opacity: 0\.4; cursor: default; \}/);
+  // in Wacht: "Noor is uitgedaagd", 3 dagen, ✕ intrekken, maar geen "Stuur link" (een 🎲-duel gaat nooit via een link)
+  const w = X.openLinkHtml(T0, { code: "NNNNNN", rnd: true, direct: true, status: "open", me: "c", for_name: "Noor", for_flair: null, opp: "k-noor", deadline: later });
+  assert.match(w, /^<div class="dl-card out"><div class="vb/);
+  assert.match(w, /<b>Noor is uitgedaagd<\/b>/);
+  assert.doesNotMatch(w, /resend/);
+  assert.match(w, /data-act="withdraw" data-code="NNNNNN"/);
+  assert.match(X.openLinkHtml(T0, { code: "GGGGGG", rnd: false, status: "open", me: "c", for_name: "Bram", opp: "k-bram", deadline: later }), /data-act="resend"/, "een gewone uitdaging wel");
+  X.setPickFor(null);
+});
+
+test("db/291 — de server: de naam uit het duel, stil tot een team, KO zonder push voor een 🎲-kennis (alleen als jaardle-tools er is)", { skip: !existsSync(join(DB, "291_rnd_kennis.sql")) }, () => {
+  const sql = readFileSync(join(DB, "291_rnd_kennis.sql"), "utf8");
+  const pair = sql.slice(sql.indexOf("function public._duel_rnd_pair"), sql.indexOf("revoke all on function public._duel_rnd_pair"));
+  assert.match(pair, /exists \(select 1 from public\.duels x where x\.rnd and x\.accepted_at is not null/, "samen een 🎲-duel gespeeld");
+  assert.match(pair, /not exists \(select 1 from public\.duels x where not x\.rnd and x\.accepted_at is not null/, "nooit een gewoon duel");
+  assert.match(pair, /not exists \(select 1 from public\.pool_members m1 join public\.pool_members m2 on m2\.pool_id = m1\.pool_id/, "geen gedeeld team");
+  assert.match(sql, /revoke all on function public\._duel_rnd_pair\(uuid, uuid\) from public, anon, authenticated;/);
+  const create = sql.slice(sql.indexOf("FUNCTION public.duel_create"), sql.indexOf("FUNCTION public.duel_list"));
+  assert.match(create, /if v_for_user is null then raise exception 'not_target'; end if;\n    v_rnd := public\._duel_rnd_pair\(auth\.uid\(\), v_for_user\);/, "via het gezichtje");
+  assert.match(create, /if v_rnd and auth\.uid\(\) is not null and v_for_user is not null then v_rnd := public\._duel_rnd_pair\(auth\.uid\(\), v_for_user\); end if;/, "revanche: 🎲 tot een team");
+  assert.match(sql, /if public\._duel_has_push\(v_b, null\) and not public\._duel_rnd_pair\(v_me, v_b\) then/, "⚡: geen push naar een 🎲-kennis");
+  const list = sql.slice(sql.indexOf("FUNCTION public.duel_list"), sql.indexOf("FUNCTION public.ko_invite"));
+  assert.match(list, /'busy', t\.busy, 'rnd', t\.rnd\)/);
+  assert.match(list, /left join public\.profiles p on p\.user_id = g\.u/);
+  assert.match(list, /where nm\.name is not null\n\s+and not exists \(select 1 from public\.bots b where b\.id = g\.u\)/, "geen bots als gezichtje");
+  const json = sql.slice(sql.indexOf("FUNCTION public._duel_json"), sql.indexOf("FUNCTION public.duel_create"));
+  assert.match(json, /'direct', d\.for_user is not null or d\.for_client is not null,/);
+  assert.ok(!/nullif\(trim\(p\.username\), ''\) is not null\) end,/.test(json), "opp_acc zonder spelersnaam");
+  assert.match(sql, /'from', coalesce\(nullif\(trim\(pr\.username\), ''\),\n\s+\(select nullif\(trim\(case when d\.c_user = i\.from_user then d\.c_name else d\.o_name end\), ''\) from public\.duels d where d\.id = i\.duel_id\)/);
+  assert.ok(existsSync(join(DB, "291_rnd_kennis_test.sql")), "proefdraai");
+  const rb = readFileSync(join(DB, "291_rnd_kennis_rollback.sql"), "utf8");
+  assert.match(rb, /drop function if exists public\._duel_rnd_pair\(uuid, uuid\);\ncommit;/);
+  assert.ok(rb.indexOf("drop function if exists public._duel_rnd_pair") > rb.lastIndexOf("CREATE OR REPLACE FUNCTION"), "eerst de oude defs, dan pas de functie weg");
+});

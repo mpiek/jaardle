@@ -759,6 +759,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
 .bm-o[aria-checked="true"] { color: var(--fg); background: color-mix(in srgb, var(--duel-arena) 20%, var(--card));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--duel-arena) 55%, transparent); }
 .bm-o:focus-visible { outline: 2px solid var(--duel-arena); outline-offset: 1px; }
+.bm-o:disabled { opacity: 0.4; cursor: default; }   /* db/291: ⚡ naar een 🎲-kennis die niet online is */
 .bm-o .bm-i { font-size: 1rem; line-height: 1; }
 .bm-o[aria-checked="false"] .bm-i { opacity: 0.75; }
 .bm-mini { display: inline-flex; align-items: center; gap: 0.35rem; margin-left: 0.4rem; vertical-align: middle; white-space: nowrap; }
@@ -1239,12 +1240,13 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     return true;
   }
   // t2 = de bot-pop-up met 👥 2v2 als derde vorm (db/286; "2v2" hoeft niet vertaald); elders ⚡ en ⚔️ (vsMode)
-  function dkHtml(T, { vorm = true, rated = false, t2 = false } = {}) {
-    const o = (k, v, cur, label, ico = "") => `<button type="button" class="bm-o" role="radio" data-act="dk" data-dk="${k}" data-v="${esc(v)}" aria-checked="${cur === v}">` +
+  // koOff (db/291): ⚡ uit, Best of 5 aan; de onthouden vorm blijft
+  function dkHtml(T, { vorm = true, rated = false, t2 = false, koOff = false } = {}) {
+    const o = (k, v, cur, label, ico = "", off = false) => `<button type="button" class="bm-o" role="radio" data-act="dk" data-dk="${k}" data-v="${esc(v)}" aria-checked="${cur === v}"${off ? " disabled" : ""}>` +
       (ico ? `<span class="bm-i" aria-hidden="true">${ico}</span>` : "") + `${esc(label)}</button>`;
-    const cm = t2 ? botMode : vsMode();
+    const cm0 = t2 ? botMode : vsMode(), cm = koOff && cm0 === "k" ? "b" : cm0;
     return `<div class="dk">` +
-      (vorm ? `<span class="bm-seg${t2 ? " m3" : ""}" role="radiogroup" aria-label="${esc(T.standPick)}">${o("m", "k", cm, T.koTag, "⚡")}` +
+      (vorm ? `<span class="bm-seg${t2 ? " m3" : ""}" role="radiogroup" aria-label="${esc(T.standPick)}">${o("m", "k", cm, T.koTag, "⚡", koOff)}` +
         (t2 ? o("m", "t", cm, "2v2", "👥") : "") + `${o("m", "b", cm, T.turnBtn, ICON)}</span>` : "") +
       `<div class="dk-row"><span class="bm-seg" role="radiogroup" aria-label="${esc(T.yearsAria)}">${o("t", "", pickTheme, T.allYears)}` +
       Object.entries(THEMES).map(([k, m]) => o("t", k, pickTheme, m.label, m.ico)).join("") + `</span>` +
@@ -3294,11 +3296,14 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     el.querySelector(".dk-go")?.focus();
     gc(t ? "duel-pick-face" : "duel-pick-link", t ? "Duel: challenge pop-up for a friend" : "Duel: challenge pop-up for a link");
   }
+  // ⚔️🎲 db/291: een 🎲-kennis (targets[].rnd: nog geen gedeeld team) krijgt nooit een seintje, dus ⚡ alleen als hij online is
+  const koOff = (t) => !!t && !!t.rnd && !isOn(t.k);
+  const pickKo = (t) => !!t && vsMode() === "k" && !koOff(t);
   function pickFill(el, T) {
-    const t = pickFor, ko = !!t && vsMode() === "k";
+    const t = pickFor, ko = pickKo(t);
     const band = bandHtml(T, t ? t.name : "?", t ? t.flair : null, { poster: true });
     const inner = t
-      ? (ko ? band.replace(`<span class="vb-badge">${ICON}</span>`, '<span class="vb-badge ko-z">⚡</span>') : band) + vsLineHtml(T, t) + dkHtml(T, { rated: true }) +
+      ? (ko ? band.replace(`<span class="vb-badge">${ICON}</span>`, '<span class="vb-badge ko-z">⚡</span>') : band) + vsLineHtml(T, t) + dkHtml(T, { rated: true, koOff: koOff(t) }) +
         `<button type="button" class="duel-go dk-go" data-act="pgo">${icoHtml(ko ? "⚡" : ICON)} ${esc(T.challengeX(t.name))}</button>` +
         (ko && !isOn(t.k) ? `<p class="dk-note">${esc(T.liveOff(t.name))}</p>` : "") +
         `<button type="button" class="duel-no" data-act="plink">${esc(T.linkInstead)}</button>`
@@ -3322,7 +3327,8 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
     if (act !== "pgo" && act !== "plink") return;
     H.closeModal(PICK_ID);
     if (act === "plink" || !t) return create(H, { theme: pickedTheme() });
-    if (vsMode() === "k") return H.ko?.().then((K) => K.invite(H, t.k, t.name, { rated: ratedOn, theme: pickedTheme() })).catch(() => {});
+    if (t.rnd) gc(pickKo(t) ? "duel-rnd-face-ko" : "duel-rnd-face", "Duel: 🎲 acquaintance challenged");   // db/291
+    if (pickKo(t)) return H.ko?.().then((K) => K.invite(H, t.k, t.name, { rated: ratedOn, theme: pickedTheme() })).catch(() => {});
     gc("duel-create-team", "Duel: teammate challenged");
     return create(H, { forK: t.k, forName: t.name, theme: pickedTheme() });
   }
@@ -3626,10 +3632,12 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   // plaats van 24 uur (de server; de klok volgt deadline). Het aanbod komt mee met duel_list en get_daily_bots: geen extra aanroep.
   // Meetpunten: duel-rnd-tap (het gezichtje) · duel-rnd-card (de kaart in Wacht) · daily-rnd-card / timeline-daily-rnd (de kaart na de
   // daily) · duel-rnd-take (gepakt) · duel-rnd-set (klaargezet) · duel-rnd-none (zonder account en niemand klaar: het haakje) ·
-  // duel-rnd-login (daar Maak een account) · duel-rnd-bot (daar de bot) · duel-rnd-withdraw · duel-rnd-login-end (het account-haakje op de uitslag).
+  // duel-rnd-login (daar Maak een account) · duel-rnd-bot (daar de bot) · duel-rnd-withdraw · duel-rnd-login-end (het account-haakje op de uitslag) ·
+  // duel-rnd-face / duel-rnd-face-ko (db/291: een 🎲-kennis opnieuw uitgedaagd via zijn gezichtje, Best of 5 of ⚡).
   const rndOf = (x) => (x && typeof x === "object" && typeof x.k === "string" && x.k && typeof x.name === "string" && x.name ? x : null);
-  const rndMine = (d) => !!d && !!d.rnd && d.status === "open" && d.me === "c" && !d.for_name && !d.locked;   // je eigen, klaargezet
-  const rndFresh = (d) => !!d && !!d.rnd && !d.rematch;   // uit 🎲 zelf (een revanche daarop is wel stil, maar geen 🎲 meer)
+  const rndMine = (d) => !!d && !!d.rnd && d.status === "open" && d.me === "c" && !d.for_name && !d.direct && !d.locked;   // je eigen, klaargezet
+  // uit 🎲 zelf (een revanche of via het gezichtje, db/291 direct: wel stil, maar geen 🎲 meer)
+  const rndFresh = (d) => !!d && !!d.rnd && !d.rematch && !d.direct;
   const rndPill = (T) => `<span class="dl-th"><span aria-hidden="true">🎲</span>${esc(T.rnd)}</span>`;
   // het gezichtje: groen stipje (zoals "online") = er staat iemand voor je klaar; "loopt" = de jouwe staat klaar. Zonder db/288 niets.
   function rndFaceHtml(T, items = listItems) {
@@ -3657,7 +3665,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   // bot-pakket laadt), dan draait hij verder waar hij was (een negatieve vertraging) en begint hij niet opnieuw.
   const REV_KEY = "jaardle:rnd-rev", REV_MS = 1300, revAt = new Map();
   function rndRev(d) {
-    if (!d || !d.rnd || d.me !== "c" || d.rematch || d.status !== "active") return false;
+    if (!d || !d.rnd || d.me !== "c" || d.rematch || d.direct || d.status !== "active") return false;   // db/291: via het gezichtje ken je hem al
     const t = revAt.get(d.code);
     if (t != null) { const ms = Date.now() - t; return ms < REV_MS ? ms : false; }
     const seen = readJson(REV_KEY, []);
@@ -3762,9 +3770,10 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
   function openLinkHtml(T, d) {
     const n = d.for_name || "", [a, b] = n ? recB(d.opp) : [0, 0];
     const sub = [n && d.rematch ? T.revenge : "", a || b ? cap(T.h2h(a, b)) : ""].filter(Boolean).map((s) => esc(s) + " · ").join("");
-    return `<div class="dl-card out" data-act="resend" data-code="${d.code}">${bandHtml(T, n || "?", n ? d.for_flair : null)}` +
+    const lk = !d.rnd;   // db/291: 🎲 (een onbekende, of via het gezichtje van een 🎲-kennis): geen link, zoals na het uitdagen
+    return `<div class="dl-card out"${lk ? ` data-act="resend" data-code="${d.code}"` : ""}>${bandHtml(T, n || "?", n ? d.for_flair : null)}` +
       `<div class="dl-card-f"><small><b>${esc(n ? T.challenged(n) : T.yourLink)}</b>${thHtml(d)}<br>${sub}<em>${esc((sub ? String : cap)(leftText(T, d.deadline)))}</em></small>` +
-      `<button type="button" class="dl-mini" data-act="resend" data-code="${d.code}">${esc(n ? T.sendLinkShort : T.resend)}</button>` +
+      (lk ? `<button type="button" class="dl-mini" data-act="resend" data-code="${d.code}">${esc(n ? T.sendLinkShort : T.resend)}</button>` : "") +
       `<button type="button" class="dl-x" data-act="withdraw" data-code="${d.code}" aria-label="${esc(T.withdraw)}" title="${esc(T.withdraw)}">✕</button></div>` +
       (n || listTop.includes(d.code) ? "" : linkField(T, d.code)) + `</div>`;
   }
@@ -4266,7 +4275,7 @@ html[data-theme="light"] .jr-v .op { color: hsl(var(--h, 30) 62% 38%); }
          botModesHtml, setBotMode, botMode: () => botMode, botNextHtml, botLine, standTotals, create, wouldEarn, host: () => H,   // ⚔️ db/227
          t2Lineup, t2Chance, ladderReady, vsMode, t2OptHtml, T2F, setListT2: (v) => { listT2 = v; },   // ⚡ db/286
          drStripHtml, drPopHtml, drSparkHtml, setDr: (v) => { listDr = v; }, ratedOn: () => ratedOn, setRated: (v) => { ratedOn = v; },
-         rndOf, rndMine, rndFresh, rndFaceHtml, rndCardHtml, rndMineHtml, rndHookHtml, rndRev, rndGo, renderEnd, waitItemHtml, REV_KEY,   // ⚔️🎲 db/288
+         rndOf, rndMine, rndFresh, rndFaceHtml, rndCardHtml, rndMineHtml, rndHookHtml, rndRev, rndGo, renderEnd, waitItemHtml, openLinkHtml, REV_KEY,   // ⚔️🎲 db/288
          setRnd: (v, ok = true) => { listRnd = v; listRndOk = ok; }, listRnd: () => listRnd, listRndOk: () => listRndOk, listTop: () => listTop,
          setList: (items) => { listItems = items; }, setTop: (v) => { listTop = v; }, setOpenWait: (c) => { openWait.add(c); }, onListSubmit, play,
          teamHook, teamInvite },   // voor de tests

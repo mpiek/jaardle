@@ -154,9 +154,9 @@ test("game.js / duel.js / live.js ↔ ko.js — lui geladen, rondes en seintjes 
   assert.match(DUEL, /if \(st\?\.duel\?\.ko\) \{ H\.ko\?\.\(\)\.then\(\(K\) => K\.sync\(H\)\)/);
   assert.match(DUEL, /if \(dl\.ko\) return H\.ko\?\.\(\)\.then\(\(K\) => K\.roundDone\(H, st\)\)/);
   // db/239: ⚡ Knock-out in de pop-up van een vriend (de strook), ook als die niet online is: dan één regel onder de knop
-  assert.match(DUEL, /o\("m", "k", cm, T\.koTag, "⚡"\)/, "⚡ Knock-out in de strook");
+  assert.match(DUEL, /o\("m", "k", cm, T\.koTag, "⚡", koOff\)/, "⚡ Knock-out in de strook (db/291: uit naar een 🎲-kennis die offline is)");
   assert.match(DUEL, /\(ko && !isOn\(t\.k\) \? `<p class="dk-note">\$\{esc\(T\.liveOff\(t\.name\)\)\}<\/p>` : ""\)/, "niet online: seintje + 1 minuut");
-  assert.match(DUEL, /if \(vsMode\(\) === "k"\) return H\.ko\?\.\(\)\.then\(\(K\) => K\.invite\(H, t\.k, t\.name, \{ rated: ratedOn, theme: pickedTheme\(\) \}\)\)/);
+  assert.match(DUEL, /if \(pickKo\(t\)\) return H\.ko\?\.\(\)\.then\(\(K\) => K\.invite\(H, t\.k, t\.name, \{ rated: ratedOn, theme: pickedTheme\(\) \}\)\)/);
   assert.match(LIVE, /replay: \{ since: Date\.now\(\) - 60000/, "een uitnodiging van de laatste minuut komt bij het openen alsnog binnen");
   assert.match(LIVE, /\.on\("broadcast", \{ event: "ko" \}/);
   assert.ok(!/ko\.js/.test(read("index.template.html")), "ko.js staat niet in de pagina zelf (lui)");
